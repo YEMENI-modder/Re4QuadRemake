@@ -1,0 +1,15 @@
+{
+  "ObjectModel": {
+    "_comment": "Plaga Independiente 2500",
+    "PathKey": "enemiesmodels",
+    "Type": "UHD",
+    "PackPathKey": "enemiesimagepack",
+    "PackFolder": "",
+    "UhdModelList": [
+      {
+        "UhdBinFile": "em25/em25_000.BIN",
+        "UhdTplFile": "em25/em25_001.TPL"
+      }
+    ]
+  }
+}

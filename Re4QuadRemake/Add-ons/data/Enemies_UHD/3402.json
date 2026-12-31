@@ -1,0 +1,19 @@
+{
+  "ObjectModel": {
+    "_comment": "Unused Verdugo 3402",
+    "PathKey": "enemiesmodels",
+    "Type": "UHD",
+    "PackPathKey": "enemiesimagepack",
+    "PackFolder": "",
+    "UhdModelList": [
+      {
+        "UhdBinFile": "em34/em34_008.BIN",
+        "UhdTplFile": "em34/em34_010.TPL"
+      },
+      {
+        "UhdBinFile": "em34/em34_009.BIN",
+        "UhdTplFile": "em34/em34_010.TPL"
+      }
+    ]
+  }
+}

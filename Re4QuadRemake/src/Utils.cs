@@ -19,14 +19,25 @@ namespace Re4QuadExtremeEditor.src
     /// </summary>
     public static class Utils
     {
+        public static void LogCrash(string context, Exception ex) => CrashLog.Write(context, ex);
+
         /// <summary>
-        /// Extracts the numeric room number from a RoomKey (e.g. "r100", "R100", "100" all return 100).
+        /// Extracts the room number/body from a RoomKey, keeping any trailing letters the real
+        /// folder name has (e.g. "r100" -> "100", "R10e" -> "10e") - only strips a single leading
+        /// "r"/"R" prefix. Room folders on disk aren't always purely numeric (R10e, R11b, ...),
+        /// and digit-only extraction silently turned those into the wrong folder name, which is
+        /// why file loading used to fail for every room whose folder name has a letter in it
+        /// while purely-numeric rooms (R100) kept working by coincidence.
         /// </summary>
         public static string ExtractRoomNumber(string roomKey)
         {
             if (string.IsNullOrEmpty(roomKey)) { return null; }
-            string digits = new string(roomKey.Where(char.IsDigit).ToArray());
-            return digits.Length > 0 ? digits : null;
+            string trimmed = roomKey.Trim();
+            if (trimmed.Length > 0 && (trimmed[0] == 'r' || trimmed[0] == 'R'))
+            {
+                trimmed = trimmed.Substring(1);
+            }
+            return trimmed.Length > 0 ? trimmed : null;
         }
 
         /// <summary>
@@ -52,6 +63,49 @@ namespace Re4QuadExtremeEditor.src
         /// <param name="version">Which DLL layout to resolve paths for.</param>
         /// <param name="roomKey">RoomInfo.RoomKey of the selected room (e.g. "r100").</param>
         /// <param name="extension">File extension without the dot (e.g. "AEV", "ITA", "EAR").</param>
+        /// <summary>
+        /// SLD (Sliding System) files of a room: looks in SLIDE\RXXX (next to BIO4 or inside it), then
+        /// BIO4\Data\RXXX and FILES\STAGE\RXXX, and returns the first *.SLD (0000.SLD preferred).
+        /// </summary>
+        public static string ResolveSldFilePath(string gameDirectory, string roomKey) { return ResolveRoomFileByExtension(gameDirectory, roomKey, "SLD"); }
+
+        /// <summary>First *.ext found for the room in SLIDE\RXXX (SLD only), BIO4\Data\RXXX or FILES\STAGE\RXXX.</summary>
+        public static string ResolveRoomFileByExtension(string gameDirectory, string roomKey, string ext)
+        {
+            if (string.IsNullOrEmpty(gameDirectory) || !Directory.Exists(gameDirectory)) { return null; }
+            string roomNumber = ExtractRoomNumber(roomKey);
+            if (roomNumber == null) { return null; }
+            string roomFolderName = "R" + roomNumber;
+
+            string bio4 = FindDirectoryCaseInsensitive(gameDirectory, "BIO4");
+            string files = FindDirectoryCaseInsensitive(gameDirectory, "FILES");
+            List<string> roots = new List<string>();
+            foreach (string baseDir in new string[] { bio4, gameDirectory, files })
+            {
+                if (baseDir == null) { continue; }
+                string slide = ext.Equals("SLD", StringComparison.OrdinalIgnoreCase) ? FindDirectoryCaseInsensitive(baseDir, "SLIDE") : null;
+                if (slide != null) { roots.Add(slide); }
+            }
+            if (bio4 != null) { string d = FindDirectoryCaseInsensitive(bio4, "Data"); if (d != null) { roots.Add(d); } }
+            if (files != null) { string st = FindDirectoryCaseInsensitive(files, "STAGE"); if (st != null) { roots.Add(st); } }
+
+            foreach (string root in roots)
+            {
+                string roomDir = FindDirectoryCaseInsensitive(root, roomFolderName);
+                if (roomDir == null) { continue; }
+                try
+                {
+                    string match = Directory.GetFiles(roomDir)
+                        .Where(f => Path.GetExtension(f).TrimStart('.').Equals(ext, StringComparison.OrdinalIgnoreCase))
+                        .OrderBy(f => f)
+                        .FirstOrDefault();
+                    if (match != null) { return match; }
+                }
+                catch (Exception) { }
+            }
+            return null;
+        }
+
         public static string ResolveRoomFilePath(string gameDirectory, LoadRoomDllVersion version, string roomKey, string extension)
         {
             if (string.IsNullOrEmpty(gameDirectory) || !Directory.Exists(gameDirectory)) { return null; }
@@ -85,6 +139,29 @@ namespace Re4QuadExtremeEditor.src
                 string filePath = Path.Combine(roomDir, "0000." + extension);
                 return File.Exists(filePath) ? filePath : null;
             }
+            else if (version == LoadRoomDllVersion.SideLoadPlayer7z)
+            {
+                // BIO4\SideLoad\Room\rXXX\ : 0000.ext preferred, otherwise the first file with that extension
+                string bio4 = FindDirectoryCaseInsensitive(gameDirectory, "BIO4");
+                if (bio4 == null) { return null; }
+                string sideLoad = FindDirectoryCaseInsensitive(bio4, "SideLoad");
+                if (sideLoad == null) { return null; }
+                string roomParent = FindDirectoryCaseInsensitive(sideLoad, "Room");
+                if (roomParent == null) { return null; }
+                string roomDir = FindDirectoryCaseInsensitive(roomParent, roomFolderName);
+                if (roomDir == null) { return null; }
+
+                string filePath = Path.Combine(roomDir, "0000." + extension);
+                if (File.Exists(filePath)) { return filePath; }
+                try
+                {
+                    return Directory.GetFiles(roomDir)
+                        .Where(f => Path.GetExtension(f).TrimStart('.').Equals(extension, StringComparison.OrdinalIgnoreCase))
+                        .OrderBy(f => f)
+                        .FirstOrDefault();
+                }
+                catch (Exception) { return null; }
+            }
             else // WithoutAnyDLL
             {
                 string bio4 = FindDirectoryCaseInsensitive(gameDirectory, "BIO4");
@@ -109,6 +186,37 @@ namespace Re4QuadExtremeEditor.src
             }
         }
 
+        /// <summary>Text of one Light Mask value (LIT Light Entry +0x03), see ListBoxProperty.LightMaskList.</summary>
+        private static string LightMaskText(byte mask)
+        {
+            if ((mask & 0x80) != 0)
+            {
+                // bit 0x80 does not select any model: same result as the value without it
+                return LightMaskText((byte)(mask & 0x7F)) + " " + Lang.T("(same as {0})", (mask & 0x7F).ToString("X2"));
+            }
+
+            bool leon = (mask & 0x01) != 0;
+            bool enemies = (mask & 0x02) != 0;
+            bool unknown = (mask & 0x0C) != 0;
+            int stage = (mask >> 4) & 0x03;   // 1 SEE, 2 ITM, 3 SEIE
+            bool ashley = (mask & 0x40) != 0;
+
+            if (mask == 0x00) return Lang.T("Nothing");
+            if (mask == 0x10) return Lang.T("Stage + ETM + 3D Effects (SEE)");
+            if (mask == 0x20) return Lang.T("ITM models");
+            if (mask == 0x30) return Lang.T("Stage + ETM + ITM + 3D Effects (SEIE)");
+
+            List<string> parts = new List<string>();
+            if (stage == 1) parts.Add("SEE");
+            else if (stage == 2) parts.Add("ITM");
+            else if (stage == 3) parts.Add("SEIE");
+            if (ashley) parts.Add(Lang.T("Ashley"));
+            if (leon) parts.Add(Lang.T("Leon"));
+            if (enemies) parts.Add(Lang.T("enemies"));
+            if (!leon && !enemies && unknown) parts.Add("?");
+            return string.Join(" + ", parts);
+        }
+
         /// <summary>
         /// define as configs padrões 
         /// </summary>
@@ -116,10 +224,14 @@ namespace Re4QuadExtremeEditor.src
         public static Configs GetDefaultConfigs()
         {
             Configs configs = new Configs();
-            configs.xfileDiretory = @"xfile\";
-            configs.xscrDiretory = @"xscr\";
+            configs.xfileDiretory = "";
+            configs.xscrDiretory = "";
             configs.DirectoryUHDRE4 = "";
-            configs.SkyColor = Color.Azure;
+            configs.SkyColor = Color.FromArgb(22, 22, 22);
+            configs.Name = SldPreview.DefaultName;
+            configs.GizmoSize = Class.Gizmo.DefaultSizePercent;
+            configs.SaveShowOptions = true;
+            configs.ShowOptionsState = new System.Collections.Generic.Dictionary<string, bool>();
 
             // colocar novas configurões aqui;
             configs.FrationalAmount = 9;
@@ -132,11 +244,24 @@ namespace Re4QuadExtremeEditor.src
             configs.ItemRotationCalculationMultiplier = 1;
             configs.ItemRotationCalculationDivider = 1;
 
+            configs.LoadModelIta = LoadModelItaMode.Xfile;
+            configs.LoadModelEts = LoadModelEtsMode.Xfile;
+            configs.LoadModelEnemyBin = false;
+            configs.KeepOriginalImageResolution = false;
+
             configs.ForceUseOldOpenGL = false;
             configs.ForceUseModernOpenGL = false;
 
-            configs.DarkMode = false;
-            configs.TargetFPS = 60;
+            configs.DarkMode = true;
+            // 0 = Unlimited (VSync-paced, with RenderLoop_Idle's 240fps safety cap) - see
+            // Globals.TargetFPS's own doc comment. Previously this field held a soft "no
+            // practical cap" placeholder (999) that nothing actually read every frame; now that
+            // RenderLoop_Idle reads it directly, 0 is the real default rather than a sentinel.
+            configs.TargetFPS = 0;
+            configs.PerformanceMonitorEnabled = false;
+            configs.HideMoveCameraPage = false;
+            configs.PanelSide = PanelSide.Left;
+            configs.EditMapMode = false;
             configs.LastDirectory = null;
             configs.LastDirectoryESL = null;
             configs.LastDirectoryETS = null;
@@ -147,11 +272,36 @@ namespace Re4QuadExtremeEditor.src
             configs.LastDirectorySAR = null;
             configs.LastDirectoryEAR = null;
             configs.LastDirectoryEMI = null;
+            configs.LastDirectoryAVL = null;
+            configs.LastDirectorySMX = null;
+            configs.LastDirectoryCAM = null;
+            configs.LastDirectoryRTP = null;
             configs.LastDirectoryESE = null;
             configs.LastDirectoryLIT = null;
             configs.LastDirectoryEFFBLOB = null;
 
             return configs;
+        }
+
+        /// <summary>
+        /// Reads ONLY the saved config early (before any form's InitializeComponent) so
+        /// Globals.BackupConfigs.LangID is already known when the Designer code builds its fonts
+        /// through AppFonts.Inter / AppFonts.JetBrainsMono (Arabic mode) and when ArabicFont checks
+        /// ShouldApply(). Without this, MainForm.InitializeComponent (which also builds
+        /// CameraMoveControl / ObjectMoveControl) ran while BackupConfigs was still null, so those
+        /// controls got Inter / JetBrains Mono, which have no Arabic glyphs (empty rectangles).
+        /// StartLoadConfigs later replaces this object with the full config as before.
+        /// </summary>
+        public static void PreloadConfigsForFonts()
+        {
+            try
+            {
+                if (Globals.BackupConfigs == null && File.Exists(Consts.ConfigsFileDiretory))
+                {
+                    Globals.BackupConfigs = ConfigsFile.parseConfigs(Consts.ConfigsFileDiretory);
+                }
+            }
+            catch (Exception) { }
         }
 
         /// <summary>
@@ -170,6 +320,7 @@ namespace Re4QuadExtremeEditor.src
                 Globals.xscrDiretory = configs.xscrDiretory;
                 Globals.DirectoryUHDRE4 = configs.DirectoryUHDRE4;
                 Globals.SkyColor = configs.SkyColor;
+                Class.Gizmo.SizePercent = configs.GizmoSize;
 
                 // colocar novas configurões aqui;
                 Globals.FrationalAmount = configs.FrationalAmount;
@@ -181,9 +332,25 @@ namespace Re4QuadExtremeEditor.src
                 Globals.ItemRotationOrder = configs.ItemRotationOrder;
                 Globals.ItemRotationCalculationMultiplier = configs.ItemRotationCalculationMultiplier;
                 Globals.ItemRotationCalculationDivider = configs.ItemRotationCalculationDivider;
+                Globals.LoadModelIta = configs.LoadModelIta;
+                Globals.LoadModelEts = configs.LoadModelEts;
+                Globals.LoadModelEnemyBin = configs.LoadModelEnemyBin;
+                Globals.KeepOriginalImageResolution = configs.KeepOriginalImageResolution;
 
                 Globals.DarkMode = configs.DarkMode;
-                Globals.TargetFPS = configs.TargetFPS > 0 ? configs.TargetFPS : 60;
+                Globals.PinkTheme = configs.PinkTheme;
+                // 0 is a valid, meaningful value now (Unlimited) - not a "missing setting"
+                // sentinel, so it's read as-is instead of being coerced to 999 the way it used
+                // to be. Only guard against a genuinely negative/corrupt stored value.
+                Globals.TargetFPS = configs.TargetFPS >= 0 ? configs.TargetFPS : 0;
+                Globals.PerformanceMonitorEnabled = configs.PerformanceMonitorEnabled;
+                Globals.HideMoveCameraPage = configs.HideMoveCameraPage;
+                Globals.AutoMoveToObjectOnTreeSelect = configs.AutoMoveToObjectOnTreeSelect;
+                Globals.SelectWithLeftClick = configs.SelectWithLeftClick;
+                Globals.SaveShowOptions = configs.SaveShowOptions;
+                Globals.WelcomeShown = configs.WelcomeShown;
+                Globals.PanelSide = configs.PanelSide;
+                Globals.EditMapMode = configs.EditMapMode && Globals.EditMapModeAvailable;
                 Globals.LastDirectory = configs.LastDirectory;
                 Globals.LastDirectoryESL = configs.LastDirectoryESL;
                 Globals.LastDirectoryETS = configs.LastDirectoryETS;
@@ -194,6 +361,10 @@ namespace Re4QuadExtremeEditor.src
                 Globals.LastDirectorySAR = configs.LastDirectorySAR;
                 Globals.LastDirectoryEAR = configs.LastDirectoryEAR;
                 Globals.LastDirectoryEMI = configs.LastDirectoryEMI;
+                Globals.LastDirectoryAVL = configs.LastDirectoryAVL;
+                Globals.LastDirectorySMX = configs.LastDirectorySMX;
+                Globals.LastDirectoryCAM = configs.LastDirectoryCAM;
+                Globals.LastDirectoryRTP = configs.LastDirectoryRTP;
                 Globals.LastDirectoryESE = configs.LastDirectoryESE;
                 Globals.LastDirectoryLIT = configs.LastDirectoryLIT;
                 Globals.LastDirectoryEFFBLOB = configs.LastDirectoryEFFBLOB;
@@ -209,7 +380,60 @@ namespace Re4QuadExtremeEditor.src
                 // para caso o arquivo não consiga ser gravado
                 try { ConfigsFile.writeConfigsFile(Consts.ConfigsFileDiretory, GetDefaultConfigs()); } catch (Exception) { } 
 
-                Globals.BackupConfigs = GetDefaultConfigs();
+                Configs defaultConfigs = GetDefaultConfigs();
+                Globals.BackupConfigs = defaultConfigs;
+
+                // First run (no configs file yet): apply the same defaults we just wrote to
+                // disk. Previously this branch only set Globals.BackupConfigs, so on a brand
+                // new install Globals.DarkMode/TargetFPS kept the field initializers in
+                // Globals.cs (false/60) instead of GetDefaultConfigs()'s values (true/144),
+                // even though the freshly written config file already had the right values.
+                Globals.xfileDiretory = defaultConfigs.xfileDiretory;
+                Globals.xscrDiretory = defaultConfigs.xscrDiretory;
+                Globals.DirectoryUHDRE4 = defaultConfigs.DirectoryUHDRE4;
+                Globals.SkyColor = defaultConfigs.SkyColor;
+                Class.Gizmo.SizePercent = defaultConfigs.GizmoSize;
+
+                Globals.FrationalAmount = defaultConfigs.FrationalAmount;
+                Globals.FrationalSymbol = defaultConfigs.FrationalSymbol;
+
+                Globals.ItemDisableRotationAll = defaultConfigs.ItemDisableRotationAll;
+                Globals.ItemDisableRotationIfXorYorZequalZero = defaultConfigs.ItemDisableRotationIfXorYorZequalZero;
+                Globals.ItemDisableRotationIfZisNotGreaterThanZero = defaultConfigs.ItemDisableRotationIfZisNotGreaterThanZero;
+                Globals.ItemRotationOrder = defaultConfigs.ItemRotationOrder;
+                Globals.ItemRotationCalculationMultiplier = defaultConfigs.ItemRotationCalculationMultiplier;
+                Globals.ItemRotationCalculationDivider = defaultConfigs.ItemRotationCalculationDivider;
+                Globals.LoadModelIta = defaultConfigs.LoadModelIta;
+                Globals.LoadModelEts = defaultConfigs.LoadModelEts;
+                Globals.LoadModelEnemyBin = defaultConfigs.LoadModelEnemyBin;
+                Globals.KeepOriginalImageResolution = defaultConfigs.KeepOriginalImageResolution;
+
+                Globals.DarkMode = defaultConfigs.DarkMode;
+                Globals.TargetFPS = defaultConfigs.TargetFPS >= 0 ? defaultConfigs.TargetFPS : 0;
+                Globals.PerformanceMonitorEnabled = defaultConfigs.PerformanceMonitorEnabled;
+                Globals.HideMoveCameraPage = defaultConfigs.HideMoveCameraPage;
+                Globals.AutoMoveToObjectOnTreeSelect = defaultConfigs.AutoMoveToObjectOnTreeSelect;
+                Globals.SelectWithLeftClick = defaultConfigs.SelectWithLeftClick;
+                Globals.SaveShowOptions = defaultConfigs.SaveShowOptions;
+                Globals.WelcomeShown = defaultConfigs.WelcomeShown; // false on brand new install -> wizard will show
+                Globals.PanelSide = defaultConfigs.PanelSide;
+                Globals.LastDirectory = defaultConfigs.LastDirectory;
+                Globals.LastDirectoryESL = defaultConfigs.LastDirectoryESL;
+                Globals.LastDirectoryETS = defaultConfigs.LastDirectoryETS;
+                Globals.LastDirectoryITA = defaultConfigs.LastDirectoryITA;
+                Globals.LastDirectoryAEV = defaultConfigs.LastDirectoryAEV;
+                Globals.LastDirectoryDSE = defaultConfigs.LastDirectoryDSE;
+                Globals.LastDirectoryFSE = defaultConfigs.LastDirectoryFSE;
+                Globals.LastDirectorySAR = defaultConfigs.LastDirectorySAR;
+                Globals.LastDirectoryEAR = defaultConfigs.LastDirectoryEAR;
+                Globals.LastDirectoryEMI = defaultConfigs.LastDirectoryEMI;
+                Globals.LastDirectoryAVL = defaultConfigs.LastDirectoryAVL;
+                Globals.LastDirectorySMX = defaultConfigs.LastDirectorySMX;
+                Globals.LastDirectoryCAM = defaultConfigs.LastDirectoryCAM;
+                Globals.LastDirectoryRTP = defaultConfigs.LastDirectoryRTP;
+                Globals.LastDirectoryESE = defaultConfigs.LastDirectoryESE;
+                Globals.LastDirectoryLIT = defaultConfigs.LastDirectoryLIT;
+                Globals.LastDirectoryEFFBLOB = defaultConfigs.LastDirectoryEFFBLOB;
             }
         
         }
@@ -225,8 +449,9 @@ namespace Re4QuadExtremeEditor.src
                 DataBase.RoomList.Clear();
                 DataBase.RoomList = RoomInfoFile.parseRoomList(Consts.RoomListFileDiretory);
             }
-            catch (Exception)
+            catch (Exception ex)
             {
+                LogCrash("StartLoadRoomInfoList", ex);
             }
         }
 
@@ -393,9 +618,11 @@ namespace Re4QuadExtremeEditor.src
             Dictionary<byte, ByteObjForListBox> Enable = new Dictionary<byte, ByteObjForListBox>();
             Enable.Add(0x00, new ByteObjForListBox(0x00, "00: " + Lang.GetAttributeText(aLang.ListBoxDisable)));
             Enable.Add(0x01, new ByteObjForListBox(0x01, "01: " + Lang.GetAttributeText(aLang.ListBoxEnable)));
-            Enable.Add(0x40, new ByteObjForListBox(0x40, "40: Disable and Speed Activated"));
-            Enable.Add(0x41, new ByteObjForListBox(0x41, "41: Enable and Speed Activated"));
-            ListBoxProperty.EnemyEnableList = Enable;
+            Enable.Add(0x40, new ByteObjForListBox(0x40, "40: " + Lang.GetAttributeText(aLang.ListBoxDisableSpeedActivated)));
+            Enable.Add(0x41, new ByteObjForListBox(0x41, "41: " + Lang.GetAttributeText(aLang.ListBoxEnableSpeedActivated)));
+            Enable.Add(0x20, new ByteObjForListBox(0x20, Lang.T("20: Delayed - Marked AEV Group (0A)")));
+            Enable.Add(0x60, new ByteObjForListBox(0x60, Lang.T("60: Delayed - Marked AEV Group (0A), Speed/Scale")));
+            ListBoxProperty.EnemyEnableList = Enable.OrderBy(pair => pair.Key).ToDictionary(pair => pair.Key, pair => pair.Value);
 
 
             //ListBoxProperty.SpecialZoneCategoryList
@@ -454,7 +681,129 @@ namespace Re4QuadExtremeEditor.src
             SpecialTypeList.Add(SpecialType.T13_LocalTeleportation, new ByteObjForListBox(0x13, Lang.GetAttributeText(aLang.SpecialType13_LocalTeleportation)));
             SpecialTypeList.Add(SpecialType.T14_UsedForElevators, new ByteObjForListBox(0x14, Lang.GetAttributeText(aLang.SpecialType14_UsedForElevators)));
             SpecialTypeList.Add(SpecialType.T15_AdaGrappleGun, new ByteObjForListBox(0x15, Lang.GetAttributeText(aLang.SpecialType15_AdaGrappleGun)));
-            ListBoxProperty.SpecialTypeList = SpecialTypeList;
+            if (SldPreview.SaveAllExclusionUnlocked)
+            {
+                SpecialTypeList[SpecialType.T02_CutSceneEvents] = new ByteObjForListBox(0x02, Lang.GetAttributeText(aLang.SpecialType02_CutSceneEvents) + " / " + Lang.T("SFD Movie (Player7z)"));
+                SpecialTypeList[SpecialType.T07_Unused] = new ByteObjForListBox(0x07, "07: " + Lang.T("Key Lock (Player7z)"));
+                SpecialTypeList[SpecialType.T09_Unused] = new ByteObjForListBox(0x09, "09: " + Lang.T("Cinematic"));
+                SpecialTypeList[SpecialType.T0D_Unknown] = new ByteObjForListBox(0x0D, "0D: " + Lang.T("Lock / ETS Controller (Player7z)"));
+                SpecialTypeList[SpecialType.T0C_Unused] = new ByteObjForListBox(0x0C, "0C: " + Lang.T("Merchant (Player7z)"));
+                SpecialTypeList[SpecialType.T0F_Unused] = new ByteObjForListBox(0x0F, "0F: " + Lang.T("SMD Animation (Player7z)"));
+            }
+            // the types that Player7z adds go to the place of their number, not to the end
+            ListBoxProperty.SpecialTypeList = SpecialTypeList.OrderBy(t => t.Value.ID).ToDictionary(t => t.Key, t => t.Value);
+
+            //ListBoxProperty.ActionTypeList - ESL "Action" field values (0x00-0x3F), as
+            //documented by the community. Texts come from aLang (ListBoxActionTypeXX) so they can be translated.
+            Dictionary<byte, ByteObjForListBox> ActionTypeList = new Dictionary<byte, ByteObjForListBox>();
+            ActionTypeList.Add(0x00, new ByteObjForListBox(0x00, "00: " + Lang.GetAttributeText(aLang.ListBoxActionType00)));
+            ActionTypeList.Add(0x01, new ByteObjForListBox(0x01, "01: " + Lang.GetAttributeText(aLang.ListBoxActionType01)));
+            ActionTypeList.Add(0x02, new ByteObjForListBox(0x02, "02: " + Lang.GetAttributeText(aLang.ListBoxActionType02)));
+            ActionTypeList.Add(0x03, new ByteObjForListBox(0x03, "03: " + Lang.GetAttributeText(aLang.ListBoxActionType03)));
+            ActionTypeList.Add(0x04, new ByteObjForListBox(0x04, "04: " + Lang.GetAttributeText(aLang.ListBoxActionType04)));
+            ActionTypeList.Add(0x05, new ByteObjForListBox(0x05, "05: " + Lang.GetAttributeText(aLang.ListBoxActionType05)));
+            ActionTypeList.Add(0x06, new ByteObjForListBox(0x06, "06: " + Lang.GetAttributeText(aLang.ListBoxActionType06)));
+            ActionTypeList.Add(0x07, new ByteObjForListBox(0x07, "07: " + Lang.GetAttributeText(aLang.ListBoxActionType07)));
+            ActionTypeList.Add(0x08, new ByteObjForListBox(0x08, "08: " + Lang.GetAttributeText(aLang.ListBoxActionType08)));
+            ActionTypeList.Add(0x09, new ByteObjForListBox(0x09, "09: " + Lang.GetAttributeText(aLang.ListBoxActionType09)));
+            ActionTypeList.Add(0x0A, new ByteObjForListBox(0x0A, "0A: " + Lang.GetAttributeText(aLang.ListBoxActionType0A)));
+            ActionTypeList.Add(0x0B, new ByteObjForListBox(0x0B, "0B: " + Lang.GetAttributeText(aLang.ListBoxActionType0B)));
+            ActionTypeList.Add(0x0C, new ByteObjForListBox(0x0C, "0C: " + Lang.GetAttributeText(aLang.ListBoxActionType0C)));
+            ActionTypeList.Add(0x0D, new ByteObjForListBox(0x0D, "0D: " + Lang.GetAttributeText(aLang.ListBoxActionType0D)));
+            ActionTypeList.Add(0x0E, new ByteObjForListBox(0x0E, "0E: " + Lang.GetAttributeText(aLang.ListBoxActionType0E)));
+            ActionTypeList.Add(0x0F, new ByteObjForListBox(0x0F, "0F: " + Lang.GetAttributeText(aLang.ListBoxActionType0F)));
+            ActionTypeList.Add(0x10, new ByteObjForListBox(0x10, "10: " + Lang.GetAttributeText(aLang.ListBoxActionType10)));
+            ActionTypeList.Add(0x11, new ByteObjForListBox(0x11, "11: " + Lang.GetAttributeText(aLang.ListBoxActionType11)));
+            ActionTypeList.Add(0x12, new ByteObjForListBox(0x12, "12: " + Lang.GetAttributeText(aLang.ListBoxActionType12)));
+            ActionTypeList.Add(0x13, new ByteObjForListBox(0x13, "13: " + Lang.GetAttributeText(aLang.ListBoxActionType13)));
+            ActionTypeList.Add(0x14, new ByteObjForListBox(0x14, "14: " + Lang.GetAttributeText(aLang.ListBoxActionType14)));
+            ActionTypeList.Add(0x15, new ByteObjForListBox(0x15, "15: " + Lang.GetAttributeText(aLang.ListBoxActionType15)));
+            ActionTypeList.Add(0x16, new ByteObjForListBox(0x16, "16: " + Lang.GetAttributeText(aLang.ListBoxActionType16)));
+            ActionTypeList.Add(0x17, new ByteObjForListBox(0x17, "17: " + Lang.GetAttributeText(aLang.ListBoxActionType17)));
+            ActionTypeList.Add(0x18, new ByteObjForListBox(0x18, "18: " + Lang.GetAttributeText(aLang.ListBoxActionType18)));
+            ActionTypeList.Add(0x19, new ByteObjForListBox(0x19, "19: " + Lang.GetAttributeText(aLang.ListBoxActionType19)));
+            ActionTypeList.Add(0x1A, new ByteObjForListBox(0x1A, "1A: " + Lang.GetAttributeText(aLang.ListBoxActionType1A)));
+            ActionTypeList.Add(0x1B, new ByteObjForListBox(0x1B, "1B: " + Lang.GetAttributeText(aLang.ListBoxActionType1B)));
+            ActionTypeList.Add(0x1C, new ByteObjForListBox(0x1C, "1C: " + Lang.GetAttributeText(aLang.ListBoxActionType1C)));
+            ActionTypeList.Add(0x1D, new ByteObjForListBox(0x1D, "1D: " + Lang.GetAttributeText(aLang.ListBoxActionType1D)));
+            ActionTypeList.Add(0x1E, new ByteObjForListBox(0x1E, "1E: " + Lang.GetAttributeText(aLang.ListBoxActionType1E)));
+            ActionTypeList.Add(0x1F, new ByteObjForListBox(0x1F, "1F: " + Lang.GetAttributeText(aLang.ListBoxActionType1F)));
+            ActionTypeList.Add(0x20, new ByteObjForListBox(0x20, "20: " + Lang.GetAttributeText(aLang.ListBoxActionType20)));
+            ActionTypeList.Add(0x21, new ByteObjForListBox(0x21, "21: " + Lang.GetAttributeText(aLang.ListBoxActionType21)));
+            ActionTypeList.Add(0x22, new ByteObjForListBox(0x22, "22: " + Lang.GetAttributeText(aLang.ListBoxActionType22)));
+            ActionTypeList.Add(0x23, new ByteObjForListBox(0x23, "23: " + Lang.GetAttributeText(aLang.ListBoxActionType23)));
+            ActionTypeList.Add(0x24, new ByteObjForListBox(0x24, "24: " + Lang.GetAttributeText(aLang.ListBoxActionType24)));
+            ActionTypeList.Add(0x25, new ByteObjForListBox(0x25, "25: " + Lang.GetAttributeText(aLang.ListBoxActionType25)));
+            ActionTypeList.Add(0x26, new ByteObjForListBox(0x26, "26: " + Lang.GetAttributeText(aLang.ListBoxActionType26)));
+            ActionTypeList.Add(0x27, new ByteObjForListBox(0x27, "27: " + Lang.GetAttributeText(aLang.ListBoxActionType27)));
+            ActionTypeList.Add(0x28, new ByteObjForListBox(0x28, "28: " + Lang.GetAttributeText(aLang.ListBoxActionType28)));
+            ActionTypeList.Add(0x29, new ByteObjForListBox(0x29, "29: " + Lang.GetAttributeText(aLang.ListBoxActionType29)));
+            ActionTypeList.Add(0x2A, new ByteObjForListBox(0x2A, "2A: " + Lang.GetAttributeText(aLang.ListBoxActionType2A)));
+            ActionTypeList.Add(0x2B, new ByteObjForListBox(0x2B, "2B: " + Lang.GetAttributeText(aLang.ListBoxActionType2B)));
+            ActionTypeList.Add(0x2C, new ByteObjForListBox(0x2C, "2C: " + Lang.GetAttributeText(aLang.ListBoxActionType2C)));
+            ActionTypeList.Add(0x2D, new ByteObjForListBox(0x2D, "2D: " + Lang.GetAttributeText(aLang.ListBoxActionType2D)));
+            ActionTypeList.Add(0x2E, new ByteObjForListBox(0x2E, "2E: " + Lang.GetAttributeText(aLang.ListBoxActionType2E)));
+            ActionTypeList.Add(0x2F, new ByteObjForListBox(0x2F, "2F: " + Lang.GetAttributeText(aLang.ListBoxActionType2F)));
+            ActionTypeList.Add(0x30, new ByteObjForListBox(0x30, "30: " + Lang.GetAttributeText(aLang.ListBoxActionType30)));
+            ActionTypeList.Add(0x31, new ByteObjForListBox(0x31, "31: " + Lang.GetAttributeText(aLang.ListBoxActionType31)));
+            ActionTypeList.Add(0x32, new ByteObjForListBox(0x32, "32: " + Lang.GetAttributeText(aLang.ListBoxActionType32)));
+            ActionTypeList.Add(0x33, new ByteObjForListBox(0x33, "33: " + Lang.GetAttributeText(aLang.ListBoxActionType33)));
+            ActionTypeList.Add(0x34, new ByteObjForListBox(0x34, "34: " + Lang.GetAttributeText(aLang.ListBoxActionType34)));
+            ActionTypeList.Add(0x35, new ByteObjForListBox(0x35, "35: " + Lang.GetAttributeText(aLang.ListBoxActionType35)));
+            ActionTypeList.Add(0x36, new ByteObjForListBox(0x36, "36: " + Lang.GetAttributeText(aLang.ListBoxActionType36)));
+            ActionTypeList.Add(0x37, new ByteObjForListBox(0x37, "37: " + Lang.GetAttributeText(aLang.ListBoxActionType37)));
+            ActionTypeList.Add(0x38, new ByteObjForListBox(0x38, "38: " + Lang.GetAttributeText(aLang.ListBoxActionType38)));
+            ActionTypeList.Add(0x39, new ByteObjForListBox(0x39, "39: " + Lang.GetAttributeText(aLang.ListBoxActionType39)));
+            ActionTypeList.Add(0x3A, new ByteObjForListBox(0x3A, "3A: " + Lang.GetAttributeText(aLang.ListBoxActionType3A)));
+            ActionTypeList.Add(0x3B, new ByteObjForListBox(0x3B, "3B: " + Lang.GetAttributeText(aLang.ListBoxActionType3B)));
+            ActionTypeList.Add(0x3C, new ByteObjForListBox(0x3C, "3C: " + Lang.GetAttributeText(aLang.ListBoxActionType3C)));
+            ActionTypeList.Add(0x3D, new ByteObjForListBox(0x3D, "3D: " + Lang.GetAttributeText(aLang.ListBoxActionType3D)));
+            ActionTypeList.Add(0x3E, new ByteObjForListBox(0x3E, "3E: " + Lang.GetAttributeText(aLang.ListBoxActionType3E)));
+            ActionTypeList.Add(0x3F, new ByteObjForListBox(0x3F, "3F: " + Lang.GetAttributeText(aLang.ListBoxActionType3F)));
+            ListBoxProperty.ActionTypeList = ActionTypeList;
+
+            //ListBoxProperty.SnakeIsEnableList - Snake Option "Is Enable" field, only these
+            //four raw values are valid (see Snake_IsEnable property in SpecialProperty.cs).
+            Dictionary<byte, ByteObjForListBox> SnakeIsEnableList = new Dictionary<byte, ByteObjForListBox>();
+            SnakeIsEnableList.Add(0x00, new ByteObjForListBox(0x00, "00: " + Lang.GetAttributeText(aLang.ListBoxSnakeIsEnable00)));
+            SnakeIsEnableList.Add(0x01, new ByteObjForListBox(0x01, "01: " + Lang.GetAttributeText(aLang.ListBoxSnakeIsEnable01)));
+            SnakeIsEnableList.Add(0x40, new ByteObjForListBox(0x40, "40: " + Lang.GetAttributeText(aLang.ListBoxSnakeIsEnable40)));
+            SnakeIsEnableList.Add(0x41, new ByteObjForListBox(0x41, "41: " + Lang.GetAttributeText(aLang.ListBoxSnakeIsEnable41)));
+            ListBoxProperty.SnakeIsEnableList = SnakeIsEnableList;
+
+            //ListBoxProperty.LightMaskList - LIT Light Entry +0x03. The game does (model mask & light mask) != 0, so every bit is a kind of model:
+            //01 Leon, 02 enemies, 10 stage + ETM + 3D effects, 20 ITM models, 40 Ashley; 04 and 08 are not known; 80 changes nothing.
+            Dictionary<byte, ByteObjForListBox> LightMaskList = new Dictionary<byte, ByteObjForListBox>();
+            for (int mask = 0; mask <= 0xFF; mask++)
+            {
+                LightMaskList.Add((byte)mask, new ByteObjForListBox((byte)mask, mask.ToString("X2") + ": " + LightMaskText((byte)mask)));
+            }
+            ListBoxProperty.LightMaskList = LightMaskList;
+
+            //LIT lists. Fog type = GXFogType; light type / attribute / parent follow bio4.exe 1.0.6 (see Re4LitLighting.cs, LitAnimation.cs).
+            Dictionary<byte, ByteObjForListBox> LitFogTypeList = new Dictionary<byte, ByteObjForListBox>();
+            Dictionary<byte, ByteObjForListBox> LitLightTypeList = new Dictionary<byte, ByteObjForListBox>();
+            Dictionary<byte, ByteObjForListBox> LitLightAttributeList = new Dictionary<byte, ByteObjForListBox>();
+            Dictionary<byte, ByteObjForListBox> LitParentList = new Dictionary<byte, ByteObjForListBox>();
+            Dictionary<byte, ByteObjForListBox> AevActiveTypeList = new Dictionary<byte, ByteObjForListBox>();
+            // Only the values that are known: anything else is shown by its hex value in the property grid.
+            int[] fogValues = new int[] { 0, 2, 4, 5, 6, 7 };
+            string[] fogNames = new string[] { "None", "Linear", "Exp", "Exp2", "Reverse Exp", "Reverse Exp2" };
+            string[] typeNames = new string[8] { "Constant", "Linear", "Quadratic", "Spot", "Custom", "Parallel (sky)", "Spot + Quadratic", "Local ambient" };
+            int[] attrValues = new int[] { 0, 1, 2, 3, 4, 5, 6, 7, 8, 0x10 };
+            string[] attrNames = new string[] { "None", "Flicker", "Wave", "Spot Rotate", "Shadow light (never lights models)", "Path", "Fade", "Shine", "Aim At Enemy", "Fade Out" };
+            string[] parentNames = new string[5] { "World (fixed)", "Leon (flashlight)", "Enemy / SMD object", "ETC model (ETS)", "Object" };
+            string[] activeNames = new string[4] { "Disable (Unused??)", "Enable (Unused??)", "Disable", "Enable" };
+            for (int i = 0; i < fogValues.Length; i++) LitFogTypeList.Add((byte)fogValues[i], new ByteObjForListBox((byte)fogValues[i], fogValues[i].ToString("X2") + ": " + Lang.T(fogNames[i])));
+            for (int i = 0; i < typeNames.Length; i++) LitLightTypeList.Add((byte)i, new ByteObjForListBox((byte)i, i.ToString("X2") + ": " + Lang.T(typeNames[i])));
+            for (int i = 0; i < attrValues.Length; i++) LitLightAttributeList.Add((byte)attrValues[i], new ByteObjForListBox((byte)attrValues[i], attrValues[i].ToString("X2") + ": " + Lang.T(attrNames[i])));
+            for (int i = 0; i < parentNames.Length; i++) LitParentList.Add((byte)i, new ByteObjForListBox((byte)i, i.ToString("X2") + ": " + Lang.T(parentNames[i])));
+            for (int i = 0; i < activeNames.Length; i++) AevActiveTypeList.Add((byte)i, new ByteObjForListBox((byte)i, i.ToString("X2") + ": " + Lang.T(activeNames[i])));
+            ListBoxProperty.LitFogTypeList = LitFogTypeList;
+            ListBoxProperty.LitLightTypeList = LitLightTypeList;
+            ListBoxProperty.LitLightAttributeList = LitLightAttributeList;
+            ListBoxProperty.LitParentList = LitParentList;
+            ListBoxProperty.AevActiveTypeList = AevActiveTypeList;
 
         }
 
@@ -548,12 +897,19 @@ namespace Re4QuadExtremeEditor.src
             dse.ForeColor = Globals.NodeColorDSE;
             dse.NodeFont = Globals.TreeNodeFontText;
 
-            CAM_NodeGroup cam = new CAM_NodeGroup();
+            NewAge_CAM_NodeGroup cam = new NewAge_CAM_NodeGroup();
             cam.Group = GroupType.CAM;
-            cam.Text = "CAM";
-            cam.Name = "CAM";
-            cam.ForeColor = Globals.NodeColorEntry;
+            cam.Text = Lang.GetText(eLang.NodeCAM_Full);
+            cam.Name = Consts.NodeCAM;
+            cam.ForeColor = Globals.NodeColorCAM;
             cam.NodeFont = Globals.TreeNodeFontText;
+
+            NewAge_CAM_Zone_NodeGroup camZone = new NewAge_CAM_Zone_NodeGroup();
+            camZone.Group = GroupType.CAM_ZONE;
+            camZone.Text = Lang.GetText(eLang.NodeCAM_ZONE_Full);
+            camZone.Name = Consts.NodeCAM_ZONE;
+            camZone.ForeColor = Globals.NodeColorCAM_ZONE;
+            camZone.NodeFont = Globals.TreeNodeFontText;
 
             NewAge_FSE_NodeGroup fse = new NewAge_FSE_NodeGroup();
             fse.Group = GroupType.FSE;
@@ -582,6 +938,35 @@ namespace Re4QuadExtremeEditor.src
             emi.Name = Consts.NodeEMI;
             emi.ForeColor = Globals.NodeColorEMI;
             emi.NodeFont = Globals.TreeNodeFontText;
+
+            NewAge_AVL_NodeGroup avl = new NewAge_AVL_NodeGroup();
+            avl.Group = GroupType.AVL;
+            avl.Text = Lang.GetText(eLang.NodeAVL);
+            avl.Name = Consts.NodeAVL;
+            avl.ForeColor = Globals.NodeColorAVL;
+            avl.NodeFont = Globals.TreeNodeFontText;
+
+            NewAge_SMX_NodeGroup smx = new NewAge_SMX_NodeGroup();
+            smx.Group = GroupType.SMX;
+            smx.Text = Lang.GetText(eLang.NodeSMX);
+            smx.Name = Consts.NodeSMX;
+            smx.ForeColor = Globals.NodeColorSMX;
+            smx.NodeFont = Globals.TreeNodeFontText;
+
+            LeonSpawnNodeGroup leonSpawn = new LeonSpawnNodeGroup();
+            leonSpawn.Group = GroupType.LEON_SPAWN;
+            leonSpawn.Text = Lang.GetText(eLang.NodeLeonSpawn);
+            leonSpawn.Name = Consts.NodeLeonSpawn;
+            leonSpawn.ForeColor = Globals.NodeColorEntry;
+            leonSpawn.NodeFont = Globals.TreeNodeFontText;
+            DataBase.NodeLeonSpawn = leonSpawn;
+
+            NewAge_RTP_NodeGroup rtp = new NewAge_RTP_NodeGroup();
+            rtp.Group = GroupType.RTP;
+            rtp.Text = Lang.GetText(eLang.NodeRTP);
+            rtp.Name = Consts.NodeRTP;
+            rtp.ForeColor = Globals.NodeColorRTP;
+            rtp.NodeFont = Globals.TreeNodeFontText;
 
             NewAge_ESE_NodeGroup ese = new NewAge_ESE_NodeGroup();
             ese.Group = GroupType.ESE;
@@ -681,10 +1066,27 @@ namespace Re4QuadExtremeEditor.src
             DataBase.NodeEXTRAS = extras;
             DataBase.NodeDSE = dse;
             DataBase.NodeCAM = cam;
+            DataBase.NodeCAM_Zone = camZone;
             DataBase.NodeFSE = fse;
             DataBase.NodeSAR = sar;
             DataBase.NodeEAR = ear;
             DataBase.NodeEMI = emi;
+
+            // SHD / BLK tree groups
+            DataBase.NodeSHD = new NewAge_SHD_NodeGroup { Group = GroupType.SHD, Text = Lang.GetText(eLang.NodeSHD), Name = "NodeSHD", ForeColor = Globals.NodeColorSHD, NodeFont = Globals.TreeNodeFontText };
+            DataBase.NodeSAT = new NewAge_Collision_NodeGroup { Group = GroupType.SAT, Text = Lang.GetText(eLang.NodeSAT), Name = "NodeSAT", ForeColor = Globals.NodeColorSAT, NodeFont = Globals.TreeNodeFontText };
+            DataBase.NodeEAT = new NewAge_Collision_NodeGroup { Group = GroupType.EAT, Text = Lang.GetText(eLang.NodeEAT), Name = "NodeEAT", ForeColor = Globals.NodeColorEAT, NodeFont = Globals.TreeNodeFontText };
+            DataBase.NodeBLKConnect = new NewAge_BLK_NodeGroup { Group = GroupType.BLK_CONNECT, Text = Lang.GetText(eLang.NodeBLKConnect), Name = "NodeBLKConnect", ForeColor = Globals.NodeColorBLK, NodeFont = Globals.TreeNodeFontText };
+            DataBase.NodeBLKArea = new NewAge_BLK_NodeGroup { Group = GroupType.BLK_AREA, Text = Lang.GetText(eLang.NodeBLKArea), Name = "NodeBLKArea", ForeColor = Globals.NodeColorBLK, NodeFont = Globals.TreeNodeFontText };
+            DataBase.NodeSLD = new NewAge_SLD_NodeGroup { Group = GroupType.SLD, Text = Lang.T("Sliding System (SLD)"), Name = "NodeSLD", ForeColor = Globals.NodeColorSLD, NodeFont = Globals.TreeNodeFontText };
+            DataBase.NodeSMD = new NewAge_SMD_NodeGroup { Group = GroupType.SMD, Text = Lang.GetText(eLang.NodeSMD), Name = "NodeSMD", ForeColor = Globals.NodeColorSMD, NodeFont = Globals.TreeNodeFontText };
+            DataBase.NodeANM = new NewAge_ANM_NodeGroup { Group = GroupType.ANM, Text = Lang.GetText(eLang.NodeANM), Name = "NodeANM", ForeColor = Globals.NodeColorANM, NodeFont = Globals.TreeNodeFontText };
+            DataBase.NodeMDT = new NewAge_MDT_NodeGroup { Group = GroupType.MDT, Text = Lang.T("Messages (MDT)"), Name = "NodeMDT", ForeColor = Globals.NodeColorMDT, NodeFont = Globals.TreeNodeFontText };
+            DataBase.NodeOSD = new NewAge_OSD_NodeGroup { Group = GroupType.OSD, Text = Lang.T("Discard Items (OSD)"), Name = "NodeOSD", ForeColor = Globals.NodeColorOSD, NodeFont = Globals.TreeNodeFontText };
+            DataBase.NodeBLKVolume = new NewAge_BLK_NodeGroup { Group = GroupType.BLK_VOLUME, Text = Lang.GetText(eLang.NodeBLKVolume), Name = "NodeBLKVolume", ForeColor = Globals.NodeColorBLK, NodeFont = Globals.TreeNodeFontText };
+            DataBase.NodeAVL = avl;
+            DataBase.NodeSMX = smx;
+            DataBase.NodeRTP = rtp;
             DataBase.NodeESE = ese;
             DataBase.NodeLIT_Groups = litGroups;
             DataBase.NodeLIT_Entrys = litEntrys;
@@ -708,6 +1110,11 @@ namespace Re4QuadExtremeEditor.src
             DataBase.Extras = new Class.Files.ExtraGroup();
             DataBase.NodeEXTRAS.DisplayMethods = DataBase.Extras.DisplayMethods;
             DataBase.NodeEXTRAS.MoveMethods = DataBase.Extras.MoveMethods;
+        }
+
+        public static bool IsDelayedEslSpawn(byte flags)
+        {
+            return flags == 0x00 || flags == 0x40 || flags == 0x20 || flags == 0x60;
         }
 
         public static List<ushort> AllUshots() 
@@ -818,6 +1225,7 @@ namespace Re4QuadExtremeEditor.src
             DataBase.ItemsModels.ClearGL();
             DataBase.EtcModels.ClearGL();
             DataBase.EnemiesModels.ClearGL();
+            Class.EmModels.Clear();
             StartLoadObjsModels();
             if (DataBase.SelectedRoom != null)
             {
@@ -874,10 +1282,17 @@ namespace Re4QuadExtremeEditor.src
                 {
                     Lang.LoadedTranslation = true;
                     Lang.StartOthersTexts();
+                    Lang.StartTexts(); // StartOthersTexts clears the table; restore these defaults for keys the language file lacks
                     LangFile.parseLang(Consts.langDiretory + lang.LangFilePath);
                 }
             }
-       
+
+            // If the selected language file's Id is "Arabic", switch every open window's
+            // fonts over to the embedded IBM Plex Sans Arabic (see ArabicFont.cs). Checked
+            // unconditionally (not nested inside LoadLangTranslation above) since LangID is
+            // set independently of whether translation loading itself is on.
+            Globals.RefreshTreeFonts();
+            ArabicFont.ApplyToAllOpenForms();
         }
 
         /// <summary>
@@ -958,7 +1373,7 @@ namespace Re4QuadExtremeEditor.src
         }
 
         /// <summary>
-        /// define o OpenGL usado, se vai ser OldOpenGL (2.0 a 3.3), ou ModernOpenGL (a partir de 4.0)
+        /// defines the OpenGL used, either OldOpenGL (1.x/2.x) or ModernOpenGL (3.0 and above)
         /// </summary>
         public static void Defines_The_OpenGL_Used()
         {
@@ -968,28 +1383,27 @@ namespace Re4QuadExtremeEditor.src
             {
                 string glString = Globals.OpenGLVersion.Trim();
 
-                if (glString.StartsWith("1.") || glString.StartsWith("2.") || glString.StartsWith("3."))
+                if (glString.StartsWith("1.") || glString.StartsWith("2."))
                 {
                     Globals.UseOldGL = true;
                 }
 
                 if (glString.StartsWith("1."))
                 {
-                    System.Windows.Forms.MessageBox.Show(
-                        "Error: You have an outdated version of OpenGL, which is not supported by this program." +
-                        " The program will now exit.\n\n" +
-                        "OpenGL version: [" + Globals.OpenGLVersion + "]\n",
-                        "OpenGL version error:",
+                    MessageBox.Show(
+                        Lang.T("Error: You have an outdated version of OpenGL, which is not supported by this program. The program will now exit.") + "\n\n" +
+                        Lang.T("OpenGL version:") + " [" + Globals.OpenGLVersion + "]\n",
+                        Lang.T("OpenGL version error:"),
                         System.Windows.Forms.MessageBoxButtons.OK,
                         System.Windows.Forms.MessageBoxIcon.Error);
                 }
             }
             catch (Exception ex)
             {
-                System.Windows.Forms.MessageBox.Show(
-                      "Error: " +
+                MessageBox.Show(
+                      Lang.T("Error:") + " " +
                       ex.Message,
-                      "Error detecting OpenGL version:",
+                      Lang.T("Error detecting OpenGL version:"),
                       System.Windows.Forms.MessageBoxButtons.OK,
                       System.Windows.Forms.MessageBoxIcon.Error);
             }

@@ -647,53 +647,6 @@ namespace DynamicTypeDescriptor
   }
 
     */
-  public class PropertyValuePaintEditor : UITypeEditor
-  {
-    public override bool GetPaintValueSupported( ITypeDescriptorContext context )
-    {
-      // let the property browser know we'd like
-      // to do custom painting.
-      if (context != null)
-      {
-        if (context.PropertyDescriptor != null)
-        {
-          if (context.PropertyDescriptor is CustomPropertyDescriptor)
-          {
-            CustomPropertyDescriptor cpd = context.PropertyDescriptor as CustomPropertyDescriptor;
-            return (cpd.ValueImage != null);
-          }
-        }
-      }
-      return base.GetPaintValueSupported(context);
-    }
-
-    public override UITypeEditorEditStyle GetEditStyle( ITypeDescriptorContext context )
-    {
-      return UITypeEditorEditStyle.None;
-    }
-    public override void PaintValue( PaintValueEventArgs pe )
-    {
-      if (pe.Context != null)
-      {
-        if (pe.Context.PropertyDescriptor != null)
-        {
-          if (pe.Context.PropertyDescriptor is CustomPropertyDescriptor)
-          {
-            CustomPropertyDescriptor cpd = pe.Context.PropertyDescriptor as CustomPropertyDescriptor;
-
-            if (cpd.ValueImage != null)
-            {
-              pe.Graphics.DrawImage(cpd.ValueImage, pe.Bounds);
-              return;
-            }
-          }
-        }
-      }
-      base.PaintValue(pe);
-    }
-
-  }
-
   internal class StandardValuesConverter : TypeConverter
   {
     static int _COUNT = 0;
@@ -1657,10 +1610,23 @@ namespace DynamicTypeDescriptor
       m_Attributes = new AttributeList(pd.Attributes);
       UpdateMemberData( );
     }
+    public TypeConverter OverrideConverter { get; set; }
+    public System.Drawing.Design.UITypeEditor OverrideEditor { get; set; }
+
+    public override object GetEditor(Type editorBaseType)
+    {
+        if (editorBaseType == typeof(System.Drawing.Design.UITypeEditor) && OverrideEditor != null)
+            return OverrideEditor;
+        return base.GetEditor(editorBaseType);
+    }
+
+
     public override TypeConverter Converter
     {
       get
       {
+        if (OverrideConverter != null) { return OverrideConverter; }
+
         TypeConverterAttribute tca = (TypeConverterAttribute)m_Attributes.FirstOrDefault(a => a is TypeConverterAttribute);
 
         if (tca != null)
@@ -2049,6 +2015,9 @@ namespace DynamicTypeDescriptor
 
     public override void SetValue( object component, object value )
     {
+      // one Ctrl+Z step per property edit (no-op when nothing changes)
+      using (Re4QuadExtremeEditor.src.Class.UndoManager.TrackSelected())
+      {
       if (value != null && value is StandardValueAttribute)
       {
         m_value = (value as StandardValueAttribute).Value;
@@ -2058,20 +2027,74 @@ namespace DynamicTypeDescriptor
         m_value = value;
       }
 
-      if (m_pd != null)
+      try
       {
-        m_pd.SetValue(component, m_value);
-        this.OnValueChanged(this, new EventArgs( ));
-
-      }
-      else
-      {
-        EventHandler eh = this.GetValueChangedHandler(m_owner);
-        if (eh != null)
+        if (m_pd != null)
         {
-          eh.Invoke(this, new EventArgs( ));
+          // the grid can hand over the text of the field (picked from a list, pasted) instead of its value
+          if (m_value is string && m_pd.PropertyType != typeof(string) && m_pd.Converter != null && m_pd.Converter.CanConvertFrom(typeof(string)))
+          {
+            m_value = m_pd.Converter.ConvertFromString(null, System.Globalization.CultureInfo.CurrentCulture, (string)m_value);
+          }
+          try
+          {
+            m_pd.SetValue(component, m_value);
+          }
+          catch (NullReferenceException)
+          {
+            // Mono's ReflectPropertyDescriptor.SetValue can fail with a bare
+            // NullReferenceException (no user-code frame in the trace) when the
+            // grid selection was switched between copy and paste - suspected stale
+            // cached PropertyInfo/reflection metadata inside Mono's ComponentModel.
+            // Fall back to resolving the property fresh via reflection directly on
+            // the actual target component and invoking its setter, bypassing m_pd.
+            System.Reflection.PropertyInfo freshProp = component.GetType().GetProperty(this.Name);
+            if (freshProp == null)
+            {
+              throw;
+            }
+            freshProp.SetValue(component, m_value, null);
+          }
+          this.OnValueChanged(this, new EventArgs( ));
+
         }
-        this.OnValueChanged(this, new EventArgs( ));
+        else
+        {
+          EventHandler eh = this.GetValueChangedHandler(m_owner);
+          if (eh != null)
+          {
+            eh.Invoke(this, new EventArgs( ));
+          }
+          this.OnValueChanged(this, new EventArgs( ));
+        }
+      }
+      catch (Exception ex)
+      {
+        // TEMPORARY diagnostic logging - remove once the Line array copy/paste bug is found.
+        try
+        {
+          string logPath = System.IO.Path.Combine(
+              System.IO.Path.GetDirectoryName(System.Reflection.Assembly.GetExecutingAssembly().Location),
+              "setvalue_debug_log.txt");
+          string logText =
+              $"---- {DateTime.Now:yyyy-MM-dd HH:mm:ss} ----\n" +
+              $"Property Name: {this.Name}\n" +
+              $"m_pd null?: {m_pd == null}\n" +
+              $"m_owner: {(m_owner == null ? "NULL" : m_owner.GetType().FullName + " #" + m_owner.GetHashCode())}\n" +
+              $"component param: {(component == null ? "NULL" : component.GetType().FullName + " #" + component.GetHashCode())}\n" +
+              $"value type: {(value == null ? "NULL" : value.GetType().FullName)}\n" +
+              $"Exception: {ex.GetType().FullName}: {ex.Message}\n" +
+              $"StackTrace:\n{ex.StackTrace}\n" +
+              (ex.InnerException != null
+                  ? $"InnerException: {ex.InnerException.GetType().FullName}: {ex.InnerException.Message}\nInner StackTrace:\n{ex.InnerException.StackTrace}\n"
+                  : "") +
+              "\n";
+          System.IO.File.AppendAllText(logPath, logText);
+        }
+        catch { /* ignore logging failures */ }
+
+        throw; // rethrow so PropertyGrid still shows its normal dialog too
+      }
       }
     }
     protected override void OnValueChanged( object component, EventArgs e )

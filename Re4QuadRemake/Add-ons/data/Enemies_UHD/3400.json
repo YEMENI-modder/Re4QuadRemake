@@ -1,0 +1,27 @@
+{
+  "ObjectModel": {
+    "_comment": "Unused Vitorez Mendez 3400",
+    "PathKey": "enemiesmodels",
+    "Type": "UHD",
+    "PackPathKey": "enemiesimagepack",
+    "PackFolder": "",
+    "UhdModelList": [
+      {
+        "UhdBinFile": "em34/em34_000.BIN",
+        "UhdTplFile": "em34/em34_004.TPL"
+      },
+      {
+        "UhdBinFile": "em34/em34_001.BIN",
+        "UhdTplFile": "em34/em34_004.TPL"
+      },
+      {
+        "UhdBinFile": "em34/em34_002.BIN",
+        "UhdTplFile": "em34/em34_004.TPL"
+      },
+      {
+        "UhdBinFile": "em34/em34_003.BIN",
+        "UhdTplFile": "em34/em34_004.TPL"
+      }
+    ]
+  }
+}

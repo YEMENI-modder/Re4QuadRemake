@@ -1,4 +1,5 @@
 ﻿using System;
+using OpenTK;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -17,7 +18,7 @@ namespace Re4QuadExtremeEditor.src.Class.MyProperty
 {
     [DefaultProperty("InternalLineID")]
     [TypeConverter(typeof(GenericConverter))]
-    public class SpecialProperty : GenericProperty, IInternalID
+    public class SpecialProperty : GenericProperty, IInternalID, IEnemyEquipment
     {
         public event CustomDelegates.ActivateMethod UpdateSetFloatTypeEvent;
 
@@ -186,6 +187,10 @@ namespace Re4QuadExtremeEditor.src.Class.MyProperty
             bool IsT11 = Methods.GetSpecialType(InternalID) == SpecialType.T11_ItemDependentEvents;
             bool IsT04 = Methods.GetSpecialType(InternalID) == SpecialType.T04_GroupedEnemyTrigger;
 
+            // ItemNumber's PropertyGrid field is [HexNumber()], so typing "1000" there is
+            // stored as 0x1000 (4096 decimal), not 1000 decimal - match that same value here.
+            bool IsSnake = IsItem && Methods.ReturnItemNumber(InternalID) == 0x1000;
+
             bool ifNotClassicAev = !(version == Re4Version.Classic && specialFileFormat == SpecialFileFormat.AEV);
 
             // only itens
@@ -201,10 +206,26 @@ namespace Re4QuadExtremeEditor.src.Class.MyProperty
             ChangePropertyIsBrowsable("ItemAuraType_ListBox", IsItem);
             ChangePropertyIsBrowsable("Unknown_QM", IsItem);
             ChangePropertyIsBrowsable("Unknown_QL", IsItem);
-            ChangePropertyIsBrowsable("Unknown_QR", IsItem);
             ChangePropertyIsBrowsable("Unknown_QH", IsItem);
-            ChangePropertyIsBrowsable("Unknown_QG", IsItem);
+            SetItemEnemyTuningVisible();
             ChangePropertyIsBrowsable("ItemAngleW", IsItem && ifNotClassicAev);
+
+            // snake option (item repurposed as an enemy - ItemNumber == 1000)
+            ChangePropertyIsBrowsable("Snake_IsEnable", IsSnake);
+            ChangePropertyIsBrowsable("Snake_EnemyId_Hex", IsSnake);
+            ChangePropertyIsBrowsable("Snake_EnemyId", IsSnake);
+            ChangePropertyIsBrowsable("Snake_Action", IsSnake);
+            ChangePropertyIsBrowsable("Snake_ActionList", IsSnake);
+            ChangePropertyIsBrowsable("Snake_LinkedToAction", IsSnake);
+            ChangePropertyIsBrowsable("Snake_Equip1", IsSnake);
+            ChangePropertyIsBrowsable("Snake_Equip1_List", IsSnake);
+            ChangePropertyIsBrowsable("Snake_Equip2", IsSnake);
+            ChangePropertyIsBrowsable("Snake_Equip2_List", IsSnake);
+            ChangePropertyIsBrowsable("Snake_Weapons", IsSnake);
+            ChangePropertyIsBrowsable("Snake_Weapons_List", IsSnake);
+            ChangePropertyIsBrowsable("Snake_LifeAmount", IsSnake);
+            ChangePropertyIsBrowsable("Snake_ItemIdLinked", IsSnake);
+            ChangePropertyIsBrowsable(nameof(Snake_AevIdLinked), IsSnake && specialFileFormat == SpecialFileFormat.ITA);
 
             // ita classic
             ChangePropertyIsBrowsable("Unknown_VS", version == Re4Version.Classic && specialFileFormat == SpecialFileFormat.ITA && !IsItem);
@@ -260,7 +281,7 @@ namespace Re4QuadExtremeEditor.src.Class.MyProperty
 
 
             //OUTROS
-            ChangePropertyIsBrowsable("Unknown_HH", !(IsItem || IsGrappleGun || IsAshley || IsLadderUp || IsWarpDoor || IsLocalTeleportation || IsT11));
+            ChangePropertyIsBrowsable("Unknown_HH", !(IsItem || IsGrappleGun || IsAshley || IsLadderUp || IsWarpDoor || IsLocalTeleportation || IsT11 || (specialFileFormat == SpecialFileFormat.AEV && Methods.GetSpecialType(InternalID) == SpecialType.T07_Unused)));
             ChangePropertyIsBrowsable("Unknown_HK", !(IsItem || IsGrappleGun || IsAshley || IsLadderUp || IsWarpDoor || IsLocalTeleportation || IsT04 || IsMessage));
             ChangePropertyIsBrowsable("Unknown_HL", !(IsItem || IsGrappleGun || IsAshley || IsLadderUp || IsWarpDoor || IsLocalTeleportation || IsDamages || IsMessage));
             ChangePropertyIsBrowsable("Unknown_HM", !(IsItem || IsGrappleGun || IsAshley || IsLadderUp || IsWarpDoor || IsLocalTeleportation || IsDamages || IsMessage));
@@ -312,6 +333,7 @@ namespace Re4QuadExtremeEditor.src.Class.MyProperty
                 default: CategoryText = Lang.GetAttributeText(aLang.SpecialTypeUnspecifiedType); break;
             }
 
+            CategoryText = Player7zHelp.TypeName(Methods.ReturnSpecialType(InternalID), CategoryText);
             categorySpecialTypes = CategoryText;
             CategoryText = CategoryText.PadRight(1000);
 
@@ -392,6 +414,7 @@ namespace Re4QuadExtremeEditor.src.Class.MyProperty
             ChangePropertyIsBrowsable("Category_ListBox", !IsExtra);
             ChangePropertyIsBrowsable("Unknown_GK", !IsExtra);
             ChangePropertyIsBrowsable("Unknown_KG", !IsExtra);
+            ChangePropertyIsBrowsable("Unknown_KG_ListBox", !IsExtra);
             ChangePropertyIsBrowsable("Unknown_KJ", !IsExtra);
             ChangePropertyIsBrowsable("Unknown_LI", !IsExtra);
             ChangePropertyIsBrowsable("Unknown_LO", !IsExtra);
@@ -892,6 +915,798 @@ namespace Re4QuadExtremeEditor.src.Class.MyProperty
             ChangePropertyDescription("Unknown_SK", Lang.GetAttributeText(aLang.Unknown_SK_ByteArray4_Description).Replace("<<Offset1>>", "0x88").Replace("<<Offset2>>", "0x89").Replace("<<Offset3>>", "0x8A").Replace("<<Offset4>>", "0x8B"));
             ChangePropertyDescription("Unknown_SL", Lang.GetAttributeText(aLang.Unknown_SL_ByteArray4_Description).Replace("<<Offset1>>", "0x8C").Replace("<<Offset2>>", "0x8D").Replace("<<Offset3>>", "0x8E").Replace("<<Offset4>>", "0x8F"));
 
+            SetTypeFieldNames();
+            SetPlayer7zTexts();
+        }
+
+        // Player7z custom AEV layouts, in HH..TQ order ("" = keep the default label). Labels only.
+        private static readonly string[] P7zFields = { "HH", "HK", "HL", "HM", "HN", "HR", "RH", "RJ", "RK", "RL", "RM", "RN", "RP", "RQ", "TG", "TH", "TJ", "TK", "TL", "TM", "TN", "TP", "TQ" };
+        private static readonly string[] P7z02Sfd = { "SFD Movie", "One-time or Repeat", "Reserved", "Reserved", "Reserved", "Reserved", "Reserved", "Reserved", "Reserved", "Reserved", "Reserved", "Reserved", "Reserved", "Reserved", "Reserved", "Reserved", "Reserved", "Reserved", "Reserved", "Layout Signature (ASFD)", "Reserved", "Reserved", "Runtime State (Keep 0)" };
+        private static readonly string[] P7z0CLegacy = { "Base Merchant ID", "Reserved (Keep 0)", "Reserved (Keep 0)", "Reserved (Keep 0)", "Reserved (Keep 0)", "Reserved (Keep 0)", "Reserved (Keep 0)", "Reserved (Keep 0)", "Reserved (Keep 0)", "Reserved (Keep 0)", "Reserved (Keep 0)", "Reserved (Keep 0)", "Reserved (Keep 0)", "Reserved (Keep 0)", "Reserved (Keep 0)", "Reserved (Keep 0)", "Reserved (Keep 0)", "Reserved (Keep 0)", "Reserved (Keep 0)", "Layout Signature (MER1)", "Reserved (Keep 0)", "Reserved (Keep 0)", "Reserved (Keep 0)" };
+        private static readonly string[] P7z0C = { "Base Merchant ID", "Event ID", "Operation", "Reserved", "Reserved", "Reserved", "Reserved", "Reserved", "Reserved", "Reserved", "Reserved", "Reserved", "Reserved", "Reserved", "Reserved", "Reserved", "Reserved", "Reserved", "Reserved", "Layout Signature (WIM1)", "Reserved", "Reserved", "Runtime State (Keep 0)" };
+        private static readonly string[] P7z04 = { "ESL Group Mode (0000 legacy, 4553 marked)" };
+        private static readonly string[] P7z07 = { "Item ID", "Locked Message", "Unlocked Message", "Locked Sound Cue", "Unlocked Sound Cue", "Locked CAM Entry", "Unlocked CAM Entry", "Unlock Mode", "Key Policy", "Sound Repeat Policy", "Reserved", "Reserved", "Sound Source", "Reserved", "", "Follower Completion Master", "", "", "Outgoing Toggle Chain", "", "", "", "Runtime State (Keep 0)" };
+        private static readonly string[] P7z09Cam1 = { "Message", "Sound Cue", "Camera Entry", "Camera Hold (No Message)", "Sound Replay Policy", "Saved or Temporary", "Reserved (Keep 0)", "Reserved (Keep 0)", "Reserved (Keep 0)", "Reserved (Keep 0)", "Reserved (Keep 0)", "Reserved (Keep 0)", "Sound Source", "Reserved (Keep 0)", "Reserved (Keep 0)", "Follower Completion Master", "Reserved (Keep 0)", "Reserved (Keep 0)", "Outgoing Toggle Chain", "Layout Marker (CAM1)", "Camera Chain Timing", "Reserved (Keep 0)", "Runtime State (Keep 0)" };
+        private static readonly string[] P7z0F = { "Message", "Sound Cue", "Camera Entry", "Min Camera Hold", "ITA Index", "Sound Replay Policy", "Completion / Repeat", "First ANM ID", "Item Reveal/Hide Timing", "Motion Mode", "CLOSE-to-OPEN AEV Index", "Closed Box Item Policy", "Sound Source", "Playback Command", "Playback Target AEV Index", "Follower Completion Master", "Reserved", "Reserved", "Outgoing Toggle Chain", "Layout Marker (ANM6)", "Reserved", "Reserved", "Runtime State" };
+        private static readonly string[] P7z0DLock = { "Kind / Chain Weapon Mode", "Target ETS No", "Model ID", "Lock Face / Top Chain HP", "Lock Preset / Middle Chain HP", "Creation Timing", "Command", "Pitch / Rot X", "Yaw / Rot Y", "Roll / Rot Z", "Uniform Scale", "Shared Starting HP", "Kick Wear / Sound Source", "Bottom Chain HP", "Local X Offset", "Local Y Offset", "Local Z Offset", "Landing Sound", "Guide Enable Link", "Layout Signature", "Hit Sound", "Break Sound", "Kick Feedback Sound" };
+        private static readonly string[] P7z0DEts = { "Command", "Target ETS No", "Initial State", "Creation Mode", "Repeat Policy", "State Lifetime", "Layout Version", "Expected ETM Type", "MDT Entry (Check)", "MDT Source (Check)", "", "", "", "", "", "", "", "", "", "Layout Signature (ETS1)" };
+        private static readonly string[] P7z0DLock3 = { "Kind / Chain Weapon Mode", "Target ETS No", "Model ID", "Lock Face / Top Chain HP", "Lock Preset / Middle Chain HP", "Creation Timing", "Command", "Pitch / Rot X", "Yaw / Rot Y", "Roll / Rot Z", "Uniform Scale", "Shared Starting HP", "Kick Wear", "Bottom Chain HP", "Local X Offset", "Local Y Offset", "Local Z Offset", "Reserved (Keep 0)", "Guide Enable Link", "Layout Signature", "Reserved (Keep 0)", "Reserved (Keep 0)", "Reserved (Keep 0)" };
+        private static readonly string[] P7z0DLock1 = { "Object Kind", "Target Ets Instance", "Model Id", "Padlock Face", "Padlock Durability Preset", "When To Create", "Command", "Rotation X / Pitch", "Rotation Y / Yaw", "Rotation Z / Roll", "Uniform Scale", "Custom Starting Hp", "Sound Source", "Padlock Kick Wear", "Local X Offset", "Local Y Offset", "Local Z Offset", "Unused", "Guide Toggle Chain", "Layout Signature", "Hit Sound Cue", "Break Sound Cue", "Kick Feedback Sound Cue" };
+
+        private static string P7zText(string name)
+        {
+            string key = "P7zF_" + System.Text.RegularExpressions.Regex.Replace(name, @"\W", "_");
+            return Enum.TryParse(key, out eLang id) ? Lang.GetText(id) : Lang.T(name);
+        }
+
+        // drop-down choices come from the "XXXX = meaning" lines of the field help
+        private void SetPlayer7zValues(string property, string help)
+        {
+            var values = new List<byte[]>();
+            var seen = new HashSet<string>();
+            int length = P7zIsWord(property) ? 2 : 4;
+            foreach (System.Text.RegularExpressions.Match m in System.Text.RegularExpressions.Regex.Matches(help ?? "", @"(?<![0-9A-F])([0-9A-F]{" + length * 2 + @"})(?![0-9A-F])\s*="))
+            {
+                string v = m.Groups[1].Value;
+                if (seen.Add(v)) { values.Add(Enumerable.Range(0, length).Select(n => Convert.ToByte(v.Substring(n * 2, 2), 16)).ToArray()); }
+            }
+            var descriptor = DCTD?.GetProperty(property);
+            if (descriptor != null) { descriptor.OverrideConverter = values.Count > 1 ? new Player7zValuesConverter(values) : null; descriptor.OverrideEditor = null; }
+        }
+
+        private static bool P7zIsWord(string property) => property[property.Length - 2] != 'T';
+
+        // ----- names of the HH..TQ fields, whose meaning depends on the Special Type (found by JADERLINK, RE4QuadUltimateEditor)
+
+        private sealed class TypeField
+        {
+            public readonly SpecialType Type;
+            public readonly aLang Name;
+            public readonly aLang? Description;
+            public readonly string[] Fields; // two: the low and the high half of one number
+            public TypeField(SpecialType type, aLang name, aLang? description, params string[] fields) { Type = type; Name = name; Description = description; Fields = fields; }
+        }
+
+        private static readonly TypeField[] TypeFields =
+        {
+            new TypeField(SpecialType.T01_WarpDoor, aLang.SpecialT01_RMRN_Name, null, "RM", "RN"),
+            new TypeField(SpecialType.T01_WarpDoor, aLang.SpecialT01_RP_Name, null, "RP"),
+            new TypeField(SpecialType.T01_WarpDoor, aLang.SpecialT01_RQ_Name, null, "RQ"),
+            new TypeField(SpecialType.T04_GroupedEnemyTrigger, aLang.SpecialT04_HH_Name, aLang.SpecialT04_HH_Description, "HH"),
+            new TypeField(SpecialType.T05_Message, aLang.SpecialT05_HH_Name, aLang.SpecialT05_HH_Description, "HH"),
+            new TypeField(SpecialType.T08_TypeWriter, aLang.SpecialT08_HHHK_Name, null, "HH", "HK"),
+            new TypeField(SpecialType.T0A_DamagesThePlayer, aLang.SpecialT0A_HHHK_Name, aLang.SpecialT0A_HHHK_Description, "HH", "HK"),
+            new TypeField(SpecialType.T0A_DamagesThePlayer, aLang.SpecialT0A_RHRJ_Name, aLang.SpecialT0A_RHRJ_Description, "RH", "RJ"),
+            new TypeField(SpecialType.T0B_FalseCollision, aLang.SpecialT0B_HHHK_Name, null, "HH", "HK"),
+            new TypeField(SpecialType.T0B_FalseCollision, aLang.SpecialT0B_HLHM_Name, null, "HL", "HM"),
+            new TypeField(SpecialType.T0B_FalseCollision, aLang.SpecialT0B_HN_Name, null, "HN"),
+            new TypeField(SpecialType.T0B_FalseCollision, aLang.SpecialT0B_HR_Name, null, "HR"),
+            new TypeField(SpecialType.T0B_FalseCollision, aLang.SpecialT0B_RKRL_Name, null, "RK", "RL"),
+            new TypeField(SpecialType.T0B_FalseCollision, aLang.SpecialT0B_RMRN_Name, null, "RM", "RN"),
+            new TypeField(SpecialType.T0B_FalseCollision, aLang.SpecialT0B_RPRQ_Name, null, "RP", "RQ"),
+            new TypeField(SpecialType.T0D_Unknown, aLang.SpecialT0D_HHHK_Name, null, "HH", "HK"),
+            new TypeField(SpecialType.T11_ItemDependentEvents, aLang.SpecialT11_HK_Name, null, "HK"),
+        };
+
+        private Dictionary<string, string> originalFieldNames;
+
+        /// <summary>
+        /// Gives every field the name it has in this Special Type. Starts from the general names, so a type change never keeps
+        /// the labels of another type.
+        /// </summary>
+        private void SetTypeFieldNames()
+        {
+            if (originalFieldNames == null)
+            {
+                originalFieldNames = new Dictionary<string, string> { ["EnemyGroup"] = DCTD?.GetProperty("EnemyGroup").DisplayName };
+                foreach (string f in P7zFields) { originalFieldNames["Unknown_" + f] = DCTD?.GetProperty("Unknown_" + f).DisplayName; }
+            }
+            foreach (var pair in originalFieldNames) { ChangePropertyName(pair.Key, pair.Value); }
+
+            SpecialType type = Methods.GetSpecialType(InternalID);
+            foreach (TypeField field in TypeFields)
+            {
+                if (field.Type != type) { continue; }
+                for (int i = 0; i < field.Fields.Length; i++)
+                {
+                    string property = "Unknown_" + field.Fields[i];
+                    string half = field.Fields.Length == 1 ? "" : i == 0 ? " low" : " high";
+                    ChangePropertyName(property, Lang.GetAttributeText(field.Name) + half + " (" + field.Fields[i] + ") [Hex] (Byte[2])");
+                    if (field.Description.HasValue)
+                    {
+                        string description = DCTD?.GetProperty(property).Description ?? "";
+                        ChangePropertyDescription(property, description.Replace("###############", Lang.GetAttributeText(field.Description.Value)));
+                    }
+                }
+            }
+        }
+
+        void SetPlayer7zTexts()
+        {
+            var trigger = DCTD?.GetProperty(nameof(Unknown_LI));
+            if (trigger != null)
+            {
+                byte type = Methods.ReturnSpecialType(InternalID);
+                bool sfd = type == 0x02 && Player7zHelp.IsSfd(Methods.ReturnUnknown_TM(InternalID));
+                bool named = specialFileFormat == SpecialFileFormat.AEV && version == Re4Version.UHD &&
+                    (sfd || type == 0x04 || type == 0x05 || type == 0x06 || type == 0x07 ||
+                    type == 0x09 || type == 0x0D || type == 0x0F);
+                trigger.OverrideConverter = named ? new AevTriggerTypeConverter() : null;
+            }
+            if (!SldPreview.SaveAllExclusionUnlocked || version != Re4Version.UHD)
+            {
+                if (version == Re4Version.UHD && specialFileFormat == SpecialFileFormat.AEV &&
+                    Methods.GetSpecialType(InternalID) == SpecialType.T04_GroupedEnemyTrigger)
+                {
+                    var hh = DCTD?.GetProperty(nameof(Unknown_HH));
+                    if (hh != null) hh.OverrideConverter = new AevFieldConverter(2, AevFieldChoices.ForField("04", "HH", "", false), false, false);
+                    ChangePropertyDescription(nameof(Unknown_HH), Lang.GetText(eLang.P7z_EslMode_Desc));
+                }
+                return;
+            }
+
+            foreach (string f in P7zFields) { SetPlayer7zValues("Unknown_" + f, null); }
+            SetWeaponPresetTexts();
+
+            bool is0D = specialFileFormat == SpecialFileFormat.AEV && Methods.GetSpecialType(InternalID) == SpecialType.T0D_Unknown;
+            ChangePropertyIsBrowsable("Player7zKind0D", is0D);
+            if (is0D) { ChangePropertyCategory("Player7zKind0D", (categorySpecialTypes ?? "").PadRight(1000)); }
+
+            bool is09 = Methods.GetSpecialType(InternalID) == SpecialType.T09_Unused && specialFileFormat == SpecialFileFormat.AEV;
+            ChangePropertyIsBrowsable("Player7zKind09", is09);
+            if (is09) { ChangePropertyCategory("Player7zKind09", (categorySpecialTypes ?? "").PadRight(1000)); }
+
+            bool isLock = specialFileFormat == SpecialFileFormat.AEV && BadLock.IsLock(Methods.ReturnLine(InternalID));
+            foreach (string name in P7zLockProperties)
+            {
+                ChangePropertyIsBrowsable(name, isLock);
+                if (isLock) { ChangePropertyCategory(name, (categorySpecialTypes ?? "").PadRight(1000)); }
+            }
+            bool isChain = isLock && BadLock.HasSectionHp(Methods.ReturnLine(InternalID));
+            foreach (string name in P7zChainProperties)
+            {
+                ChangePropertyIsBrowsable(name, isChain);
+                if (isChain) { ChangePropertyCategory(name, (categorySpecialTypes ?? "").PadRight(1000)); }
+            }
+            if (is0D)
+            {
+                bool isLok3 = isLock && System.Text.Encoding.ASCII.GetString(Methods.ReturnUnknown_TM(InternalID)) == "LOK3";
+                foreach (string f in P7zLockRaw)
+                    ChangePropertyIsBrowsable("Unknown_" + f, !isLock || (isLok3 && f[0] == 'R'));
+                if (isLok3)
+                {
+                    foreach (string name in P7zLockProperties.Where(n => !n.Contains("Offset")))
+                        ChangePropertyIsBrowsable(name, false);
+                    foreach (string name in P7zChainProperties) ChangePropertyIsBrowsable(name, false);
+                }
+                foreach (string f in P7zChainRaw) ChangePropertyIsBrowsable("Unknown_" + f, !isChain || isLok3);
+            }
+
+            bool is02 = Methods.GetSpecialType(InternalID) == SpecialType.T02_CutSceneEvents && specialFileFormat == SpecialFileFormat.AEV;
+            ChangePropertyIsBrowsable("Player7zKind02", is02);
+            if (is02) { ChangePropertyCategory("Player7zKind02", (categorySpecialTypes ?? "").PadRight(1000)); }
+
+            bool is07 = Methods.GetSpecialType(InternalID) == SpecialType.T07_Unused && specialFileFormat == SpecialFileFormat.AEV;
+            ChangePropertyIsBrowsable("P7zKeyItem", is07);
+            if (is07) { ChangePropertyCategory("P7zKeyItem", (categorySpecialTypes ?? "").PadRight(1000)); }
+
+            bool is0F = Methods.GetSpecialType(InternalID) == SpecialType.T0F_Unused && specialFileFormat == SpecialFileFormat.AEV;
+            ChangePropertyIsBrowsable("Player7zKind0F", is0F);
+            if (is0F) { ChangePropertyCategory("Player7zKind0F", (categorySpecialTypes ?? "").PadRight(1000)); }
+            is0F = is0F && Player7zHelp.IsAnm(Methods.ReturnUnknown_TM(InternalID));
+
+
+            bool is0C = Methods.GetSpecialType(InternalID) == SpecialType.T0C_Unused && specialFileFormat == SpecialFileFormat.AEV;
+            ChangePropertyIsBrowsable("Player7zKind0C", is0C);
+            if (is0C) { ChangePropertyCategory("Player7zKind0C", (categorySpecialTypes ?? "").PadRight(1000)); }
+            is0C = is0C && Player7zHelp.IsMerchant(Methods.ReturnUnknown_TM(InternalID));
+            bool legacyMerchant = is0C && !Player7zHelp.IsWim1(Methods.ReturnUnknown_TM(InternalID));
+            ChangePropertyIsBrowsable("P7zMerchant", legacyMerchant);
+            if (legacyMerchant) { ChangePropertyCategory("P7zMerchant", (categorySpecialTypes ?? "").PadRight(1000)); }
+
+            string[] names = null;
+            switch (Methods.GetSpecialType(InternalID))
+            {
+                case SpecialType.T04_GroupedEnemyTrigger:
+                    names = P7z04;
+                    ChangePropertyName("EnemyGroup", Lang.T("P7z: ESL Group (HK)"));
+                    break;
+                case SpecialType.T02_CutSceneEvents:
+                    if (!is02 || !Player7zHelp.IsSfd(Methods.ReturnUnknown_TM(InternalID))) { break; }
+                    names = P7z02Sfd;
+                    ChangePropertyDescription("Unknown_LI", Player7zHelp.Text("02Sfd.LI"));
+                    break;
+                case SpecialType.T07_Unused:
+                    if (is07) { names = P7z07; ChangePropertyIsBrowsable("Unknown_HH", true); }
+                    break;
+                case SpecialType.T09_Unused:
+                    switch (System.Text.Encoding.ASCII.GetString(Methods.ReturnUnknown_TM(InternalID))) // no signature: the original game
+                    {
+                        case "CAM1":
+                            names = P7z09Cam1;
+                            ChangePropertyDescription("Unknown_LI", Player7zHelp.Text("09Cam1.LI"));
+                            break;
+                        
+                    }
+                    break;
+                case SpecialType.T0C_Unused:
+                    if (!is0C) { break; }
+                    names = Player7zHelp.IsWim1(Methods.ReturnUnknown_TM(InternalID)) ? P7z0C : P7z0CLegacy;
+                    ChangePropertyDescription("Unknown_LI", Player7zHelp.Text("0C.LI"));
+                    break;
+                case SpecialType.T0F_Unused:
+                    if (!is0F) { break; }
+                    names = P7z0F;
+                    ChangePropertyDescription("Unknown_LI", Player7zHelp.Text("0F.LI"));
+                    break;
+                case SpecialType.T0D_Unknown:
+                    if (!is0D) break;
+                    byte[] tm = Methods.ReturnUnknown_TM(InternalID);
+                    switch (System.Text.Encoding.ASCII.GetString(tm)) // no signature: the original game, keeps its own names
+                    {
+                        case "ETS1": names = P7z0DEts; break;
+                        case "LOK3": names = P7z0DLock3; break;
+                        case "LOK2": names = P7z0DLock; break;
+                        case "LOK1": names = P7z0DLock1; break;
+                    }
+                    break;
+            }
+            if (names == P7z04) ChangePropertyDescription("Unknown_HH", Lang.GetText(eLang.P7z_EslMode_Desc));
+            if (names == null) { return; }
+
+            string layout = names == P7z04 ? "04" : names == P7z02Sfd ? "02Sfd" : names == P7z0C ? "0C" :
+                names == P7z0CLegacy ? "0CMer1" : names == P7z07 ? "07" : names == P7z0F ? "0F" :
+                names == P7z09Cam1 ? "09Cam1" : names == P7z0DLock ? "0DLock" :
+                names == P7z0DEts ? "0DEts" : names == P7z0DLock1 ? "0DLock1" : names == P7z0DLock3 ? "0DLock3" : "";
+
+            for (int i = 0; i < names.Length; i++)
+            {
+                string field = P7zFields[i];
+                string property = "Unknown_" + field;
+                string name = names[i];
+                if (layout == "0DLock3")
+                {
+                    if (field == "HM") name = isChain ? "Top Chain HP" : "Padlock Face";
+                    if (field == "HN") name = isChain ? "Middle Chain HP" : "Padlock Preset";
+                    if (field == "RQ") name = isChain ? "Bottom Chain HP" : "Reserved";
+                    if (field == "TK") name = "Reserved";
+                    if (field == "RP" && isChain) name = "Reserved (Padlock Kick Wear)";
+                }
+                if (name.Length != 0)
+                    ChangePropertyName(property, "P7z: " + P7zText(name) + " (" + field + ")");
+
+                string helpKey = layout + "." + field;
+                if (Player7zHelp.Fields.TryGetValue(helpKey, out string help))
+                {
+                    ChangePropertyDescription(property, Player7zHelp.Text(helpKey));
+                    SetPlayer7zValues(property, help);
+                }
+                else if (name.StartsWith("Reserved"))
+                    ChangePropertyDescription(property, Lang.T("Reserved. Keep all bytes zero."));
+
+                var choices = AevFieldChoices.ForField(layout, field, name, isChain);
+                if (layout == "0DEts" && field == "RK") choices = () => Unknown_RL[0] == 1 ? new string[0] : AevFieldChoices.Messages(); // 0100 = core MDT
+                bool split = AevFieldChoices.Split(layout, field, isChain);
+                if (choices == null && !split) continue;
+                var descriptor = DCTD?.GetProperty(property);
+                if (descriptor == null) continue;
+                bool signed = layout == "0DLock3" && (field == "RJ" || field == "RK" || field == "RL");
+                descriptor.OverrideConverter = new AevFieldConverter(P7zIsWord(property) ? 2 : 4, choices, signed, split);
+                if (split)
+                {
+                    descriptor.OverrideEditor = new HexDecimalEditor(signed, choices != null);
+                    ChangePropertyDescription(property, descriptor.Description +
+                        "\r\n" + Lang.T("Edit raw bytes in HEX on the left or the numeric value in DEC on the right."));
+                }
+            }
+        }
+
+        // Player7z labels depend on the type and on the TM signature: rebuild them after either changes
+        private void RefreshPlayer7zLayout()
+        {
+            if (version == Re4Version.UHD) { SetUHDPropertyTexts(); }
+        }
+
+        [SldName("P7z: Type 0D Kind")]
+        [TypeConverter(typeof(Player7zKind0DConverter))]
+        [DefaultValue(null)]
+        [ReadOnly(false)]
+        [Browsable(false)]
+        [DynamicTypeDescriptor.Id(0x8C01, CategoryID5_SpecialTypes)]
+        public string Player7zKind0D
+        {
+            get => Player7zHelp.Kind0D(Methods.ReturnUnknown_TM(InternalID));
+            set
+            {
+                byte[] signature = Player7zHelp.Signature0D(value);
+                if (signature == null || value == Player7zKind0D) { return; }
+                if (System.Text.Encoding.ASCII.GetString(signature) == "LOK3")
+                {
+                    byte[] line = (byte[])Methods.ReturnLine(InternalID).Clone();
+                    Player7zHelp.ConvertToLok3(line);
+                    Methods.SetLine(InternalID, line);
+                }
+                else { Methods.SetUnknown_TM(InternalID, signature); }
+                RefreshPlayer7zLayout();
+                updateMethods.UpdateGL();
+            }
+        }
+
+        [CustomDisplayName(aLang.P7z_Type09Kind_DisplayName)]
+        [CustomDescription(aLang.P7z_Type09Kind_Description)]
+        [TypeConverter(typeof(Player7zKind09Converter))]
+        [DefaultValue(null)]
+        [ReadOnly(false)]
+        [Browsable(false)]
+        [DynamicTypeDescriptor.Id(0x8C01, CategoryID5_SpecialTypes)]
+        public string Player7zKind09
+        {
+            get => Player7zHelp.Kind09(Methods.ReturnUnknown_TM(InternalID));
+            set
+            {
+                byte[] signature = Player7zHelp.Signature09(value);
+                if (signature == null || value == Player7zKind09) { return; }
+                if (System.Text.Encoding.ASCII.GetString(signature) == "CAM1")
+                {
+                    byte[] line = (byte[])Methods.ReturnLine(InternalID).Clone();
+                    Player7zHelp.ConvertToCam1(line);
+                    Methods.SetLine(InternalID, line);
+                }
+                else { Methods.SetUnknown_TM(InternalID, signature); }
+                RefreshPlayer7zLayout();
+                updateMethods.UpdateTreeViewObjs();
+                updateMethods.UpdateGL();
+            }
+        }
+
+        [CustomDisplayName(aLang.P7z_Type02Kind_DisplayName)]
+        [CustomDescription(aLang.P7z_Type02Kind_Description)]
+        [TypeConverter(typeof(Player7zKind02Converter))]
+        [DefaultValue(null)]
+        [ReadOnly(false)]
+        [Browsable(false)]
+        [DynamicTypeDescriptor.Id(0x8C01, CategoryID5_SpecialTypes)]
+        public string Player7zKind02
+        {
+            get => Player7zHelp.Kind02(Methods.ReturnUnknown_TM(InternalID));
+            set
+            {
+                byte[] signature = Player7zHelp.Signature02(value);
+                if (signature == null || value == Player7zKind02) { return; }
+
+                byte[] line = Methods.ReturnLine(InternalID);
+                if (Player7zHelp.IsSfd(signature))
+                {
+                    // everything after HH and HK is reserved in the SFD layout and has to be zero
+                    Array.Clear(line, 0x60, line.Length - 0x60);
+                    Player7zHelp.SetSfdRepeat(line);
+                }
+                signature.CopyTo(line, 0x8C);
+                Methods.SetLine(InternalID, line);
+                RefreshPlayer7zLayout();
+                updateMethods.UpdateTreeViewObjs();
+                updateMethods.UpdateGL();
+            }
+        }
+
+        [CustomDisplayName(aLang.P7z_Type0FKind_DisplayName)]
+        [CustomDescription(aLang.P7z_Type0FKind_Description)]
+        [TypeConverter(typeof(Player7zKind0FConverter))]
+        [DefaultValue(null)]
+        [ReadOnly(false)]
+        [Browsable(false)]
+        [DynamicTypeDescriptor.Id(0x8C01, CategoryID5_SpecialTypes)]
+        public string Player7zKind0F
+        {
+            get => Player7zHelp.Kind0F(Methods.ReturnUnknown_TM(InternalID));
+            set
+            {
+                int kind = Array.IndexOf(Player7zHelp.Kinds0F, value);
+                if (kind < 0 || value == Player7zKind0F) { return; }
+                if (kind == 0)
+                {
+                    byte[] line = (byte[])Methods.ReturnLine(InternalID).Clone();
+                    Player7zHelp.ConvertToAnm6(line);
+                    Methods.SetLine(InternalID, line);
+                }
+                else { Methods.SetUnknown_TM(InternalID, new byte[4]); }
+                RefreshPlayer7zLayout();
+                updateMethods.UpdateTreeViewObjs();
+                updateMethods.UpdateGL();
+            }
+        }
+
+        [CustomDisplayName(aLang.P7z_Type0CKind_DisplayName)]
+        [CustomDescription(aLang.P7z_Type0CKind_Description)]
+        [TypeConverter(typeof(Player7zKind0CConverter))]
+        [DefaultValue(null)]
+        [ReadOnly(false)]
+        [Browsable(false)]
+        [DynamicTypeDescriptor.Id(0x8C01, CategoryID5_SpecialTypes)]
+        public string Player7zKind0C
+        {
+            get => Player7zHelp.Kind0C(Methods.ReturnUnknown_TM(InternalID));
+            set
+            {
+                int kind = Array.IndexOf(Player7zHelp.Kinds0C, value);
+                if (kind < 0 || value == Player7zKind0C) { return; }
+                if (kind == 0)
+                {
+                    byte[] line = (byte[])Methods.ReturnLine(InternalID).Clone();
+                    List<MerchantFile.Merchant> merchants = MerchantFile.Read();
+                    ushort id = Player7zHelp.IsMerchant(Methods.ReturnUnknown_TM(InternalID))
+                        ? BitConverter.ToUInt16(line, 0x5C) : merchants.Count > 0 ? merchants[0].Id : (ushort)10;
+                    Player7zHelp.ConvertToMerchant(line, id);
+                    Methods.SetLine(InternalID, line);
+                }
+                else if (kind == Player7zHelp.Kinds0C.Length - 1) { Methods.SetUnknown_TM(InternalID, new byte[4]); }
+                else { return; }
+                RefreshPlayer7zLayout();
+                updateMethods.UpdateTreeViewObjs();
+                updateMethods.UpdateGL();
+            }
+        }
+
+        // the first two bytes of the event (HH) as a normal number
+        [CustomDisplayName(aLang.P7z_Merchant_DisplayName)]
+        [CustomDescription(aLang.P7z_Merchant_Description)]
+        [TypeConverter(typeof(MerchantIdConverter))]
+        [DefaultValue(null)]
+        [ReadOnly(false)]
+        [Browsable(false)]
+        [DynamicTypeDescriptor.Id(0x5C01, CategoryID5_SpecialTypes)]
+        public string P7zMerchant
+        {
+            get => MerchantIdConverter.TextOf(BitConverter.ToUInt16(Methods.ReturnUnknown_HH(InternalID), 0));
+            set
+            {
+                // "20" or a line of the list
+                ushort id;
+                if (value == null || !ushort.TryParse(value.Trim().Split(' ')[0], out id)) { return; }
+                Methods.SetUnknown_HH(InternalID, BitConverter.GetBytes(id));
+                updateMethods.UpdateTreeViewObjs();
+            }
+        }
+
+        // the first two bytes of the event (HH), chosen by name
+        [CustomDisplayName(aLang.P7z_KeyItem_DisplayName)]
+        [CustomDescription(aLang.P7z_KeyItem_Description)]
+        [TypeConverter(typeof(Type07ItemDisplayConverter))]
+        [Editor(typeof(Type07ItemSearchEditor), typeof(UITypeEditor))]
+        [DefaultValue(null)]
+        [ReadOnly(false)]
+        [Browsable(false)]
+        [DynamicTypeDescriptor.Id(0x5C01, CategoryID5_SpecialTypes)]
+        public UshortObjForListBox P7zKeyItem
+        {
+            get
+            {
+                ushort id = BitConverter.ToUInt16(Methods.ReturnUnknown_HH(InternalID), 0);
+                UshortObjForListBox item;
+                return ListBoxProperty.ItemsList.TryGetValue(id, out item) ? item : new UshortObjForListBox(0xFFFF, "XXXX: " + Lang.GetAttributeText(aLang.ListBoxUnknownItem));
+            }
+            set
+            {
+                if (value == null || value.ID == 0xFFFF) { return; }
+                Methods.SetUnknown_HH(InternalID, BitConverter.GetBytes(value.ID));
+            }
+        }
+
+        // the place and the HP of a BadLock as normal numbers; the raw fields of the same bytes are hidden
+        private static readonly string[] P7zLockProperties = { "P7zLockOffsetX", "P7zLockOffsetY", "P7zLockOffsetZ", "P7zLockAngleX", "P7zLockAngleY", "P7zLockAngleZ", "P7zLockScale", "P7zLockHp" };
+        private static readonly string[] P7zChainProperties = { "P7zLockHpTop", "P7zLockHpMiddle", "P7zLockHpBottom" };
+        private static readonly string[] P7zLockRaw = { "RJ", "RK", "RL", "RM", "RN", "TG", "TH", "TJ" }, P7zChainRaw = { "HM", "HN", "RQ" };
+
+        private T ReadLock<T>(Func<byte[], T> read)
+        {
+            byte[] line = Methods.ReturnLine(InternalID);
+            return BadLock.IsLock(line) ? read(line) : default(T);
+        }
+
+        private void WriteLock(Action<byte[]> write)
+        {
+            byte[] line = (byte[])Methods.ReturnLine(InternalID).Clone();
+            if (!BadLock.IsLock(line)) { return; }
+            write(line);
+            Methods.SetLine(InternalID, line);
+            updateMethods.UpdateGL();
+        }
+
+        private void SetLockOffset(int axis, float value) { WriteLock(line => { Vector3 v = BadLock.GetOffset(line); v[axis] = value; BadLock.SetOffset(line, v); }); }
+        private float GetLockAngle(int axis) { return (float)Math.Round(MathHelper.RadiansToDegrees(ReadLock(BadLock.GetAngles)[axis]), 2); }
+        private void SetLockAngle(int axis, float value) { WriteLock(line => { Vector3 v = BadLock.GetAngles(line); v[axis] = MathHelper.DegreesToRadians(value); BadLock.SetAngles(line, v); }); }
+
+        [CustomDisplayName(aLang.P7zLock_Hp_DisplayName)]
+        [CustomDescription(aLang.P7zLock_Hp_Description)]
+        [TypeConverter(typeof(DecNumberTypeConverter))]
+        [DecNumber()]
+        [DefaultValue(null)]
+        [ReadOnly(false)]
+        [Browsable(false)]
+        [AllowInMultiSelect()]
+        [DynamicTypeDescriptor.Id(0x7201, CategoryID5_SpecialTypes)]
+        public ushort P7zLockHp
+        {
+            get => ReadLock(line => BitConverter.ToUInt16(line, 0x72));
+            set => WriteLock(line => BitConverter.GetBytes(value).CopyTo(line, 0x72));
+        }
+
+        [CustomDisplayName(aLang.P7zLock_HpTop_DisplayName)]
+        [CustomDescription(aLang.P7zLock_HpSection_Description)]
+        [TypeConverter(typeof(DecNumberTypeConverter))]
+        [DecNumber()]
+        [DefaultValue(null)]
+        [ReadOnly(false)]
+        [Browsable(false)]
+        [AllowInMultiSelect()]
+        [DynamicTypeDescriptor.Id(0x6201, CategoryID5_SpecialTypes)]
+        public ushort P7zLockHpTop
+        {
+            get => ReadLock(line => BitConverter.ToUInt16(line, 0x62));
+            set => WriteLock(line => BitConverter.GetBytes(value).CopyTo(line, 0x62));
+        }
+
+        [CustomDisplayName(aLang.P7zLock_HpMiddle_DisplayName)]
+        [CustomDescription(aLang.P7zLock_HpSection_Description)]
+        [TypeConverter(typeof(DecNumberTypeConverter))]
+        [DecNumber()]
+        [DefaultValue(null)]
+        [ReadOnly(false)]
+        [Browsable(false)]
+        [AllowInMultiSelect()]
+        [DynamicTypeDescriptor.Id(0x6401, CategoryID5_SpecialTypes)]
+        public ushort P7zLockHpMiddle
+        {
+            get => ReadLock(line => BitConverter.ToUInt16(line, 0x64));
+            set => WriteLock(line => BitConverter.GetBytes(value).CopyTo(line, 0x64));
+        }
+
+        [CustomDisplayName(aLang.P7zLock_HpBottom_DisplayName)]
+        [CustomDescription(aLang.P7zLock_HpSection_Description)]
+        [TypeConverter(typeof(DecNumberTypeConverter))]
+        [DecNumber()]
+        [DefaultValue(null)]
+        [ReadOnly(false)]
+        [Browsable(false)]
+        [AllowInMultiSelect()]
+        [DynamicTypeDescriptor.Id(0x7601, CategoryID5_SpecialTypes)]
+        public ushort P7zLockHpBottom
+        {
+            get => ReadLock(line => BitConverter.ToUInt16(line, 0x76));
+            set => WriteLock(line => BitConverter.GetBytes(value).CopyTo(line, 0x76));
+        }
+
+        [CustomDisplayName(aLang.P7zLock_OffsetX_DisplayName)]
+        [CustomDescription(aLang.P7zLock_Offset_Description)]
+        [TypeConverter(typeof(FloatNumberTypeConverter))]
+        [FloatNumber()]
+        [DefaultValue(null)]
+        [ReadOnly(false)]
+        [Browsable(false)]
+        [AllowInMultiSelect()]
+        [DynamicTypeDescriptor.Id(0x7801, CategoryID5_SpecialTypes)]
+        public float P7zLockOffsetX
+        {
+            get => ReadLock(BadLock.GetOffset)[0];
+            set => SetLockOffset(0, value);
+        }
+
+        [CustomDisplayName(aLang.P7zLock_OffsetY_DisplayName)]
+        [CustomDescription(aLang.P7zLock_Offset_Description)]
+        [TypeConverter(typeof(FloatNumberTypeConverter))]
+        [FloatNumber()]
+        [DefaultValue(null)]
+        [ReadOnly(false)]
+        [Browsable(false)]
+        [AllowInMultiSelect()]
+        [DynamicTypeDescriptor.Id(0x7C01, CategoryID5_SpecialTypes)]
+        public float P7zLockOffsetY
+        {
+            get => ReadLock(BadLock.GetOffset)[1];
+            set => SetLockOffset(1, value);
+        }
+
+        [CustomDisplayName(aLang.P7zLock_OffsetZ_DisplayName)]
+        [CustomDescription(aLang.P7zLock_Offset_Description)]
+        [TypeConverter(typeof(FloatNumberTypeConverter))]
+        [FloatNumber()]
+        [DefaultValue(null)]
+        [ReadOnly(false)]
+        [Browsable(false)]
+        [AllowInMultiSelect()]
+        [DynamicTypeDescriptor.Id(0x8001, CategoryID5_SpecialTypes)]
+        public float P7zLockOffsetZ
+        {
+            get => ReadLock(BadLock.GetOffset)[2];
+            set => SetLockOffset(2, value);
+        }
+
+        [CustomDisplayName(aLang.P7zLock_AngleX_DisplayName)]
+        [CustomDescription(aLang.P7zLock_Angle_Description)]
+        [TypeConverter(typeof(FloatNumberTypeConverter))]
+        [FloatNumber()]
+        [DefaultValue(null)]
+        [ReadOnly(false)]
+        [Browsable(false)]
+        [AllowInMultiSelect()]
+        [DynamicTypeDescriptor.Id(0x6A01, CategoryID5_SpecialTypes)]
+        public float P7zLockAngleX
+        {
+            get => GetLockAngle(0);
+            set => SetLockAngle(0, value);
+        }
+
+        [CustomDisplayName(aLang.P7zLock_AngleY_DisplayName)]
+        [CustomDescription(aLang.P7zLock_Angle_Description)]
+        [TypeConverter(typeof(FloatNumberTypeConverter))]
+        [FloatNumber()]
+        [DefaultValue(null)]
+        [ReadOnly(false)]
+        [Browsable(false)]
+        [AllowInMultiSelect()]
+        [DynamicTypeDescriptor.Id(0x6C01, CategoryID5_SpecialTypes)]
+        public float P7zLockAngleY
+        {
+            get => GetLockAngle(1);
+            set => SetLockAngle(1, value);
+        }
+
+        [CustomDisplayName(aLang.P7zLock_AngleZ_DisplayName)]
+        [CustomDescription(aLang.P7zLock_Angle_Description)]
+        [TypeConverter(typeof(FloatNumberTypeConverter))]
+        [FloatNumber()]
+        [DefaultValue(null)]
+        [ReadOnly(false)]
+        [Browsable(false)]
+        [AllowInMultiSelect()]
+        [DynamicTypeDescriptor.Id(0x6E01, CategoryID5_SpecialTypes)]
+        public float P7zLockAngleZ
+        {
+            get => GetLockAngle(2);
+            set => SetLockAngle(2, value);
+        }
+
+        [CustomDisplayName(aLang.P7zLock_Scale_DisplayName)]
+        [CustomDescription(aLang.P7zLock_Scale_Description)]
+        [TypeConverter(typeof(FloatNumberTypeConverter))]
+        [FloatNumber()]
+        [DefaultValue(null)]
+        [ReadOnly(false)]
+        [Browsable(false)]
+        [AllowInMultiSelect()]
+        [DynamicTypeDescriptor.Id(0x7001, CategoryID5_SpecialTypes)]
+        public float P7zLockScale
+        {
+            get => ReadLock(BadLock.GetScale);
+            set => WriteLock(line => BadLock.SetScale(line, value));
+        }
+
+        // ITA Weapon Presets by Player7z: the four bytes of Item Angle W are upgrade levels when the item is a weapon
+        private static readonly string[] P7zWeaponStats = { "P7zWeaponFirepower", "P7zWeaponFiringSpeed", "P7zWeaponReloadSpeed", "P7zWeaponCapacity" };
+
+        /// <summary>Null when this is not a weapon that lies in the room.</summary>
+        private byte[] WeaponMaxLevels()
+        {
+            byte[] max;
+            return SldPreview.SaveAllExclusionUnlocked && version == Re4Version.UHD && specialFileFormat == SpecialFileFormat.ITA && Methods.GetSpecialType(InternalID) == SpecialType.T03_Items
+                && Player7zHelp.WeaponLevels.TryGetValue(Methods.ReturnItemNumber(InternalID), out max) ? max : null;
+        }
+
+        private void SetWeaponPresetTexts()
+        {
+            byte[] max = WeaponMaxLevels();
+            ChangePropertyIsBrowsable("P7zWeaponState", version == Re4Version.UHD && specialFileFormat == SpecialFileFormat.ITA && Methods.GetSpecialType(InternalID) == SpecialType.T03_Items);
+            for (int i = 0; i < P7zWeaponStats.Length; i++)
+            {
+                ChangePropertyIsBrowsable(P7zWeaponStats[i], max != null);
+                var descriptor = DCTD?.GetProperty(P7zWeaponStats[i]);
+                if (descriptor != null && max != null) { descriptor.OverrideConverter = new P7zWeaponLevelConverter(max[i]); }
+            }
+            ChangePropertyIsBrowsable("P7zWeaponAmmo", max != null && Methods.ReturnItemAngleW(InternalID).Any(level => level != 0));
+            ChangePropertyName("ItemAngleW", Lang.GetAttributeText(max != null ? aLang.P7zWeapon_Raw_DisplayName : aLang.ItemAngleW_ByteArray4_DisplayName));
+            if (max != null) { ChangePropertyDescription("ItemAngleW", Lang.GetAttributeText(aLang.P7zWeapon_Raw_Description)); }
+        }
+
+        [CustomCategory(aLang.P7zWeapon_Category)]
+        [CustomDisplayName(aLang.P7zWeapon_State_DisplayName)]
+        [CustomDescription(aLang.P7zWeapon_Raw_Description)]
+        [DefaultValue(null)]
+        [ReadOnly(true)]
+        [Browsable(false)]
+        [DynamicTypeDescriptor.Id(1, CategoryID8_WeaponPreset)]
+        public string P7zWeaponState
+        {
+            get => Lang.GetAttributeText(WeaponMaxLevels() == null ? aLang.P7zWeapon_State_NotWeapon
+                : Methods.ReturnItemAngleW(InternalID).Any(level => level != 0) ? aLang.P7zWeapon_State_On : aLang.P7zWeapon_State_Off);
+        }
+
+        private void SetWeaponLevel(int stat, byte value)
+        {
+            byte[] levels = Methods.ReturnItemAngleW(InternalID);
+            levels[stat] = value;
+            Methods.SetItemAngleW(InternalID, levels);
+            Methods.SetItemAmount(InternalID, Methods.ReturnItemAmount(InternalID)); // the normal limit is back without a preset
+            RefreshPlayer7zLayout();
+        }
+
+        [CustomCategory(aLang.P7zWeapon_Category)]
+        [CustomDisplayName(aLang.P7zWeapon_Firepower_DisplayName)]
+        [CustomDescription(aLang.P7zWeapon_Level_Description)]
+        [TypeConverter(typeof(P7zWeaponLevelConverter))]
+        [DecNumber()]
+        [DefaultValue(null)]
+        [ReadOnly(false)]
+        [Browsable(false)]
+        [AllowInMultiSelect()]
+        [DynamicTypeDescriptor.Id(2, CategoryID8_WeaponPreset)]
+        public byte P7zWeaponFirepower
+        {
+            get => Methods.ReturnItemAngleW(InternalID)[0];
+            set => SetWeaponLevel(0, value);
+        }
+
+        [CustomCategory(aLang.P7zWeapon_Category)]
+        [CustomDisplayName(aLang.P7zWeapon_FiringSpeed_DisplayName)]
+        [CustomDescription(aLang.P7zWeapon_Level_Description)]
+        [TypeConverter(typeof(P7zWeaponLevelConverter))]
+        [DecNumber()]
+        [DefaultValue(null)]
+        [ReadOnly(false)]
+        [Browsable(false)]
+        [AllowInMultiSelect()]
+        [DynamicTypeDescriptor.Id(3, CategoryID8_WeaponPreset)]
+        public byte P7zWeaponFiringSpeed
+        {
+            get => Methods.ReturnItemAngleW(InternalID)[1];
+            set => SetWeaponLevel(1, value);
+        }
+
+        [CustomCategory(aLang.P7zWeapon_Category)]
+        [CustomDisplayName(aLang.P7zWeapon_ReloadSpeed_DisplayName)]
+        [CustomDescription(aLang.P7zWeapon_Level_Description)]
+        [TypeConverter(typeof(P7zWeaponLevelConverter))]
+        [DecNumber()]
+        [DefaultValue(null)]
+        [ReadOnly(false)]
+        [Browsable(false)]
+        [AllowInMultiSelect()]
+        [DynamicTypeDescriptor.Id(4, CategoryID8_WeaponPreset)]
+        public byte P7zWeaponReloadSpeed
+        {
+            get => Methods.ReturnItemAngleW(InternalID)[2];
+            set => SetWeaponLevel(2, value);
+        }
+
+        [CustomCategory(aLang.P7zWeapon_Category)]
+        [CustomDisplayName(aLang.P7zWeapon_Capacity_DisplayName)]
+        [CustomDescription(aLang.P7zWeapon_Level_Description)]
+        [TypeConverter(typeof(P7zWeaponLevelConverter))]
+        [DecNumber()]
+        [DefaultValue(null)]
+        [ReadOnly(false)]
+        [Browsable(false)]
+        [AllowInMultiSelect()]
+        [DynamicTypeDescriptor.Id(5, CategoryID8_WeaponPreset)]
+        public byte P7zWeaponCapacity
+        {
+            get => Methods.ReturnItemAngleW(InternalID)[3];
+            set => SetWeaponLevel(3, value);
+        }
+
+        [CustomCategory(aLang.P7zWeapon_Category)]
+        [CustomDisplayName(aLang.P7zWeapon_Ammo_DisplayName)]
+        [CustomDescription(aLang.P7zWeapon_Ammo_Description)]
+        [TypeConverter(typeof(P7zWeaponAmmoConverter))]
+        [DecNumber()]
+        [DefaultValue(null)]
+        [ReadOnly(false)]
+        [Browsable(false)]
+        [AllowInMultiSelect()]
+        [DynamicTypeDescriptor.Id(6, CategoryID8_WeaponPreset)]
+        public ushort P7zWeaponAmmo
+        {
+            get => Methods.ReturnItemAmount(InternalID);
+            set => Methods.SetItemAmount(InternalID, value);
         }
 
         public SpecialProperty(SpecialProperty prop)
@@ -953,6 +1768,8 @@ namespace Re4QuadExtremeEditor.src.Class.MyProperty
         private const int CategoryID4_SpecialGeneral = 4;
         private const int CategoryID5_SpecialTypes = 5;
         private const int CategoryID6_FloatType = 6;
+        private const int CategoryID7_SnakeOption = 7;
+        private const int CategoryID8_WeaponPreset = 8;
         #endregion
 
         #region Category Property
@@ -1070,6 +1887,7 @@ namespace Re4QuadExtremeEditor.src.Class.MyProperty
                 SetPropertyTypeEnable();
                 SetPropertyCategory();
                 SetPropertyId();
+                RefreshPlayer7zLayout();
                 DataBase.Extras.UpdateExtraNodes(InternalID, Methods.GetSpecialType(InternalID), specialFileFormat);
                 updateMethods.UpdateMoveObjSelection();
                 updateMethods.UpdateGL();
@@ -1099,6 +1917,7 @@ namespace Re4QuadExtremeEditor.src.Class.MyProperty
                 SetPropertyTypeEnable();
                 SetPropertyCategory();
                 SetPropertyId();
+                RefreshPlayer7zLayout();
                 DataBase.Extras.UpdateExtraNodes(InternalID, Utils.ToSpecialType(value), specialFileFormat);
                 updateMethods.UpdateMoveObjSelection();
                 updateMethods.UpdateGL();
@@ -1107,7 +1926,7 @@ namespace Re4QuadExtremeEditor.src.Class.MyProperty
 
         [CustomCategory(aLang.SpecialTypeCategory)]
         [CustomDisplayName(aLang.SpecialTypeID_List_DisplayName)]
-        [Editor(typeof(SpecialTypeGridComboBox), typeof(UITypeEditor))]
+        [TypeConverter(typeof(SpecialTypeGridComboBox))]
         [DefaultValue(null)]
         [ReadOnly(false)]
         [Browsable(true)]
@@ -1135,6 +1954,7 @@ namespace Re4QuadExtremeEditor.src.Class.MyProperty
                     SetPropertyTypeEnable();
                     SetPropertyCategory();
                     SetPropertyId();
+                    RefreshPlayer7zLayout();
                     DataBase.Extras.UpdateExtraNodes(InternalID, Utils.ToSpecialType(value.ID), specialFileFormat);
                     updateMethods.UpdateMoveObjSelection();
                     updateMethods.UpdateGL();
@@ -1184,7 +2004,7 @@ namespace Re4QuadExtremeEditor.src.Class.MyProperty
 
         [CustomCategory(aLang.SpecialTriggerZoneCategory)]
         [CustomDisplayName(aLang.Special_Category_List_DisplayName)]
-        [Editor(typeof(SpecialZoneCategoryGridComboBox), typeof(UITypeEditor))]
+        [TypeConverter(typeof(SpecialZoneCategoryGridComboBox))]
         [DefaultValue(null)]
         [ReadOnly(false)]
         [Browsable(true)]
@@ -1735,6 +2555,23 @@ namespace Re4QuadExtremeEditor.src.Class.MyProperty
         }
 
         [CustomCategory(aLang.SpecialGeneralCategory)]
+        [CustomDisplayName(aLang.ActiveType_List_DisplayName)]
+        [CustomDescription(aLang.Unknown_KG_Byte_Description)]
+        [TypeConverter(typeof(AevActiveTypeGridComboBox))]
+        [DefaultValue(null)]
+        [ReadOnly(false)]
+        [Browsable(true)]
+        [DynamicTypeDescriptor.Id(0x3401, CategoryID4_SpecialGeneral)]
+        public ByteObjForListBox Unknown_KG_ListBox
+        {
+            get => ListBoxProperty.GetOrHex(ListBoxProperty.AevActiveTypeList, Methods.ReturnUnknown_KG(InternalID));
+            set
+            {
+                Methods.SetUnknown_KG(InternalID, value.ID);
+            }
+        }
+
+        [CustomCategory(aLang.SpecialGeneralCategory)]
         [CustomDisplayName(aLang.Unknown_KJ_Byte_DisplayName)]
         [TypeConverter(typeof(HexNumberTypeConverter))]
         [HexNumber()]
@@ -1989,7 +2826,7 @@ namespace Re4QuadExtremeEditor.src.Class.MyProperty
 
         [CustomCategory(aLang.SpecialGeneralCategory)]
         [CustomDisplayName(aLang.RefInteractionType_List_DisplayName)]
-        [Editor(typeof(RefInteractionTypeGridComboBox), typeof(UITypeEditor))]
+        [TypeConverter(typeof(RefInteractionTypeGridComboBox))]
         [DefaultValue(null)]
         [ReadOnly(false)]
         [Browsable(true)]
@@ -2022,8 +2859,8 @@ namespace Re4QuadExtremeEditor.src.Class.MyProperty
 
         [CustomCategory(aLang.SpecialGeneralCategory)]
         [CustomDisplayName(aLang.RefInteractionIndex_Byte_DisplayName)]
-        [TypeConverter(typeof(HexNumberTypeConverter))]
         [HexNumber()]
+        [TypeConverter(typeof(RefInteractionIndexGridComboBox))]
         [DefaultValue(null)]
         [ReadOnly(false)]
         [Browsable(true)]
@@ -2098,7 +2935,7 @@ namespace Re4QuadExtremeEditor.src.Class.MyProperty
 
         [CustomCategory(aLang.SpecialGeneralCategory)]
         [CustomDisplayName(aLang.PromptMessage_List_DisplayName)]
-        [Editor(typeof(PromptMessageGridComboBox), typeof(UITypeEditor))]
+        [TypeConverter(typeof(PromptMessageGridComboBox))]
         [DefaultValue(null)]
         [ReadOnly(false)]
         [Browsable(true)]
@@ -2336,6 +3173,7 @@ namespace Re4QuadExtremeEditor.src.Class.MyProperty
                 Unknown_HH.CopyTo(_set, 0);
                 value.Take(2).ToArray().CopyTo(_set, 0);
                 Methods.SetUnknown_HH(InternalID, _set);
+                if (Methods.GetSpecialType(InternalID) == SpecialType.T0D_Unknown) { RefreshPlayer7zLayout(); }
 
             }
         }
@@ -2358,6 +3196,7 @@ namespace Re4QuadExtremeEditor.src.Class.MyProperty
                 Unknown_HK.CopyTo(_set, 0);
                 value.Take(2).ToArray().CopyTo(_set, 0);
                 Methods.SetUnknown_HK(InternalID, _set);
+                updateMethods.UpdateTreeViewObjs?.Invoke();
 
             }
         }
@@ -2380,6 +3219,7 @@ namespace Re4QuadExtremeEditor.src.Class.MyProperty
                 Unknown_HL.CopyTo(_set, 0);
                 value.Take(2).ToArray().CopyTo(_set, 0);
                 Methods.SetUnknown_HL(InternalID, _set);
+                if (Methods.GetSpecialType(InternalID) == SpecialType.T0C_Unused) updateMethods.UpdateTreeViewObjs();
 
             }
         }
@@ -2641,7 +3481,7 @@ namespace Re4QuadExtremeEditor.src.Class.MyProperty
             set
             {
                 byte[] _set = new byte[4];
-                Unknown_TH.CopyTo(_set, 0);
+                Unknown_TG.CopyTo(_set, 0);
                 value.Take(4).ToArray().CopyTo(_set, 0);
                 Methods.SetUnknown_TG(InternalID, _set);
 
@@ -2754,7 +3594,7 @@ namespace Re4QuadExtremeEditor.src.Class.MyProperty
                 Unknown_TM.CopyTo(_set, 0);
                 value.Take(4).ToArray().CopyTo(_set, 0);
                 Methods.SetUnknown_TM(InternalID, _set);
-
+                RefreshPlayer7zLayout();
             }
         }
 
@@ -3279,13 +4119,15 @@ namespace Re4QuadExtremeEditor.src.Class.MyProperty
             set
             {
                 Methods.SetItemNumber(InternalID, value);
+                SetPropertyTypeEnable();
+                RefreshPlayer7zLayout();
                 updateMethods.UpdateGL();
             }
         }
 
         [CustomCategory(aLang.SpecialType03_Items)]
         [CustomDisplayName(aLang.ItemNumber_List_DisplayName)]
-        [Editor(typeof(ItemIDGridComboBox), typeof(UITypeEditor))]
+        [TypeConverter(typeof(ItemIDGridComboBox))]
         [DefaultValue(null)]
         [ReadOnly(false)]
         [Browsable(false)]
@@ -3309,6 +4151,8 @@ namespace Re4QuadExtremeEditor.src.Class.MyProperty
                 if (value.ID < 0xFFFF)
                 {
                     Methods.SetItemNumber(InternalID, value.ID);
+                    SetPropertyTypeEnable();
+                    RefreshPlayer7zLayout();
                     updateMethods.UpdateGL();
                 }
             }
@@ -3389,12 +4233,14 @@ namespace Re4QuadExtremeEditor.src.Class.MyProperty
         [Browsable(false)]
         [AllowInMultiSelect()]
         [DynamicTypeDescriptor.Id(0x8000, CategoryID5_SpecialTypes)]
+        [RefreshProperties(RefreshProperties.All)]
         public ushort ItemAuraType
         {
             get => Methods.ReturnItemAuraType(InternalID);
             set
             {
                 Methods.SetItemAuraType(InternalID, value);
+                SetItemEnemyTuningVisible();
                 
                 updateMethods.UpdateGL();
             }
@@ -3402,11 +4248,12 @@ namespace Re4QuadExtremeEditor.src.Class.MyProperty
 
         [CustomCategory(aLang.SpecialType03_Items)]
         [CustomDisplayName(aLang.ItemAuraType_List_DisplayName)]
-        [Editor(typeof(ItemAuraTypeGridComboBox), typeof(UITypeEditor))]
+        [TypeConverter(typeof(ItemAuraTypeGridComboBox))]
         [DefaultValue(null)]
         [ReadOnly(false)]
         [Browsable(true)]
         [DynamicTypeDescriptor.Id(0x8100, CategoryID5_SpecialTypes)]
+        [RefreshProperties(RefreshProperties.All)]
         public UshortObjForListBox ItemAuraType_ListBox
         {
             get
@@ -3426,9 +4273,354 @@ namespace Re4QuadExtremeEditor.src.Class.MyProperty
                 if (value.ID < 0xFFFF)
                 {
                     Methods.SetItemAuraType(InternalID, value.ID);
+                    SetItemEnemyTuningVisible();
                     
                     updateMethods.UpdateGL();
                 }
+            }
+        }
+
+        private void SetItemEnemyTuningVisible()
+        {
+            bool item = Methods.GetSpecialType(InternalID) == SpecialType.T03_Items;
+            bool enemy = item && specialFileFormat == SpecialFileFormat.ITA &&
+                (Methods.ReturnItemAuraType(InternalID) & 0xFF) == 0xFE;
+            ChangePropertyIsBrowsable(nameof(Unknown_QR), item && !enemy);
+            ChangePropertyIsBrowsable(nameof(Unknown_QG), item && !enemy);
+            ChangePropertyIsBrowsable(nameof(Snake_Speed), enemy);
+            ChangePropertyIsBrowsable(nameof(Snake_Size), enemy);
+        }
+
+        // ===== Snake Option =====
+        //
+        // Only shown/relevant when this AEV/ITA object is SpecialType.T03_Items with
+        // ItemNumber == 1000 (the "Snake" item id) - the item is repurposed as an enemy
+        // through these fields. Mirrors ESL's "Is Enable" through "Life amount" fields, but
+        // packed into the item's existing byte layout (Unknown_KG, Unknown_PO, Unknown_PU,
+        // Unknown_PK, MessageColor, Unknown_QI, ItemAuraType) instead of dedicated bytes,
+        // since a snake object is still, at the file format level, an Item.
+
+        [CustomCategory(aLang.SnakeOptionCategory)]
+        [CustomDisplayName(aLang.Snake_IsEnable_List_Name)]
+        [TypeConverter(typeof(SnakeIsEnableGridComboBox))]
+        [DefaultValue(null)]
+        [ReadOnly(false)]
+        [Browsable(true)]
+        [DynamicTypeDescriptor.Id(100, CategoryID7_SnakeOption)]
+        [RefreshProperties(RefreshProperties.All)]
+        public ByteObjForListBox Snake_IsEnable
+        {
+            get
+            {
+                byte activeType = Methods.ReturnUnknown_KG(InternalID);
+                ushort aura = Methods.ReturnItemAuraType(InternalID);
+                bool auraLowIsFE = (aura & 0x00FF) == 0xFE;
+
+                byte v;
+                if (activeType == 0x03 && auraLowIsFE) v = 0x41;
+                else if (activeType == 0x02 && auraLowIsFE) v = 0x40;
+                else if (activeType == 0x03) v = 0x01;
+                else v = 0x00;
+
+                if (ListBoxProperty.SnakeIsEnableList.ContainsKey(v))
+                {
+                    return ListBoxProperty.SnakeIsEnableList[v];
+                }
+                return ListBoxProperty.SnakeIsEnableList[0x00];
+            }
+            set
+            {
+                byte v = value.ID;
+                bool enable = (v & 0x01) != 0;
+                bool setAuraFE = (v & 0x40) != 0;
+
+                Methods.SetUnknown_KG(InternalID, (byte)(enable ? 0x03 : 0x02));
+
+                if (setAuraFE)
+                {
+                    ushort aura = Methods.ReturnItemAuraType(InternalID);
+                    aura = (ushort)((aura & 0xFF00) | 0xFE);
+                    Methods.SetItemAuraType(InternalID, aura);
+                    SetItemEnemyTuningVisible();
+                }
+
+                updateMethods.UpdateGL();
+            }
+        }
+
+        [CustomCategory(aLang.SnakeOptionCategory)]
+        [CustomDisplayName(aLang.Snake_EnemyId_Hex_Name)]
+        [TypeConverter(typeof(HexNumberTypeConverter))]
+        [HexNumber()]
+        [DefaultValue(null)]
+        [ReadOnly(false)]
+        [Browsable(true)]
+        [DynamicTypeDescriptor.Id(190, CategoryID7_SnakeOption)]
+        public ushort Snake_EnemyId_Hex
+        {
+            get
+            {
+                byte[] po = Methods.ReturnUnknown_PO(InternalID);
+                return (ushort)((po[0] << 8) | po[1]);
+            }
+            set
+            {
+                byte[] po = Methods.ReturnUnknown_PO(InternalID);
+                po[0] = (byte)(value >> 8);
+                po[1] = (byte)(value & 0xFF);
+                Methods.SetUnknown_PO(InternalID, po);
+                updateMethods.UpdateGL();
+            }
+        }
+
+        [CustomCategory(aLang.SnakeOptionCategory)]
+        [CustomDisplayName(aLang.Snake_EnemyId_List_Name)]
+        [TypeConverter(typeof(EnemyIDGridComboBox))]
+        [DefaultValue(null)]
+        [ReadOnly(false)]
+        [Browsable(true)]
+        [DynamicTypeDescriptor.Id(200, CategoryID7_SnakeOption)]
+        public UshortObjForListBox Snake_EnemyId
+        {
+            get
+            {
+                byte[] po = Methods.ReturnUnknown_PO(InternalID);
+                ushort v = (ushort)((po[0] << 8) | po[1]);
+                if (ListBoxProperty.EnemiesList.ContainsKey(v))
+                {
+                    return ListBoxProperty.EnemiesList[v];
+                }
+                return new UshortObjForListBox(v, v.ToString("X4") + ": " + Lang.GetAttributeText(aLang.ListBoxUnknownEnemy));
+            }
+            set
+            {
+                byte[] po = Methods.ReturnUnknown_PO(InternalID);
+                po[0] = (byte)(value.ID >> 8);
+                po[1] = (byte)(value.ID & 0xFF);
+                Methods.SetUnknown_PO(InternalID, po);
+                updateMethods.UpdateGL();
+            }
+        }
+
+        [CustomCategory(aLang.SnakeOptionCategory)]
+        [CustomDisplayName(aLang.Snake_Action_Name)]
+        [TypeConverter(typeof(HexNumberTypeConverter))]
+        [HexNumber()]
+        [DefaultValue(null)]
+        [ReadOnly(false)]
+        [Browsable(true)]
+        [DynamicTypeDescriptor.Id(300, CategoryID7_SnakeOption)]
+        public byte Snake_Action
+        {
+            get => Methods.ReturnUnknown_PO(InternalID)[2];
+            set
+            {
+                byte[] po = Methods.ReturnUnknown_PO(InternalID);
+                po[2] = value;
+                Methods.SetUnknown_PO(InternalID, po);
+            }
+        }
+
+        [CustomCategory(aLang.SnakeOptionCategory)]
+        [CustomDisplayName(aLang.Snake_ActionList_Name)]
+        [TypeConverter(typeof(ActionTypeGridComboBox))]
+        [DefaultValue(null)]
+        [ReadOnly(false)]
+        [Browsable(true)]
+        [DynamicTypeDescriptor.Id(400, CategoryID7_SnakeOption)]
+        public ByteObjForListBox Snake_ActionList
+        {
+            get
+            {
+                byte v = Methods.ReturnUnknown_PO(InternalID)[2];
+                if (ListBoxProperty.ActionTypeList.ContainsKey(v))
+                {
+                    return ListBoxProperty.ActionTypeList[v];
+                }
+                return new ByteObjForListBox(v, v.ToString("X2") + ": Unknown");
+            }
+            set
+            {
+                byte[] po = Methods.ReturnUnknown_PO(InternalID);
+                po[2] = value.ID;
+                Methods.SetUnknown_PO(InternalID, po);
+            }
+        }
+
+        [CustomCategory(aLang.SnakeOptionCategory)]
+        [CustomDisplayName(aLang.Snake_LinkedToAction_Name)]
+        [TypeConverter(typeof(HexNumberTypeConverter))]
+        [HexNumber()]
+        [DefaultValue(null)]
+        [ReadOnly(false)]
+        [Browsable(true)]
+        [DynamicTypeDescriptor.Id(500, CategoryID7_SnakeOption)]
+        public byte Snake_LinkedToAction
+        {
+            get => Methods.ReturnUnknown_PU(InternalID)[0];
+            set
+            {
+                byte[] pu = Methods.ReturnUnknown_PU(InternalID);
+                pu[0] = value;
+                Methods.SetUnknown_PU(InternalID, pu);
+            }
+        }
+
+        [CustomCategory(aLang.SnakeOptionCategory)]
+        [CustomDisplayName(aLang.Snake_Equip1_Name)]
+        [TypeConverter(typeof(HexNumberTypeConverter))]
+        [HexNumber()]
+        [DefaultValue(null)]
+        [ReadOnly(false)]
+        [Browsable(true)]
+        [DynamicTypeDescriptor.Id(600, CategoryID7_SnakeOption)]
+        public byte Snake_Equip1
+        {
+            get => Methods.ReturnUnknown_PU(InternalID)[1];
+            set
+            {
+                byte[] pu = Methods.ReturnUnknown_PU(InternalID);
+                pu[1] = value;
+                Methods.SetUnknown_PU(InternalID, pu);
+            }
+        }
+
+        [CustomCategory(aLang.SnakeOptionCategory)]
+        [CustomDisplayName(aLang.Snake_Equip2_Name)]
+        [TypeConverter(typeof(HexNumberTypeConverter))]
+        [HexNumber()]
+        [DefaultValue(null)]
+        [ReadOnly(false)]
+        [Browsable(true)]
+        [DynamicTypeDescriptor.Id(700, CategoryID7_SnakeOption)]
+        public byte Snake_Equip2
+        {
+            get => Methods.ReturnUnknown_PK(InternalID);
+            set => Methods.SetUnknown_PK(InternalID, value);
+        }
+
+        [CustomCategory(aLang.SnakeOptionCategory)]
+        [CustomDisplayName(aLang.Snake_Weapons_Name)]
+        [TypeConverter(typeof(HexNumberTypeConverter))]
+        [HexNumber()]
+        [DefaultValue(null)]
+        [ReadOnly(false)]
+        [Browsable(true)]
+        [DynamicTypeDescriptor.Id(800, CategoryID7_SnakeOption)]
+        public byte Snake_Weapons
+        {
+            get => Methods.ReturnMessageColor(InternalID);
+            set => Methods.SetMessageColor(InternalID, value);
+        }
+
+        [CustomCategory(aLang.SnakeOptionCategory)]
+        [CustomDisplayName(aLang.ESL_Equip1_List_Name)]
+        [TypeConverter(typeof(EnemyEquip1GridComboBox))]
+        [DefaultValue(null)]
+        [ReadOnly(false)]
+        [Browsable(true)]
+        [DynamicTypeDescriptor.Id(650, CategoryID7_SnakeOption)]
+        public ByteObjForListBox Snake_Equip1_List
+        {
+            get => EquipValue(5);
+            set => SetEquip(5, value);
+        }
+
+        [CustomCategory(aLang.SnakeOptionCategory)]
+        [CustomDisplayName(aLang.ESL_Equip2_List_Name)]
+        [TypeConverter(typeof(EnemyEquip2GridComboBox))]
+        [DefaultValue(null)]
+        [ReadOnly(false)]
+        [Browsable(true)]
+        [DynamicTypeDescriptor.Id(750, CategoryID7_SnakeOption)]
+        public ByteObjForListBox Snake_Equip2_List
+        {
+            get => EquipValue(6);
+            set => SetEquip(6, value);
+        }
+
+        [CustomCategory(aLang.SnakeOptionCategory)]
+        [CustomDisplayName(aLang.ESL_Weapon_List_Name)]
+        [TypeConverter(typeof(EnemyWeaponGridComboBox))]
+        [DefaultValue(null)]
+        [ReadOnly(false)]
+        [Browsable(true)]
+        [DynamicTypeDescriptor.Id(850, CategoryID7_SnakeOption)]
+        public ByteObjForListBox Snake_Weapons_List
+        {
+            get => EquipValue(7);
+            set => SetEquip(7, value);
+        }
+
+        [Browsable(false)]
+        public ushort EquipmentEnemy { get { return Snake_EnemyId_Hex; } }
+
+        /// <summary>The ESL bytes 05 to 07 of the enemy in this snake.</summary>
+        public byte GetEquipByte(int offset) { return offset == 5 ? Snake_Equip1 : offset == 6 ? Snake_Equip2 : Snake_Weapons; }
+
+        private ByteObjForListBox EquipValue(int offset)
+        {
+            byte v = GetEquipByte(offset);
+            foreach (var o in EmEquip.Options(EquipmentEnemy, offset)) if (o.Key == v) return new ByteObjForListBox(v, o.Value);
+            return new ByteObjForListBox(v, v.ToString("X2") + " : Other");
+        }
+
+        private void SetEquip(int offset, ByteObjForListBox value)
+        {
+            if (value == null) return;
+            if (offset == 5) Snake_Equip1 = value.ID;
+            else if (offset == 6) Snake_Equip2 = value.ID;
+            else Snake_Weapons = value.ID;
+            updateMethods.UpdateGL();
+        }
+
+        /// <summary>True when the item is the snake, which holds an enemy.</summary>
+        internal bool HoldsEnemy { get { return Methods.GetSpecialType(InternalID) == SpecialType.T03_Items && Methods.ReturnItemNumber(InternalID) == 0x1000; } }
+
+        [CustomCategory(aLang.SnakeOptionCategory)]
+        [CustomDisplayName(aLang.Snake_LifeAmount_Name)]
+        [TypeConverter(typeof(DecNumberTypeConverter))]
+        [DefaultValue(null)]
+        [ReadOnly(false)]
+        [Browsable(true)]
+        [DynamicTypeDescriptor.Id(900, CategoryID7_SnakeOption)]
+        public ushort Snake_LifeAmount
+        {
+            get
+            {
+                byte[] qi = Methods.ReturnUnknown_QI(InternalID);
+                return (ushort)(qi[0] | (qi[1] << 8));
+            }
+            set
+            {
+                ushort v = Math.Min(value, (ushort)32767);
+                byte[] qi = Methods.ReturnUnknown_QI(InternalID);
+                qi[0] = (byte)(v & 0xFF);
+                qi[1] = (byte)(v >> 8);
+                Methods.SetUnknown_QI(InternalID, qi);
+            }
+        }
+
+        [CustomCategory(aLang.SnakeOptionCategory)]
+        [CustomDisplayName(aLang.Snake_ItemIdLinked_Name)]
+        [TypeConverter(typeof(HexNumberTypeConverter))]
+        [HexNumber()]
+        [DefaultValue(null)]
+        [ReadOnly(false)]
+        [Browsable(true)]
+        [DynamicTypeDescriptor.Id(1000, CategoryID7_SnakeOption)]
+        public byte Snake_ItemIdLinked
+        {
+            get
+            {
+                ushort aura = Methods.ReturnItemAuraType(InternalID);
+                return (byte)(aura >> 8);
+            }
+            set
+            {
+                ushort aura = Methods.ReturnItemAuraType(InternalID);
+                aura = (ushort)((value << 8) | (aura & 0x00FF));
+                Methods.SetItemAuraType(InternalID, aura);
             }
         }
 
@@ -3466,6 +4658,86 @@ namespace Re4QuadExtremeEditor.src.Class.MyProperty
             set
             {
                 Methods.SetUnknown_QL(InternalID, value);
+            }
+        }
+
+        [CustomCategory(aLang.SnakeOptionCategory)]
+        [SldName("AEV ID Linked")]
+        [SldDescription("The AEV event that makes this enemy appear. Both hold the same XX EA: Unknown QO here, Unknown TQ in the event. Choosing one hides the enemy until the event (KG = 02). New link gives a Type 06 event a free ID.")]
+        [TypeConverter(typeof(SnakeAevConverter))]
+        [DefaultValue(null)]
+        [ReadOnly(false)]
+        [Browsable(false)]
+        [DynamicTypeDescriptor.Id(1050, CategoryID7_SnakeOption)]
+        [RefreshProperties(RefreshProperties.All)]
+        public int Snake_AevIdLinked
+        {
+            get
+            {
+                byte[] qo = Methods.ReturnUnknown_QO(InternalID);
+                return qo[1] == SnakeAevConverter.Mark ? qo[0] : 0;
+            }
+            set
+            {
+                byte[] qo = Methods.ReturnUnknown_QO(InternalID);
+                int id = value;
+                if (id >= SnakeAevConverter.NewLink)
+                {
+                    byte[] line;
+                    if (DataBase.FileAEV == null || !DataBase.FileAEV.Lines.TryGetValue((ushort)(id - SnakeAevConverter.NewLink), out line)) return;
+                    id = SnakeAevConverter.FreeId();
+                    if (id == 0) return;
+                    line[0x98] = (byte)id;
+                    line[0x99] = SnakeAevConverter.Mark;
+                }
+                if (id == 0)
+                {
+                    if (qo[1] != SnakeAevConverter.Mark) return;
+                    qo[0] = qo[1] = 0;
+                }
+                else
+                {
+                    qo[0] = (byte)id;
+                    qo[1] = SnakeAevConverter.Mark;
+                    Methods.SetUnknown_KG(InternalID, 0x02); // hidden until the event
+                }
+                Methods.SetUnknown_QO(InternalID, qo);
+                updateMethods?.UpdateGL();
+            }
+        }
+
+        // The same percentages as Speed Enemy / Scale Enemy of the ESL: 0 in the file = 100%.
+        [CustomCategory(aLang.SnakeOptionCategory)]
+        [CustomDisplayName(aLang.ESL_SpeedEnemy_Name)]
+        [SldDescription("Enemy speed as a percentage (1 to 255), in Unknown QR. 100 is the normal speed. Only used when Item Aura is XXFE.")]
+        [TypeConverter(typeof(DecNumberTypeConverter))]
+        [Browsable(false)]
+        [DynamicTypeDescriptor.Id(1100, CategoryID7_SnakeOption)]
+        public byte Snake_Speed
+        {
+            get { byte speed = Methods.ReturnUnknown_QR(InternalID); return speed == 0 ? (byte)100 : speed; }
+            set { Methods.SetUnknown_QR(InternalID, value); updateMethods?.UpdateGL(); }
+        }
+
+        [CustomCategory(aLang.SnakeOptionCategory)]
+        [CustomDisplayName(aLang.ESL_ScaleEnemy_Name)]
+        [SldDescription("Enemy size as a percentage (1 to 999), in Unknown QG. 100 is the normal size. Only used when Item Aura is XXFE. View > Enemy > Show Scale Enemy shows it.")]
+        [TypeConverter(typeof(DecNumberTypeConverter))]
+        [Browsable(false)]
+        [DynamicTypeDescriptor.Id(1200, CategoryID7_SnakeOption)]
+        public ushort Snake_Size
+        {
+            get
+            {
+                byte[] size = Methods.ReturnUnknown_QG(InternalID);
+                int percent = size[0] | (size[1] << 8);
+                return (ushort)(percent == 0 ? 100 : percent);
+            }
+            set
+            {
+                if (value > 999) value = 999;
+                Methods.SetUnknown_QG(InternalID, new[] { (byte)value, (byte)(value >> 8) });
+                updateMethods?.UpdateGL();
             }
         }
 
@@ -3649,6 +4921,7 @@ namespace Re4QuadExtremeEditor.src.Class.MyProperty
                     ItemAngleW.CopyTo(_set, 0);
                     value.Take(4).ToArray().CopyTo(_set, 0);
                     Methods.SetItemAngleW(InternalID, _set);
+                    RefreshPlayer7zLayout();
                 }
             }
         }
@@ -3763,7 +5036,7 @@ namespace Re4QuadExtremeEditor.src.Class.MyProperty
 
         [CustomCategory(aLang.SpecialType11_ItemDependentEvents)]
         [CustomDisplayName(aLang.NeededItemNumber_List_DisplayName)]
-        [Editor(typeof(ItemIDGridComboBox), typeof(UITypeEditor))]
+        [TypeConverter(typeof(ItemIDGridComboBox))]
         [DefaultValue(null)]
         [ReadOnly(false)]
         [Browsable(false)]
@@ -3811,9 +5084,12 @@ namespace Re4QuadExtremeEditor.src.Class.MyProperty
             }
         }
 
+        /// <summary>Type 05 with Message Type 0100: the number is one of core_006.mdt, not of the room.</summary>
+        internal bool UsesCommonMessages { get { return Methods.ReturnSpecialType(InternalID) == 0x05 && Unknown_HH.Any(b => b != 0); } }
+
         [CustomCategory(aLang.SpecialType05_Message)]
         [CustomDisplayName(aLang.RoomMessage_Ushort_DisplayName)]
-        [TypeConverter(typeof(HexNumberTypeConverter))]
+        [TypeConverter(typeof(MdtMessageConverter))]
         [HexNumber()]
         [DefaultValue(null)]
         [ReadOnly(false)]
@@ -5278,7 +6554,7 @@ namespace Re4QuadExtremeEditor.src.Class.MyProperty
         [CustomCategory(aLang.FloatTypeCategory)]
         [CustomDisplayName(aLang.FloatType_DisplayName)]
         [CustomDescription(aLang.FloatType_Description)]
-        [Editor(typeof(HexFloatEnableGridComboBox), typeof(UITypeEditor))]
+        [TypeConverter(typeof(HexFloatEnableGridComboBox))]
         [DefaultValue(null)]
         [ReadOnly(false)]
         [Browsable(true)]
@@ -5341,5 +6617,81 @@ namespace Re4QuadExtremeEditor.src.Class.MyProperty
 
         #endregion
 
+    }
+
+    public class Player7zKind0DConverter : System.ComponentModel.StringConverter
+    {
+        public override bool GetStandardValuesSupported(System.ComponentModel.ITypeDescriptorContext context) => true;
+        public override bool GetStandardValuesExclusive(System.ComponentModel.ITypeDescriptorContext context) => true;
+        public override StandardValuesCollection GetStandardValues(System.ComponentModel.ITypeDescriptorContext context) => new StandardValuesCollection(Player7zHelp.Kinds0D);
+    }
+
+    public class Player7zKind09Converter : Player7zKind0DConverter
+    {
+        public override StandardValuesCollection GetStandardValues(System.ComponentModel.ITypeDescriptorContext context) => new StandardValuesCollection(Player7zHelp.Kinds09);
+    }
+
+    public class Player7zKind02Converter : Player7zKind0DConverter
+    {
+        public override StandardValuesCollection GetStandardValues(System.ComponentModel.ITypeDescriptorContext context) => new StandardValuesCollection(Player7zHelp.Kinds02);
+    }
+
+    public class Player7zKind0CConverter : Player7zKind0DConverter
+    {
+        public override StandardValuesCollection GetStandardValues(ITypeDescriptorContext context) { return new StandardValuesCollection(Player7zHelp.Kinds0C); }
+    }
+
+    /// <summary>Merchants of 0000.MER, or any other number typed by hand.</summary>
+    public class MerchantIdConverter : System.ComponentModel.StringConverter
+    {
+        internal static string TextOf(ushort id)
+        {
+            foreach (MerchantFile.Merchant m in MerchantFile.Read()) if (m.Id == id) return TextOf(m);
+            return id.ToString();
+        }
+
+        private static string TextOf(MerchantFile.Merchant m) { return m.Id + " " + Lang.T("(Buy {0}, Tune Up {1})", m.Buy, m.Tune); }
+
+        public override bool GetStandardValuesSupported(ITypeDescriptorContext context) { return MerchantFile.Read().Count > 0; }
+        public override bool GetStandardValuesExclusive(ITypeDescriptorContext context) { return false; }
+        public override StandardValuesCollection GetStandardValues(ITypeDescriptorContext context) { return new StandardValuesCollection(MerchantFile.Read().Select(TextOf).ToArray()); }
+    }
+
+    public class Player7zKind0FConverter : Player7zKind0DConverter
+    {
+        public override StandardValuesCollection GetStandardValues(System.ComponentModel.ITypeDescriptorContext context) => new StandardValuesCollection(Player7zHelp.Kinds0F);
+    }
+
+    public class Type07ItemDisplayConverter : TypeConverter
+    {
+        public override bool CanConvertTo(ITypeDescriptorContext context, Type destinationType)
+            => destinationType == typeof(string) || base.CanConvertTo(context, destinationType);
+        public override object ConvertTo(ITypeDescriptorContext context, System.Globalization.CultureInfo culture, object value, Type destinationType)
+            => destinationType == typeof(string) && value != null ? value.ToString() : base.ConvertTo(context, culture, value, destinationType);
+    }
+
+    public class Type07ItemSearchEditor : UITypeEditor
+    {
+        public override UITypeEditorEditStyle GetEditStyle(ITypeDescriptorContext context) => UITypeEditorEditStyle.Modal;
+        public override object EditValue(ITypeDescriptorContext context, IServiceProvider provider, object value)
+        {
+            using (var search = new Re4QuadExtremeEditor.src.Forms.SearchForm(
+                ListBoxProperty.ItemsList.Values.Cast<object>().ToArray(), value))
+            {
+                object result = value;
+                search.Search += selected => { if (selected is UshortObjForListBox) result = selected; };
+                search.ShowDialog();
+                return result;
+            }
+        }
+    }
+
+    public class Player7zValuesConverter : ByteArrayTypeConverter
+    {
+        private readonly List<byte[]> values;
+        public Player7zValuesConverter(List<byte[]> values) { this.values = values; }
+        public override bool GetStandardValuesSupported(System.ComponentModel.ITypeDescriptorContext context) => true;
+        public override bool GetStandardValuesExclusive(System.ComponentModel.ITypeDescriptorContext context) => false;
+        public override StandardValuesCollection GetStandardValues(System.ComponentModel.ITypeDescriptorContext context) => new StandardValuesCollection(values);
     }
 }

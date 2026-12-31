@@ -1,0 +1,27 @@
+{
+  "ObjectModel": {
+    "_comment": "Soldier (Soldado) 1F10",
+    "PathKey": "enemiesmodels",
+    "Type": "UHD",
+    "PackPathKey": "enemiesimagepack",
+    "PackFolder": "",
+    "UhdModelList": [
+      {
+        "UhdBinFile": "em1f/em1f_555.BIN",
+        "UhdTplFile": "em1f/em1f_556.TPL"
+      },
+      {
+        "UhdBinFile": "em1f/em1f_560.BIN",
+        "UhdTplFile": "em1f/em1f_556.TPL"
+      },
+      {
+        "UhdBinFile": "em1f/em1f_564.BIN",
+        "UhdTplFile": "em1f/em1f_556.TPL"
+      },
+      {
+        "UhdBinFile": "em1f/em1f_583.BIN",
+        "UhdTplFile": "em1f/em1f_584.TPL"
+      }
+    ]
+  }
+}

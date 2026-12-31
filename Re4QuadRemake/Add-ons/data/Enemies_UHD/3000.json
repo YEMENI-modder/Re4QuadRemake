@@ -1,0 +1,35 @@
+{
+  "ObjectModel": {
+    "_comment": "Saddler 3000",
+    "PathKey": "enemiesmodels",
+    "Type": "UHD",
+    "PackPathKey": "enemiesimagepack",
+    "PackFolder": "",
+    "UhdModelList": [
+      {
+        "UhdBinFile": "em30/em30_000.BIN",
+        "UhdTplFile": "em30/em30_001.TPL"
+      },
+      {
+        "UhdBinFile": "em30/em30_005.BIN",
+        "UhdTplFile": "em30/em30_001.TPL"
+      },
+      {
+        "UhdBinFile": "em30/em30_006.BIN",
+        "UhdTplFile": "em30/em30_001.TPL"
+      },
+      {
+        "UhdBinFile": "em30/em30_002.BIN",
+        "UhdTplFile": "em30/em30_003.TPL"
+      },
+      {
+        "UhdBinFile": "em30/em30_008.BIN",
+        "UhdTplFile": "em30/em30_003.TPL"
+      },
+      {
+        "UhdBinFile": "em30/em30_009.BIN",
+        "UhdTplFile": "em30/em30_003.TPL"
+      }
+    ]
+  }
+}

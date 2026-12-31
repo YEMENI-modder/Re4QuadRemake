@@ -1,0 +1,27 @@
+{
+  "ObjectModel": {
+    "_comment": "Leon with TMP PL1A",
+    "PathKey": "enemiesmodels",
+    "Type": "UHD",
+    "PackPathKey": "enemiesimagepack",
+    "PackFolder": "",
+    "UhdModelList": [
+      {
+        "UhdBinFile": "pl1a/pl1a_000.BIN",
+        "UhdTplFile": "pl1a/pl1a_001.TPL"
+      },
+      {
+        "UhdBinFile": "pl1a/pl1a_003.BIN",
+        "UhdTplFile": "pl1a/pl1a_002.TPL"
+      },
+      {
+        "UhdBinFile": "pl1a/pl1a_004.BIN",
+        "UhdTplFile": "pl1a/pl1a_006.TPL"
+      },
+      {
+        "UhdBinFile": "pl1a/pl1a_005.BIN",
+        "UhdTplFile": "pl1a/pl1a_006.TPL"
+      }
+    ]
+  }
+}

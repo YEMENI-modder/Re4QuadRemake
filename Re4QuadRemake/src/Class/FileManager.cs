@@ -7,6 +7,7 @@ using System.IO;
 using Re4QuadExtremeEditor.src.Class.TreeNodeObj;
 using Re4QuadExtremeEditor.src.Class.Enums;
 using Re4QuadExtremeEditor.src.Class.Files;
+using Re4QuadExtremeEditor.src.Class.SMX;
 using SimpleEndianBinaryIO;
 using EFF_SPLIT;
 
@@ -20,27 +21,21 @@ namespace Re4QuadExtremeEditor.src.Class
         #region loadFile
         public static void LoadFileESL(FileStream file, FileInfo fileInfo) 
         {
-            FileEnemyEslGroup esl = new FileEnemyEslGroup();
-            int offset = 0;
-            ushort i = 0;
-            for (; i < 256; i++)
-            {
-                byte[] res = new byte[32];
-                offset = file.Read(res, 0, 32);
-                esl.Lines.Add(i, res);
+            LoadFileESL(file, fileInfo, false);
+        }
 
-                if (offset > fileInfo.Length)
-                {
-                    break;
-                }
-            }
+        internal static void LoadFileESL(FileStream file, FileInfo fileInfo, bool numbered)
+        {
+            if (numbered && (fileInfo.Length < 32 || fileInfo.Length > 8192 || fileInfo.Length % 32 != 0))
+                throw new InvalidDataException(Lang.T("A numbered ESL must contain 1 to 256 complete 32-byte rows."));
 
-            if (i < 256)
+            var esl = new FileEnemyEslGroup();
+            int count = numbered ? (int)(fileInfo.Length / 32) : 256;
+            for (ushort i = 0; i < count; i++)
             {
-                for (; i < 256; i++)
-                {
-                    esl.Lines.Add(i, new byte[32]);
-                }
+                byte[] row = new byte[32];
+                file.Read(row, 0, row.Length);
+                esl.Lines.Add(i, row);
             }
 
             if (fileInfo.Length > 8192)
@@ -48,6 +43,13 @@ namespace Re4QuadExtremeEditor.src.Class
                 esl.EndFile = new byte[fileInfo.Length - 8192];
                 file.Read(esl.EndFile, 0, (int)fileInfo.Length - 8192);
             }
+            ShowESL(esl);
+        }
+
+        /// <summary>Puts an ESL in the tree. Rooms of one chapter use the same file, so two open maps can show one ESL.</summary>
+        internal static void ShowESL(FileEnemyEslGroup esl)
+        {
+            int count = esl.Lines.Count;
             DataBase.FileESL = null;
             DataBase.FileESL = esl;
 
@@ -59,7 +61,7 @@ namespace Re4QuadExtremeEditor.src.Class
             DataBase.NodeESL.DisplayMethods = DataBase.FileESL.DisplayMethods;
             DataBase.NodeESL.MoveMethods = DataBase.FileESL.MoveMethods;
             List<Object3D> nodes = new List<Object3D>();
-            for (ushort iN = 0; iN < 256; iN++)
+            for (ushort iN = 0; iN < count; iN++)
             {
                 Object3D o = new Object3D();
                 o.Name = iN.ToString();
@@ -70,7 +72,6 @@ namespace Re4QuadExtremeEditor.src.Class
             }
             DataBase.NodeESL.Nodes.AddRange(nodes.ToArray());
             DataBase.NodeESL.Expand();
-            GC.Collect();
         }
 
         public static void LoadFileETS_Classic(FileStream file, FileInfo fileInfo) 
@@ -525,10 +526,18 @@ namespace Re4QuadExtremeEditor.src.Class
 
         public static void NewFileESL()
         {
-            FileEnemyEslGroup esl = new FileEnemyEslGroup();
-            for (ushort i = 0; i < 256; i++)
+            NewFileESL(null);
+        }
+
+        internal static void NewFileESL(ushort? numberedRoom)
+        {
+            var esl = new FileEnemyEslGroup();
+            int count = numberedRoom.HasValue ? 1 : 256;
+            for (ushort i = 0; i < count; i++) esl.Lines.Add(i, new byte[32]);
+            if (numberedRoom.HasValue)
             {
-                esl.Lines.Add(i, new byte[32]);
+                esl.Lines[0][1] = 0x10;
+                esl.Methods.SetRoomID(0, numberedRoom.Value);
             }
 
             DataBase.FileESL = null;
@@ -542,7 +551,7 @@ namespace Re4QuadExtremeEditor.src.Class
             DataBase.NodeESL.DisplayMethods = DataBase.FileESL.DisplayMethods;
             DataBase.NodeESL.MoveMethods = DataBase.FileESL.MoveMethods;
             List<Object3D> nodes = new List<Object3D>();
-            for (ushort iN = 0; iN < 256; iN++)
+            for (ushort iN = 0; iN < count; iN++)
             {
                 Object3D o = new Object3D();
                 o.Name = iN.ToString();
@@ -732,6 +741,77 @@ namespace Re4QuadExtremeEditor.src.Class
             GC.Collect();
         }
 
+        public static void ClearOSD()
+        {
+            if (DataBase.NodeOSD == null) return;
+            DataBase.NodeOSD.Nodes.Clear();
+            DataBase.NodeOSD.ChangeAmountMethods = null;
+            DataBase.NodeOSD.MoveMethods = null;
+            DataBase.FileOSD = null;
+        }
+
+        public static void ClearANM()
+        {
+            if (DataBase.NodeANM == null) return;
+            DataBase.NodeANM.Nodes.Clear();
+            DataBase.NodeANM.ChangeAmountMethods = null;
+            DataBase.NodeANM.MoveMethods = null;
+            DataBase.FileANM = null;
+        }
+
+        public static void ClearSMD()
+        {
+            SmdEditor.Unload();
+            if (DataBase.NodeSMD == null) return;
+            DataBase.NodeSMD.Nodes.Clear();
+            DataBase.NodeSMD.ChangeAmountMethods = null;
+            DataBase.NodeSMD.MoveMethods = null;
+            DataBase.FileSMD = null;
+        }
+
+        public static void ClearSLD()
+        {
+            if (DataBase.NodeSLD == null) return;
+            DataBase.NodeSLD.Nodes.Clear();
+            DataBase.NodeSLD.ChangeAmountMethods = null;
+            DataBase.NodeSLD.MoveMethods = null;
+            DataBase.FileSLD = null;
+            SldPreview.Unload();
+        }
+
+        public static void ClearSHD()
+        {
+            DataBase.NodeSHD.Nodes.Clear();
+            DataBase.NodeSHD.ChangeAmountMethods = null;
+            DataBase.NodeSHD.MoveMethods = null;
+            DataBase.FileSHD = null;
+            GC.Collect();
+        }
+
+        public static void ClearSAT() { ClearCollision(DataBase.NodeSAT); DataBase.FileSAT = null; }
+        public static void ClearEAT() { ClearCollision(DataBase.NodeEAT); DataBase.FileEAT = null; }
+
+        private static void ClearCollision(NewAge_Collision_NodeGroup node)
+        {
+            node.Nodes.Clear();
+            node.ChangeAmountMethods = null;
+            node.MoveMethods = null;
+            GC.Collect();
+        }
+
+        public static void ClearBLK()
+        {
+            foreach (NewAge_BLK_NodeGroup g in new NewAge_BLK_NodeGroup[] { DataBase.NodeBLKConnect, DataBase.NodeBLKArea, DataBase.NodeBLKVolume })
+            {
+                g.Nodes.Clear();
+                g.ChangeAmountMethods = null;
+                g.MoveMethods = null;
+                g.MethodsForGL = null;
+            }
+            DataBase.FileBLK = null;
+            GC.Collect();
+        }
+
         public static void ClearEMI()
         {
             DataBase.NodeEMI.Nodes.Clear();
@@ -739,6 +819,89 @@ namespace Re4QuadExtremeEditor.src.Class
             DataBase.NodeEMI.PropertyMethods = null;
             DataBase.NodeEMI.MoveMethods = null;
             DataBase.FileEMI = null;
+            GC.Collect();
+        }
+
+        public static void ClearAVL()
+        {
+            DataBase.NodeAVL.Nodes.Clear();
+            DataBase.NodeAVL.PropertyMethods = null;
+            DataBase.NodeAVL.DisplayMethods = null;
+            DataBase.NodeAVL.MoveMethods = null;
+            DataBase.NodeAVL.ChangeAmountMethods = null;
+            DataBase.FileAVL = null;
+            GC.Collect();
+        }
+
+        public static void ClearSMX()
+        {
+            DataBase.NodeSMX.Nodes.Clear();
+            DataBase.NodeSMX.PropertyMethods = null;
+            DataBase.NodeSMX.DisplayMethods = null;
+            DataBase.NodeSMX.MoveMethods = null;
+            DataBase.NodeSMX.ChangeAmountMethods = null;
+            DataBase.FileSMX = null;
+            ApplySmxToRoom(); // back to the .SMX the room was opened with
+        }
+
+        /// <summary>
+        /// Pushes the SMX records to the opened room (culling, LightSwitch, material colour, lighting bake).
+        /// Uses the SMX file of the Tree when one is loaded, otherwise the .SMX the room was opened with.
+        /// Draw order (OpacityHierarchy) is only read when the room is opened.
+        /// </summary>
+        public static void ApplySmxToRoom()
+        {
+            Room room = DataBase.SelectedRoom;
+            if (room == null) { return; }
+            try
+            {
+                List<byte[]> lines;
+                if (Globals.HideSmx)
+                {
+                    lines = new List<byte[]>();
+                }
+                else if (DataBase.FileSMX != null)
+                {
+                    lines = DataBase.FileSMX.GetLines();
+                    // SMX records hidden with H / Hide Selected stop acting on the room (Show In Game preview), like Hide SMX does for all
+                    if (DataBase.HiddenNodes.Count > 0)
+                    {
+                        List<byte[]> visible = new List<byte[]>(lines.Count);
+                        foreach (System.Windows.Forms.TreeNode n in DataBase.NodeSMX.Nodes)
+                        {
+                            Re4QuadExtremeEditor.src.Class.TreeNodeObj.Object3D o = n as Re4QuadExtremeEditor.src.Class.TreeNodeObj.Object3D;
+                            if (o != null && o.ObjLineRef < lines.Count && !DataBase.HiddenNodes.ContainsKey(n.GetHashCode())) visible.Add(lines[o.ObjLineRef]);
+                        }
+                        lines = visible;
+                    }
+                }
+                else if (!string.IsNullOrEmpty(room.LoadedSmxPath) && File.Exists(room.LoadedSmxPath))
+                {
+                    byte[] header; List<SmxEditableEntry> list;
+                    SmxFileIO.Read(room.LoadedSmxPath, out header, out list);
+                    lines = SmxFileIO.ToLines(list);
+                }
+                else
+                {
+                    lines = new List<byte[]>();
+                }
+                room.ApplySmxEntries(RoomSmdLoader.BuildSmxEntries(lines));
+            }
+            catch (Exception)
+            {
+                // the room keeps what it had; a broken SMX must never crash the editor
+            }
+        }
+
+        public static void ClearRTP()
+        {
+            DataBase.NodeRTP.Nodes.Clear();
+            DataBase.NodeRTP.MethodsForGL = null;
+            DataBase.NodeRTP.PropertyMethods = null;
+            DataBase.NodeRTP.DisplayMethods = null;
+            DataBase.NodeRTP.MoveMethods = null;
+            DataBase.NodeRTP.ChangeAmountMethods = null;
+            DataBase.FileRTP = null;
             GC.Collect();
         }
 
@@ -1454,6 +1617,222 @@ namespace Re4QuadExtremeEditor.src.Class
             GC.Collect();
         }
 
+        public static void LoadFileSMD(FileStream file, FileInfo fileInfo)
+        {
+            File_SMD_Group smd = File_SMD_Group.Load(file, fileInfo);
+            if (smd == null)
+            {
+                MessageBox.Show(Lang.GetText(eLang.NewFormatInvalidSMD));
+                return;
+            }
+            SetFileSMD(smd);
+        }
+
+        /// <summary>A new map without models. Its textures come from this pack (44000303 = room r303).</summary>
+        public static void NewFileSMD(uint packId) { SetFileSMD(File_SMD_Group.NewFile(packId)); }
+
+        private static void SetFileSMD(File_SMD_Group smd)
+        {
+            SmdEditor.Unload();
+            DataBase.FileSMD = smd;
+            DataBase.NodeSMD.DisplayMethods = smd.DisplayMethods;
+            DataBase.NodeSMD.MoveMethods = smd.MoveMethods;
+            DataBase.NodeSMD.ChangeAmountMethods = smd.ChangeAmountMethods;
+
+            DataBase.NodeSMD.Nodes.Clear();
+            List<System.Windows.Forms.TreeNode> nodes = new List<System.Windows.Forms.TreeNode>();
+            foreach (ushort id in smd.Lines.Keys.OrderBy(x => x)) nodes.Add(Object3D.CreateNewInstance(GroupType.SMD, id));
+            DataBase.NodeSMD.Nodes.AddRange(nodes.ToArray());
+            DataBase.NodeSMD.Expand();
+        }
+
+        public static void SaveFileSMD(FileStream stream)
+        {
+            if (DataBase.FileSMD == null) return;
+            DataBase.FileSMD.Save(stream, DataBase.NodeSMD.Nodes.Cast<Object3D>().Select(o => o.ObjLineRef).ToList());
+        }
+
+        public static void LoadFileSLD(FileStream file, FileInfo fileInfo)
+        {
+            File_SLD_Group sld = File_SLD_Group.Load(file, fileInfo);
+            DataBase.FileSLD = sld;
+            DataBase.NodeSLD.DisplayMethods = sld.DisplayMethods;
+            DataBase.NodeSLD.MoveMethods = sld.MoveMethods;
+            DataBase.NodeSLD.ChangeAmountMethods = sld.ChangeAmountMethods;
+
+            DataBase.NodeSLD.Nodes.Clear();
+            List<Object3D> nodes = new List<Object3D>();
+            foreach (ushort id in sld.Lines.Keys.OrderBy(x => x)) nodes.Add(Object3D.CreateNewInstance(GroupType.SLD, id));
+            DataBase.NodeSLD.Nodes.AddRange(nodes.ToArray());
+            DataBase.NodeSLD.Expand();
+
+            // NNNN.SLD + NNNN.BIN + NNNN.TPL: the model next to the SLD is loaded automatically
+            SldPreview.LoadModelNextTo(fileInfo.FullName);
+            GC.Collect();
+        }
+
+        public static void LoadFileOSD(FileStream file, FileInfo fileInfo)
+        {
+            File_OSD_Group osd = File_OSD_Group.Load(file, fileInfo);
+            DataBase.FileOSD = osd;
+            DataBase.NodeOSD.DisplayMethods = osd.DisplayMethods;
+            DataBase.NodeOSD.MoveMethods = osd.MoveMethods;
+            DataBase.NodeOSD.ChangeAmountMethods = osd.ChangeAmountMethods;
+
+            DataBase.NodeOSD.Nodes.Clear();
+            List<Object3D> nodes = new List<Object3D>();
+            foreach (ushort id in osd.Lines.Keys.OrderBy(x => x)) nodes.Add(Object3D.CreateNewInstance(GroupType.OSD, id));
+            DataBase.NodeOSD.Nodes.AddRange(nodes.ToArray());
+            DataBase.NodeOSD.Expand();
+            GC.Collect();
+        }
+
+        public static void LoadFileMDT(FileStream file, FileInfo fileInfo) { SetFileMDT(File_MDT_Group.Load(file, fileInfo)); }
+
+        public static void NewFileMDT() { SetFileMDT(File_MDT_Group.New()); }
+
+        private static void SetFileMDT(File_MDT_Group mdt)
+        {
+            DataBase.FileMDT = mdt;
+            DataBase.NodeMDT.DisplayMethods = mdt.DisplayMethods;
+            DataBase.NodeMDT.MoveMethods = mdt.MoveMethods;
+            DataBase.NodeMDT.ChangeAmountMethods = mdt.ChangeAmountMethods;
+            RebuildNodesMDT();
+        }
+
+        /// <summary>One row for each message. Rows that are still right stay the same, so the selection does too.</summary>
+        public static void RebuildNodesMDT()
+        {
+            if (DataBase.FileMDT == null) return;
+            var rows = DataBase.NodeMDT.Nodes;
+            while (rows.Count > DataBase.FileMDT.Count) rows.RemoveAt(rows.Count - 1);
+            if (rows.Cast<Object3D>().Where((row, i) => row.ObjLineRef != i).Any()) rows.Clear();
+            rows.AddRange(Enumerable.Range(rows.Count, DataBase.FileMDT.Count - rows.Count).Select(i => (System.Windows.Forms.TreeNode)Object3D.CreateNewInstance(GroupType.MDT, (ushort)i)).ToArray());
+        }
+
+        public static void SaveFileMDT(FileStream stream) { DataBase.FileMDT?.Save(stream); }
+
+        public static void ClearMDT()
+        {
+            DataBase.NodeMDT.Nodes.Clear();
+            DataBase.NodeMDT.ChangeAmountMethods = null;
+            DataBase.NodeMDT.MoveMethods = null;
+            DataBase.FileMDT = null;
+        }
+
+        public static void LoadFileANM(FileStream file, FileInfo fileInfo)
+        {
+            File_ANM_Group anm = File_ANM_Group.Load(file, fileInfo);
+            if (anm == null) throw new InvalidDataException(Lang.GetText(eLang.AnmNotSupported));
+            SetFileANM(anm);
+        }
+
+        public static void NewFileANM() { SetFileANM(new File_ANM_Group()); }
+
+        private static void SetFileANM(File_ANM_Group anm)
+        {
+            DataBase.FileANM = anm;
+            DataBase.NodeANM.DisplayMethods = anm.DisplayMethods;
+            DataBase.NodeANM.MoveMethods = anm.MoveMethods;
+            DataBase.NodeANM.ChangeAmountMethods = anm.ChangeAmountMethods;
+            DataBase.NodeANM.Nodes.Clear();
+            DataBase.NodeANM.Nodes.AddRange(anm.Lines.Keys.OrderBy(x => x).Select(id => (System.Windows.Forms.TreeNode)Object3D.CreateNewInstance(GroupType.ANM, id)).ToArray());
+            DataBase.NodeANM.Expand();
+        }
+
+        public static void SaveFileANM(FileStream stream)
+        {
+            if (DataBase.FileANM == null) return;
+            DataBase.FileANM.Save(stream, DataBase.NodeANM.Nodes.Cast<Object3D>().Select(o => o.ObjLineRef).ToList());
+        }
+
+        public static void SaveFileOSD(FileStream stream)
+        {
+            if (DataBase.FileOSD == null) return;
+            DataBase.FileOSD.Save(stream, DataBase.NodeOSD.Nodes.Cast<Object3D>().Select(o => o.ObjLineRef).ToList());
+        }
+
+        public static void SaveFileSLD(FileStream stream)
+        {
+            if (DataBase.FileSLD == null) return;
+            DataBase.FileSLD.Save(stream, DataBase.NodeSLD.Nodes.Cast<Object3D>().Select(o => o.ObjLineRef).ToList());
+        }
+
+        public static void LoadFileSHD_UHD(FileStream file, FileInfo fileInfo)
+        {
+            File_SHD_Group shd = File_SHD_Group.Load(file, fileInfo);
+            DataBase.FileSHD = shd;
+            DataBase.NodeSHD.DisplayMethods = shd.DisplayMethods;
+            DataBase.NodeSHD.MoveMethods = shd.MoveMethods;
+            DataBase.NodeSHD.ChangeAmountMethods = shd.ChangeAmountMethods;
+
+            DataBase.NodeSHD.Nodes.Clear();
+            List<Object3D> nodes = new List<Object3D>();
+            foreach (ushort id in shd.Lines.Keys.OrderBy(x => x)) nodes.Add(Object3D.CreateNewInstance(GroupType.SHD, id));
+            DataBase.NodeSHD.Nodes.AddRange(nodes.ToArray());
+            DataBase.NodeSHD.Expand();
+            GC.Collect();
+        }
+
+        public static void LoadFileSAT(FileStream file, FileInfo fileInfo) { LoadCollision(file, fileInfo, false); }
+        public static void LoadFileEAT(FileStream file, FileInfo fileInfo) { LoadCollision(file, fileInfo, true); }
+
+        private static void LoadCollision(FileStream file, FileInfo fileInfo, bool isEat)
+        {
+            SetCollision(File_Collision_Group.Load(file, fileInfo, isEat), isEat);
+        }
+
+        /// <summary>An empty SAT or EAT.</summary>
+        public static void NewFileCollision(bool isEat) { SetCollision(new File_Collision_Group(isEat), isEat); }
+
+        private static void SetCollision(File_Collision_Group col, bool isEat)
+        {
+            NewAge_Collision_NodeGroup node = isEat ? DataBase.NodeEAT : DataBase.NodeSAT;
+            if (isEat) DataBase.FileEAT = col; else DataBase.FileSAT = col;
+            node.DisplayMethods = col.DisplayMethods;
+            node.MoveMethods = col.MoveMethods;
+            node.ChangeAmountMethods = col.ChangeAmountMethods;
+
+            node.Nodes.Clear();
+            List<Object3D> nodes = new List<Object3D>();
+            GroupType type = isEat ? GroupType.EAT : GroupType.SAT;
+            foreach (ushort id in col.Lines.Keys.OrderBy(x => x)) nodes.Add(Object3D.CreateNewInstance(type, id));
+            node.Nodes.AddRange(nodes.ToArray());
+            node.Expand();
+            GC.Collect();
+        }
+
+        public static void LoadFileBLK_UHD(FileStream file, FileInfo fileInfo)
+        {
+            File_BLK_Group blk = File_BLK_Group.Load(file, fileInfo);
+            DataBase.FileBLK = blk;
+
+            DataBase.NodeBLKConnect.DisplayMethods = blk.ConnectDisplay;
+            DataBase.NodeBLKConnect.MoveMethods = blk.ConnectMove;
+            DataBase.NodeBLKConnect.ChangeAmountMethods = blk.ConnectAmount;
+            DataBase.NodeBLKArea.DisplayMethods = blk.AreaDisplay;
+            DataBase.NodeBLKArea.MoveMethods = blk.AreaMove;
+            DataBase.NodeBLKArea.ChangeAmountMethods = blk.AreaAmount;
+            DataBase.NodeBLKVolume.DisplayMethods = blk.VolumeDisplay;
+            DataBase.NodeBLKVolume.MoveMethods = blk.VolumeMove;
+            DataBase.NodeBLKVolume.ChangeAmountMethods = blk.VolumeAmount;
+            DataBase.NodeBLKVolume.MethodsForGL = blk.VolumeGL;
+
+            FillBlkNodes(DataBase.NodeBLKConnect, GroupType.BLK_CONNECT, blk.Connect.Keys);
+            FillBlkNodes(DataBase.NodeBLKArea, GroupType.BLK_AREA, blk.AreaInfo.Keys);
+            FillBlkNodes(DataBase.NodeBLKVolume, GroupType.BLK_VOLUME, blk.Volume.Keys);
+            GC.Collect();
+        }
+
+        private static void FillBlkNodes(NewAge_BLK_NodeGroup group, GroupType type, IEnumerable<ushort> ids)
+        {
+            group.Nodes.Clear();
+            List<Object3D> nodes = new List<Object3D>();
+            foreach (ushort id in ids.OrderBy(x => x)) nodes.Add(Object3D.CreateNewInstance(type, id));
+            group.Nodes.AddRange(nodes.ToArray());
+            group.Expand();
+        }
+
         public static void LoadFileEMI_UHD(FileStream file, FileInfo fileInfo)
         {
             File_EMI_Group emi = new File_EMI_Group(Re4Version.UHD);
@@ -1494,10 +1873,12 @@ namespace Re4QuadExtremeEditor.src.Class
                 }
             }
 
-            if (fileInfo.Length > 16 + (Amount * 64))
+            // UHD header = 8 bytes (the old code used 16, the 2007 PS2 size, which dropped the last
+            // 8 bytes of any trailing data after the entries).
+            if (fileInfo.Length > 8 + (Amount * 64))
             {
-                emi.EndFile = new byte[fileInfo.Length - (16 + (Amount * 64))];
-                file.Read(emi.EndFile, 0, (int)fileInfo.Length - (16 + (Amount * 64)));
+                emi.EndFile = new byte[fileInfo.Length - (8 + (Amount * 64))];
+                file.Read(emi.EndFile, 0, (int)fileInfo.Length - (8 + (Amount * 64)));
             }
 
             emi.IdForNewLine = i;
@@ -1519,6 +1900,141 @@ namespace Re4QuadExtremeEditor.src.Class
             }
             DataBase.NodeEMI.Nodes.AddRange(nodes.ToArray());
             DataBase.NodeEMI.Expand();
+            GC.Collect();
+        }
+
+        public static void LoadFileAVL(FileStream file, FileInfo fileInfo)
+        {
+            byte[] all = new byte[file.Length];
+            file.Read(all, 0, (int)file.Length);
+
+            File_AVL_Group avl = new File_AVL_Group();
+            avl.Load(all);
+
+            DataBase.FileAVL = null;
+            DataBase.FileAVL = avl;
+
+            DataBase.NodeAVL.Nodes.Clear();
+            DataBase.NodeAVL.PropertyMethods = DataBase.FileAVL.Methods;
+            DataBase.NodeAVL.DisplayMethods = DataBase.FileAVL.DisplayMethods;
+            DataBase.NodeAVL.MoveMethods = DataBase.FileAVL.MoveMethods;
+            DataBase.NodeAVL.ChangeAmountMethods = DataBase.FileAVL.ChangeAmountMethods;
+
+            List<Object3D> nodes = new List<Object3D>();
+            for (ushort iN = 0; iN < avl.Locks.Count; iN++)
+            {
+                Object3D o = Object3D.CreateNewInstance(GroupType.AVL, iN);
+                nodes.Add(o);
+            }
+            DataBase.NodeAVL.Nodes.AddRange(nodes.ToArray());
+            DataBase.NodeAVL.Expand();
+            GC.Collect();
+        }
+
+        public static void LoadFileSMX(FileStream file, FileInfo fileInfo)
+        {
+            byte[] all = new byte[file.Length];
+            file.Read(all, 0, (int)file.Length);
+
+            File_SMX_Group smx = new File_SMX_Group();
+            smx.Load(all);
+
+            DataBase.FileSMX = null;
+            DataBase.FileSMX = smx;
+
+            DataBase.NodeSMX.Nodes.Clear();
+            DataBase.NodeSMX.PropertyMethods = DataBase.FileSMX.Methods;
+            DataBase.NodeSMX.DisplayMethods = DataBase.FileSMX.DisplayMethods;
+            DataBase.NodeSMX.MoveMethods = DataBase.FileSMX.MoveMethods;
+            DataBase.NodeSMX.ChangeAmountMethods = DataBase.FileSMX.ChangeAmountMethods;
+
+            List<Object3D> nodes = new List<Object3D>();
+            for (ushort iN = 0; iN < smx.Entries.Count; iN++)
+            {
+                nodes.Add(Object3D.CreateNewInstance(GroupType.SMX, iN));
+            }
+            DataBase.NodeSMX.Nodes.AddRange(nodes.ToArray());
+            DataBase.NodeSMX.Expand();
+            ApplySmxToRoom();
+            GC.Collect();
+        }
+
+        public static void LoadFileCAM(FileStream file, FileInfo fileInfo)
+        {
+            byte[] all = new byte[file.Length];
+            file.Read(all, 0, (int)file.Length);
+
+            File_CAM_Group cam = new File_CAM_Group();
+            cam.Load(all);
+
+            DataBase.FileCAM = null;
+            DataBase.FileCAM = cam;
+
+            DataBase.NodeCAM.Nodes.Clear();
+            DataBase.NodeCAM.PropertyMethods = DataBase.FileCAM.Methods;
+            DataBase.NodeCAM.DisplayMethods = DataBase.FileCAM.DisplayMethods;
+            DataBase.NodeCAM.MoveMethods = DataBase.FileCAM.MoveMethods;
+            DataBase.NodeCAM.ChangeAmountMethods = DataBase.FileCAM.ChangeAmountMethods;
+            DataBase.NodeCAM.MethodsForGL = DataBase.FileCAM.MethodsForGL;
+
+            DataBase.NodeCAM_Zone.Nodes.Clear();
+            DataBase.NodeCAM_Zone.PropertyMethods = DataBase.FileCAM.ZoneMethods;
+            DataBase.NodeCAM_Zone.DisplayMethods = DataBase.FileCAM.ZoneDisplayMethods;
+            DataBase.NodeCAM_Zone.MoveMethods = DataBase.FileCAM.ZoneMoveMethods;
+            DataBase.NodeCAM_Zone.ChangeAmountMethods = DataBase.FileCAM.ZoneChangeAmountMethods;
+            DataBase.NodeCAM_Zone.MethodsForGL = DataBase.FileCAM.ZoneMethodsForGL;
+
+            cam.RebuildCamNodeList();
+            cam.SyncTreeNodesToCamNodeList();
+
+            List<Object3D> nodesZone = new List<Object3D>();
+            for (ushort iN = 0; iN < cam.Zones.Count; iN++)
+            {
+                Object3D o = Object3D.CreateNewInstance(GroupType.CAM_ZONE, iN);
+                nodesZone.Add(o);
+            }
+            DataBase.NodeCAM_Zone.Nodes.AddRange(nodesZone.ToArray());
+            DataBase.NodeCAM_Zone.Expand();
+            GC.Collect();
+        }
+
+        public static void ClearCAM()
+        {
+            DataBase.NodeCAM.Nodes.Clear();
+            DataBase.NodeCAM.PropertyMethods = null;
+            DataBase.NodeCAM.DisplayMethods = null;
+            DataBase.NodeCAM.MoveMethods = null;
+            DataBase.NodeCAM.ChangeAmountMethods = null;
+            DataBase.NodeCAM.MethodsForGL = null;
+            DataBase.NodeCAM_Zone.Nodes.Clear();
+            DataBase.NodeCAM_Zone.PropertyMethods = null;
+            DataBase.NodeCAM_Zone.DisplayMethods = null;
+            DataBase.NodeCAM_Zone.MoveMethods = null;
+            DataBase.NodeCAM_Zone.ChangeAmountMethods = null;
+            DataBase.NodeCAM_Zone.MethodsForGL = null;
+            DataBase.FileCAM = null;
+            GC.Collect();
+        }
+
+        public static void LoadFileRTP(FileStream file, FileInfo fileInfo)
+        {
+            byte[] all = new byte[file.Length];
+            file.Read(all, 0, (int)file.Length);
+
+            File_RTP_Group rtp = new File_RTP_Group();
+            rtp.Load(all);
+
+            DataBase.FileRTP = null;
+            DataBase.FileRTP = rtp;
+
+            DataBase.NodeRTP.Nodes.Clear();
+            DataBase.NodeRTP.PropertyMethods = DataBase.FileRTP.Methods;
+            DataBase.NodeRTP.DisplayMethods = DataBase.FileRTP.DisplayMethods;
+            DataBase.NodeRTP.MoveMethods = DataBase.FileRTP.MoveMethods;
+            DataBase.NodeRTP.ChangeAmountMethods = DataBase.FileRTP.ChangeAmountMethods;
+            DataBase.NodeRTP.MethodsForGL = DataBase.FileRTP.MethodsForGL;
+
+            rtp.SyncTreeNodesToKeys();
             GC.Collect();
         }
 
@@ -1591,12 +2107,34 @@ namespace Re4QuadExtremeEditor.src.Class
 
         public static void LoadFileEFFBLOB(FileStream file, Endianness endianness)
         {
+                CrashLog.Write("Parse EFF " + file.Name + " (" + file.Length + " bytes)");
                 var br = new EndianBinaryReader(file, endianness);
 
                 var tables = EFF_SPLIT.Extract.ExtractFile(br, endianness);
 
 
                 File_EFFBLOB_Group eff = new File_EFFBLOB_Group(endianness);
+
+                // .EFF: Table 5 (Effect TPL) and Table 10 (Effect Models) are kept as they are, to be written back on save
+                try
+                {
+                    br.BaseStream.Position = 4 + 5 * 4;
+                    uint offset5 = br.ReadUInt32();
+                    br.BaseStream.Position = 4 + 10 * 4;
+                    uint offset10 = br.ReadUInt32();
+                    var tplFiles = EFF_SPLIT.UhdExtract.ExtractTable05_TPL(br, offset5, false, endianness);
+                    var modelFiles = EFF_SPLIT.UhdExtract.ExtractTable10_MODEL(br, offset10, false, endianness);
+                    eff.Table5Tpl = tplFiles.Select(x => x.Arr).ToArray();
+                    eff.Table10Bin = modelFiles.Select(x => x.BIN.Arr).ToArray();
+                    eff.Table10Tpl = modelFiles.Select(x => x.TPL.Arr).ToArray();
+                }
+                catch (Exception ex)
+                {
+                    CrashLog.Write("Read EFF embedded textures/models " + file.Name, ex);
+                    eff.Table5Tpl = new byte[0][];
+                    eff.Table10Bin = new byte[0][];
+                    eff.Table10Tpl = new byte[0][];
+                }
 
                 // table 0
                 ushort it0 = 0;
@@ -2170,6 +2708,52 @@ namespace Re4QuadExtremeEditor.src.Class
             GC.Collect();
         }
 
+        public static void NewFileAVL()
+        {
+            File_AVL_Group avl = new File_AVL_Group();
+
+            DataBase.FileAVL = null;
+            DataBase.FileAVL = avl;
+
+            DataBase.NodeAVL.Nodes.Clear();
+            DataBase.NodeAVL.PropertyMethods = DataBase.FileAVL.Methods;
+            DataBase.NodeAVL.DisplayMethods = DataBase.FileAVL.DisplayMethods;
+            DataBase.NodeAVL.MoveMethods = DataBase.FileAVL.MoveMethods;
+            DataBase.NodeAVL.ChangeAmountMethods = DataBase.FileAVL.ChangeAmountMethods;
+            GC.Collect();
+        }
+
+        public static void NewFileSMX()
+        {
+            File_SMX_Group smx = new File_SMX_Group();
+
+            DataBase.FileSMX = null;
+            DataBase.FileSMX = smx;
+
+            DataBase.NodeSMX.Nodes.Clear();
+            DataBase.NodeSMX.PropertyMethods = DataBase.FileSMX.Methods;
+            DataBase.NodeSMX.DisplayMethods = DataBase.FileSMX.DisplayMethods;
+            DataBase.NodeSMX.MoveMethods = DataBase.FileSMX.MoveMethods;
+            DataBase.NodeSMX.ChangeAmountMethods = DataBase.FileSMX.ChangeAmountMethods;
+            ApplySmxToRoom();
+        }
+
+        public static void NewFileRTP()
+        {
+            File_RTP_Group rtp = new File_RTP_Group();
+
+            DataBase.FileRTP = null;
+            DataBase.FileRTP = rtp;
+
+            DataBase.NodeRTP.Nodes.Clear();
+            DataBase.NodeRTP.PropertyMethods = DataBase.FileRTP.Methods;
+            DataBase.NodeRTP.DisplayMethods = DataBase.FileRTP.DisplayMethods;
+            DataBase.NodeRTP.MoveMethods = DataBase.FileRTP.MoveMethods;
+            DataBase.NodeRTP.ChangeAmountMethods = DataBase.FileRTP.ChangeAmountMethods;
+            DataBase.NodeRTP.MethodsForGL = DataBase.FileRTP.MethodsForGL;
+            GC.Collect();
+        }
+
         public static void NewFileESE(Re4Version version)
         {
             File_ESE_Group ese = new File_ESE_Group(version);
@@ -2409,6 +2993,33 @@ namespace Re4QuadExtremeEditor.src.Class
             }
         }
 
+        public static void SaveFileSHD(FileStream stream)
+        {
+            if (DataBase.FileSHD == null) return;
+            DataBase.FileSHD.Save(stream, DataBase.NodeSHD.Nodes.Cast<Object3D>().Select(o => o.ObjLineRef).ToList());
+        }
+
+        public static void SaveFileSAT(FileStream stream)
+        {
+            if (DataBase.FileSAT == null) return;
+            DataBase.FileSAT.Save(stream, DataBase.NodeSAT.Nodes.Cast<Object3D>().Select(o => o.ObjLineRef).ToList());
+        }
+
+        public static void SaveFileEAT(FileStream stream)
+        {
+            if (DataBase.FileEAT == null) return;
+            DataBase.FileEAT.Save(stream, DataBase.NodeEAT.Nodes.Cast<Object3D>().Select(o => o.ObjLineRef).ToList());
+        }
+
+        public static void SaveFileBLK(FileStream stream)
+        {
+            if (DataBase.FileBLK == null) return;
+            DataBase.FileBLK.Save(stream,
+                DataBase.NodeBLKConnect.Nodes.Cast<Object3D>().Select(o => o.ObjLineRef).ToList(),
+                DataBase.NodeBLKArea.Nodes.Cast<Object3D>().Select(o => o.ObjLineRef).ToList(),
+                DataBase.NodeBLKVolume.Nodes.Cast<Object3D>().Select(o => o.ObjLineRef).ToList());
+        }
+
         public static void SaveFileEMI(FileStream stream)
         {
             if (DataBase.FileEMI != null && DataBase.FileEMI.Lines != null)
@@ -2434,6 +3045,38 @@ namespace Re4QuadExtremeEditor.src.Class
                 {
                     stream.Write(DataBase.FileEMI.EndFile, 0, DataBase.FileEMI.EndFile.Length);
                 }
+            }
+        }
+
+        public static void SaveFileAVL(FileStream stream)
+        {
+            if (DataBase.FileAVL != null)
+            {
+                DataBase.FileAVL.WriteTo(stream);
+            }
+        }
+
+        public static void SaveFileSMX(FileStream stream)
+        {
+            if (DataBase.FileSMX != null)
+            {
+                DataBase.FileSMX.WriteTo(stream);
+            }
+        }
+
+        public static void SaveFileCAM(FileStream stream)
+        {
+            if (DataBase.FileCAM != null)
+            {
+                DataBase.FileCAM.WriteTo(stream);
+            }
+        }
+
+        public static void SaveFileRTP(FileStream stream)
+        {
+            if (DataBase.FileRTP != null)
+            {
+                DataBase.FileRTP.WriteTo(stream);
             }
         }
 
@@ -2520,19 +3163,23 @@ namespace Re4QuadExtremeEditor.src.Class
                             arr = new byte[260];
                         }
 
-                        var entrysIDs = DataBase.FileLIT.LightEntrys.GroupConnection.Where(x => x.Value.GroupOrderID == i).ToArray();
+                        var entrysIDs = DataBase.FileLIT.LightEntrys.GroupConnection.Where(x => x.Value.GroupOrderID == i).OrderBy(x => x.Value.EntryOrderID).ToArray();
                         int entryCount = entrysIDs.Length;
-                        byte[] bEntryCount = BitConverter.GetBytes(entryCount);
-                        arr[4] = bEntryCount[0];
-                        arr[5] = bEntryCount[1];
-                        arr[6] = bEntryCount[2];
-                        arr[7] = bEntryCount[3];
+                        // Light Count: a manual value typed in the group (raw bytes 4..7, 0 = automatic) wins over the real entry count
+                        if (BitConverter.ToUInt32(arr, 4) == 0)
+                        {
+                            byte[] bEntryCount = BitConverter.GetBytes(entryCount);
+                            arr[4] = bEntryCount[0];
+                            arr[5] = bEntryCount[1];
+                            arr[6] = bEntryCount[2];
+                            arr[7] = bEntryCount[3];
+                        }
 
                         stream.Write(arr, 0, arr.Length);
 
                         for (int j = 0; j < entryCount; j++)
                         {
-                            byte[] e = DataBase.FileLIT.LightEntrys.Lines[entrysIDs.Where(x => x.Value.EntryOrderID == j).FirstOrDefault().Key];
+                            byte[] e = DataBase.FileLIT.LightEntrys.Lines[entrysIDs[j].Key];
                             stream.Write(e, 0, e.Length);
                         }
 
@@ -2572,11 +3219,19 @@ namespace Re4QuadExtremeEditor.src.Class
                     table1.Entries[i].Value = DataBase.FileEFF._Table1.TableLines.Where(x => x.Value.OrderID == i).Select(x => x.Value.Line).FirstOrDefault() ?? new byte[8];
                 }
 
-                EFF_SPLIT.TableIndex table2 = new EFF_SPLIT.TableIndex((uint)DataBase.FileEFF._Table2.TableLines.Count);
-                for (int i = 0; i < DataBase.FileEFF._Table2.TableLines.Count; i++)
+                var earRows = DataBase.FileEFF._Table2.TableLines.Values.ToLookup(row => row.OrderID, row => row.Line);
+                int earRowCount = earRows.Select(row => (int)row.Key).DefaultIfEmpty(-1).Max() + 1;
+                EFF_SPLIT.TableIndex table2 = new EFF_SPLIT.TableIndex((uint)earRowCount);
+                for (ushort i = 0; i < earRowCount; i++)
                 {
-                    table2.Entries[i] = new EFF_SPLIT.TableEntry();
-                    table2.Entries[i].Value = DataBase.FileEFF._Table2.TableLines.Where(x => x.Value.OrderID == i).Select(x => x.Value.Line).FirstOrDefault() ?? new byte[8];
+                    byte[] line = earRows[i].FirstOrDefault();
+                    if (line == null)
+                    {
+                        line = new byte[8];
+                        EndianBitConverter.GetBytes(i, DataBase.FileEFF.Endian).CopyTo(line, 0);
+                        EndianBitConverter.GetBytes(ushort.MaxValue, DataBase.FileEFF.Endian).CopyTo(line, 2);
+                    }
+                    table2.Entries[i] = new EFF_SPLIT.TableEntry { Value = line };
                 }
 
                 EFF_SPLIT.TableIndex table3 = new EFF_SPLIT.TableIndex((uint)DataBase.FileEFF._Table3.TableLines.Count);
@@ -2626,9 +3281,9 @@ namespace Re4QuadExtremeEditor.src.Class
                     //table7
                     var selectedtable7 = DataBase.FileEFF._TableEffectEntry.EffectEntry.Where(x => x.Value.TableID == EffectEntryTableID.Table7);
                     int table7GroupCount = selectedtable7.Count() != 0 ? selectedtable7.Max(x => x.Value.GroupOrderID) + 1 : 0;
-                    if (DataBase.FileEFF._Table7_Effect0_Group.Table_Effect_Group.Count > table7GroupCount)
+                    if (DataBase.FileEFF._Table7_Effect0_Group.Table_Effect_Group.Count != 0 && DataBase.FileEFF._Table7_Effect0_Group.Table_Effect_Group.Max(x => x.Value.OrderID) >= table7GroupCount)
                     {
-                        table7GroupCount = DataBase.FileEFF._Table7_Effect0_Group.Table_Effect_Group.Count;
+                        table7GroupCount = DataBase.FileEFF._Table7_Effect0_Group.Table_Effect_Group.Max(x => x.Value.OrderID) + 1;
                     }
 
                     table7 = new EFF_SPLIT.TableEffectType((uint)table7GroupCount);
@@ -2659,9 +3314,9 @@ namespace Re4QuadExtremeEditor.src.Class
                     //table8
                     var selectedtable8 = DataBase.FileEFF._TableEffectEntry.EffectEntry.Where(x => x.Value.TableID == EffectEntryTableID.Table8);
                     int table8GroupCount = selectedtable8.Count() != 0 ? selectedtable8.Max(x => x.Value.GroupOrderID) + 1 : 0;
-                    if (DataBase.FileEFF._Table8_Effect1_Group.Table_Effect_Group.Count > table8GroupCount)
+                    if (DataBase.FileEFF._Table8_Effect1_Group.Table_Effect_Group.Count != 0 && DataBase.FileEFF._Table8_Effect1_Group.Table_Effect_Group.Max(x => x.Value.OrderID) >= table8GroupCount)
                     {
-                        table8GroupCount = DataBase.FileEFF._Table8_Effect1_Group.Table_Effect_Group.Count;
+                        table8GroupCount = DataBase.FileEFF._Table8_Effect1_Group.Table_Effect_Group.Max(x => x.Value.OrderID) + 1;
                     }
 
                     table8 = new EFF_SPLIT.TableEffectType((uint)table8GroupCount);
@@ -2701,6 +3356,11 @@ namespace Re4QuadExtremeEditor.src.Class
                 tablesGroup.Table08_Effect_1_Type = table8;
 
                 EFF_SPLIT.Join join = new EFF_SPLIT.Join(tablesGroup);
+                byte[][] tpl5 = DataBase.FileEFF.Table5Tpl;
+                byte[][] bin10 = DataBase.FileEFF.Table10Bin;
+                byte[][] tpl10 = DataBase.FileEFF.Table10Tpl;
+                join.WriteTable05 = (bw, isPS2) => EFF_SPLIT.Repack.WriteTable05(bw, tpl5);
+                join.WriteTable10 = (bw, isPS2) => EFF_SPLIT.Repack.WriteTable10(bw, bin10, tpl10);
                 join.Create_EFF_File(stream, DataBase.FileEFF.Endian);
 
             }

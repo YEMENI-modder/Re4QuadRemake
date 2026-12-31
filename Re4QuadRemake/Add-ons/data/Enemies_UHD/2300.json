@@ -1,0 +1,19 @@
+{
+  "ObjectModel": {
+    "_comment": "Cuervo/Crow 2300",
+    "PathKey": "enemiesmodels",
+    "Type": "UHD",
+    "PackPathKey": "enemiesimagepack",
+    "PackFolder": "",
+    "UhdModelList": [
+      {
+        "UhdBinFile": "em23/em23_001.BIN",
+        "UhdTplFile": "em23/em23_004.TPL"
+      },
+      {
+        "UhdBinFile": "em23/em23_003.BIN",
+        "UhdTplFile": "em23/em23_004.TPL"
+      }
+    ]
+  }
+}

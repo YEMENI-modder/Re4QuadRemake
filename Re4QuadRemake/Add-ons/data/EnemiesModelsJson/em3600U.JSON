@@ -1,0 +1,42 @@
+{
+  "ModelJson": {
+    "Modelkey": "em3600",
+    "EnableBlend": false,
+    "EnableAlphaTest": false,
+    "AlphaValue": 0.0,
+    "PmdList": [
+      {
+        "Key": "em\\em36\\",
+        "Value": "em3600.pmd"
+      },
+      {
+        "Key": "em\\em36\\",
+        "Value": "em3601.pmd"
+      },
+      {
+        "Key": "em\\em36\\",
+        "Value": "em3602.pmd"
+      },
+      {
+        "Key": "em\\em36\\",
+        "Value": "em3603.pmd"
+      },
+      {
+        "Key": "em\\em36\\",
+        "Value": "em3604.pmd"
+      },
+      {
+        "Key": "em\\em36\\",
+        "Value": "em3605.pmd"
+      },
+      {
+        "Key": "em\\em36\\",
+        "Value": "em3606.pmd"
+      },
+      {
+        "Key": "em\\em36\\",
+        "Value": "em3607.pmd"
+      }
+    ]
+  }
+}

@@ -1,0 +1,1242 @@
+{
+  "EnemiesList": {
+    "ListName": "Enemies Re4 UHD version",
+    "Folder": "Enemies_UHD",
+    "List": [
+      {
+        "HexID": "0000",
+        "ObjectModel": ""
+      },
+      {
+        "HexID": "00FF",
+        "ObjectModel": ""
+      },
+      {
+        "HexID": "0100",
+        "ObjectModel": ""
+      },
+      {
+        "HexID": "01FF",
+        "ObjectModel": ""
+      },
+      {
+        "HexID": "0200",
+        "ObjectModel": "PL1A.json"
+      },
+      {
+        "HexID": "02FF",
+        "ObjectModel": ""
+      },
+      {
+        "HexID": "0300",
+        "ObjectModel": "PL01.json"
+      },
+      {
+        "HexID": "03FF",
+        "ObjectModel": ""
+      },
+      {
+        "HexID": "0400",
+        "ObjectModel": "PL14.json"
+      },
+      {
+        "HexID": "04FF",
+        "ObjectModel": ""
+      },
+      {
+        "HexID": "0500",
+        "ObjectModel": "PL01.json"
+      },
+      {
+        "HexID": "05FF",
+        "ObjectModel": ""
+      },
+      {
+        "HexID": "0600",
+        "ObjectModel": "0600.json"
+      },
+      {
+        "HexID": "06FF",
+        "ObjectModel": "0600.json"
+      },
+      {
+        "_Comment": "use em10 model in game",
+        "HexID": "0700",
+        "ObjectModel": "1000.json"
+      },
+      {
+        "_Comment": "use em10 model in game",
+        "HexID": "0701",
+        "ObjectModel": "1001.json"
+      },
+      {
+        "_Comment": "use em10 model in game",
+        "HexID": "0703",
+        "ObjectModel": "1003.json"
+      },
+      {
+        "_Comment": "use em10 model in game",
+        "HexID": "0704",
+        "ObjectModel": "1004.json"
+      },
+      {
+        "_Comment": "use em10 model in game",
+        "HexID": "07FF",
+        "ObjectModel": "1000.json"
+      },
+      {
+        "_Comment": "use em10 model in game",
+        "HexID": "0800",
+        "ObjectModel": "1000.json"
+      },
+      {
+        "_Comment": "use em10 model in game",
+        "HexID": "0801",
+        "ObjectModel": "1001.json"
+      },
+      {
+        "_Comment": "use em10 model in game",
+        "HexID": "0803",
+        "ObjectModel": "1003.json"
+      },
+      {
+        "_Comment": "use em10 model in game",
+        "HexID": "0804",
+        "ObjectModel": "1004.json"
+      },
+      {
+        "_Comment": "use em10 model in game",
+        "HexID": "08FF",
+        "ObjectModel": "1000.json"
+      },
+      {
+        "HexID": "0900",
+        "ObjectModel": "0900.json"
+      },
+      {
+        "HexID": "09FF",
+        "ObjectModel": "0900.json"
+      },
+      {
+        "_Comment": "use em10 model in game",
+        "HexID": "0A00",
+        "ObjectModel": "1000.json"
+      },
+      {
+        "_Comment": "use em10 model in game",
+        "HexID": "0A01",
+        "ObjectModel": "1001.json"
+      },
+      {
+        "_Comment": "use em10 model in game",
+        "HexID": "0A03",
+        "ObjectModel": "1003.json"
+      },
+      {
+        "_Comment": "use em10 model in game",
+        "HexID": "0A04",
+        "ObjectModel": "1004.json"
+      },
+      {
+        "_Comment": "use em10 model in game",
+        "HexID": "0AFF",
+        "ObjectModel": "1000.json"
+      },
+      {
+        "_Comment": "use em10 model in game",
+        "HexID": "0B00",
+        "ObjectModel": "1000.json"
+      },
+      {
+        "_Comment": "use em10 model in game",
+        "HexID": "0B01",
+        "ObjectModel": "1001.json"
+      },
+      {
+        "_Comment": "use em10 model in game",
+        "HexID": "0B03",
+        "ObjectModel": "1003.json"
+      },
+      {
+        "_Comment": "use em10 model in game",
+        "HexID": "0B04",
+        "ObjectModel": "1004.json"
+      },
+      {
+        "_Comment": "use em10 model in game",
+        "HexID": "0BFF",
+        "ObjectModel": "1000.json"
+      },
+      {
+        "HexID": "0C00",
+        "ObjectModel": "PL01.json"
+      },
+      {
+        "HexID": "0CFF",
+        "ObjectModel": ""
+      },
+      {
+        "_Comment": "use em10 model in game",
+        "HexID": "0D00",
+        "ObjectModel": "1000.json"
+      },
+      {
+        "_Comment": "use em10 model in game",
+        "HexID": "0D01",
+        "ObjectModel": "1001.json"
+      },
+      {
+        "_Comment": "use em10 model in game",
+        "HexID": "0D03",
+        "ObjectModel": "1003.json"
+      },
+      {
+        "_Comment": "use em10 model in game",
+        "HexID": "0D04",
+        "ObjectModel": "1004.json"
+      },
+      {
+        "_Comment": "use em10 model in game",
+        "HexID": "0DFF",
+        "ObjectModel": "1000.json"
+      },
+      {
+        "HexID": "0E00",
+        "ObjectModel": "PL0E.json"
+      },
+      {
+        "HexID": "0EFF",
+        "ObjectModel": ""
+      },
+      {
+        "HexID": "0F00",
+        "ObjectModel": "PL0F.json"
+      },
+      {
+        "HexID": "0F01",
+        "ObjectModel": "PL0F.json"
+      },
+      {
+        "HexID": "0F02",
+        "ObjectModel": "PL0F.json"
+      },
+      {
+        "HexID": "0F03",
+        "ObjectModel": "PL0F.json"
+      },
+      {
+        "HexID": "0F04",
+        "ObjectModel": "PL0F.json"
+      },
+      {
+        "HexID": "0F05",
+        "ObjectModel": "PL0F.json"
+      },
+      {
+        "HexID": "0FFF",
+        "ObjectModel": "PL0F.json"
+      },
+      {
+        "HexID": "1000",
+        "ObjectModel": "1000.json"
+      },
+      {
+        "HexID": "1001",
+        "ObjectModel": "1001.json"
+      },
+      {
+        "HexID": "1003",
+        "ObjectModel": "1003.json"
+      },
+      {
+        "HexID": "1004",
+        "ObjectModel": "1004.json"
+      },
+      {
+        "HexID": "10FF",
+        "ObjectModel": "1000.json"
+      },
+      {
+        "HexID": "1100",
+        "ObjectModel": "1100.json"
+      },
+      {
+        "HexID": "1108",
+        "ObjectModel": "1108.json"
+      },
+      {
+        "HexID": "1109",
+        "ObjectModel": "1109.json"
+      },
+      {
+        "HexID": "11FF",
+        "ObjectModel": "1100.json"
+      },
+      {
+        "HexID": "1200",
+        "ObjectModel": "1200.json"
+      },
+      {
+        "HexID": "1201",
+        "ObjectModel": "1201.json"
+      },
+      {
+        "HexID": "1203",
+        "ObjectModel": "1203.json"
+      },
+      {
+        "HexID": "1204",
+        "ObjectModel": "1204.json"
+      },
+      {
+        "HexID": "12FF",
+        "ObjectModel": "1200.json"
+      },
+      {
+        "HexID": "1300",
+        "ObjectModel": "1300.json"
+      },
+      {
+        "HexID": "1301",
+        "ObjectModel": "1301.json"
+      },
+      {
+        "HexID": "1303",
+        "ObjectModel": "1303.json"
+      },
+      {
+        "HexID": "1304",
+        "ObjectModel": "1304.json"
+      },
+      {
+        "HexID": "1306",
+        "ObjectModel": "1306.json"
+      },
+      {
+        "HexID": "13FF",
+        "ObjectModel": "1300.json"
+      },
+      {
+        "HexID": "1400",
+        "ObjectModel": "1400.json"
+      },
+      {
+        "HexID": "1406",
+        "ObjectModel": "1406.json"
+      },
+      {
+        "HexID": "1408",
+        "ObjectModel": "1408.json"
+      },
+      {
+        "HexID": "1409",
+        "ObjectModel": "1409.json"
+      },
+      {
+        "HexID": "14FF",
+        "ObjectModel": "1400.json"
+      },
+      {
+        "HexID": "1500",
+        "ObjectModel": "1500.json"
+      },
+      {
+        "HexID": "1503",
+        "ObjectModel": "1503.json"
+      },
+      {
+        "HexID": "1504",
+        "ObjectModel": "1504.json"
+      },
+      {
+        "HexID": "150B",
+        "ObjectModel": "150B.json"
+      },
+      {
+        "HexID": "15FF",
+        "ObjectModel": "1500.json"
+      },
+      {
+        "HexID": "1600",
+        "ObjectModel": "1600.json"
+      },
+      {
+        "HexID": "1603",
+        "ObjectModel": "1603.json"
+      },
+      {
+        "HexID": "1604",
+        "ObjectModel": "1604.json"
+      },
+      {
+        "HexID": "160B",
+        "ObjectModel": "160B.json"
+      },
+      {
+        "HexID": "16FF",
+        "ObjectModel": "1600.json"
+      },
+      {
+        "HexID": "1700",
+        "ObjectModel": "1700.json"
+      },
+      {
+        "HexID": "1701",
+        "ObjectModel": "1701.json"
+      },
+      {
+        "HexID": "1703",
+        "ObjectModel": "1703.json"
+      },
+      {
+        "HexID": "170C",
+        "ObjectModel": "170C.json"
+      },
+      {
+        "HexID": "17FF",
+        "ObjectModel": "1700.json"
+      },
+      {
+        "HexID": "1800",
+        "ObjectModel": "1800.json"
+      },
+      {
+        "HexID": "18FF",
+        "ObjectModel": "1800.json"
+      },
+      {
+        "HexID": "1900",
+        "ObjectModel": "1900.json"
+      },
+      {
+        "HexID": "1908",
+        "ObjectModel": "1908.json"
+      },
+      {
+        "HexID": "1909",
+        "ObjectModel": "1909.json"
+      },
+      {
+        "HexID": "19FF",
+        "ObjectModel": "1900.json"
+      },
+      {
+        "HexID": "1A00",
+        "ObjectModel": "1A00.json"
+      },
+      {
+        "HexID": "1A08",
+        "ObjectModel": "1A08.json"
+      },
+      {
+        "HexID": "1A09",
+        "ObjectModel": "1A09.json"
+      },
+      {
+        "HexID": "1AFF",
+        "ObjectModel": "1A00.json"
+      },
+      {
+        "HexID": "1B00",
+        "ObjectModel": "1B00.json"
+      },
+      {
+        "HexID": "1B08",
+        "ObjectModel": "1B08.json"
+      },
+      {
+        "HexID": "1B0A",
+        "ObjectModel": "1B0A.json"
+      },
+      {
+        "HexID": "1BFF",
+        "ObjectModel": "1B00.json"
+      },
+      {
+        "HexID": "1C00",
+        "ObjectModel": "1C00.json"
+      },
+      {
+        "HexID": "1C09",
+        "ObjectModel": "1C09.json"
+      },
+      {
+        "HexID": "1C0A",
+        "ObjectModel": "1C0A.json"
+      },
+      {
+        "HexID": "1C0D",
+        "ObjectModel": "1C0D.json"
+      },
+      {
+        "HexID": "1CFF",
+        "ObjectModel": "1C00.json"
+      },
+      {
+        "HexID": "1D00",
+        "ObjectModel": "1D00.json"
+      },
+      {
+        "HexID": "1D02",
+        "ObjectModel": "1D02.json"
+      },
+      {
+        "HexID": "1D0F",
+        "ObjectModel": "1D0F.json"
+      },
+      {
+        "HexID": "1D10",
+        "ObjectModel": "1D10.json"
+      },
+      {
+        "HexID": "1D11",
+        "ObjectModel": "1D11.json"
+      },
+      {
+        "HexID": "1D12",
+        "ObjectModel": "1D12.json"
+      },
+      {
+        "HexID": "1D13",
+        "ObjectModel": "1D13.json"
+      },
+      {
+        "HexID": "1D14",
+        "ObjectModel": "1D14.json"
+      },
+      {
+        "HexID": "1D15",
+        "ObjectModel": "1D15.json"
+      },
+      {
+        "HexID": "1DFF",
+        "ObjectModel": "1D00.json"
+      },
+      {
+        "HexID": "1E00",
+        "ObjectModel": "1E00.json"
+      },
+      {
+        "HexID": "1E06",
+        "ObjectModel": "1E06.json"
+      },
+      {
+        "HexID": "1E0F",
+        "ObjectModel": "1E0F.json"
+      },
+      {
+        "HexID": "1E17",
+        "ObjectModel": "1E17.json"
+      },
+      {
+        "HexID": "1E19",
+        "ObjectModel": "1E19.json"
+      },
+      {
+        "HexID": "1EFF",
+        "ObjectModel": "1E00.json"
+      },
+      {
+        "HexID": "1F00",
+        "ObjectModel": "1F00.json"
+      },
+      {
+        "HexID": "1F0F",
+        "ObjectModel": "1F0F.json"
+      },
+      {
+        "HexID": "1F10",
+        "ObjectModel": "1F10.json"
+      },
+      {
+        "HexID": "1F18",
+        "ObjectModel": "1F18.json"
+      },
+      {
+        "HexID": "1FFF",
+        "ObjectModel": "1F00.json"
+      },
+      {
+        "HexID": "2000",
+        "ObjectModel": "2000.json"
+      },
+      {
+        "HexID": "200F",
+        "ObjectModel": "200F.json"
+      },
+      {
+        "HexID": "2010",
+        "ObjectModel": "2010.json"
+      },
+      {
+        "HexID": "2011",
+        "ObjectModel": "2011.json"
+      },
+      {
+        "HexID": "2012",
+        "ObjectModel": "2012.json"
+      },
+      {
+        "HexID": "2013",
+        "ObjectModel": "2013.json"
+      },
+      {
+        "HexID": "2014",
+        "ObjectModel": "2014.json"
+      },
+      {
+        "HexID": "2015",
+        "ObjectModel": "2015.json"
+      },
+      {
+        "HexID": "2016",
+        "ObjectModel": "2016.json"
+      },
+      {
+        "HexID": "20FF",
+        "ObjectModel": "2000.json"
+      },
+      {
+        "HexID": "2100",
+        "ObjectModel": "2100.json"
+      },
+      {
+        "HexID": "2101",
+        "ObjectModel": "2101.json"
+      },
+      {
+        "HexID": "21FF",
+        "ObjectModel": "2100.json"
+      },
+      {
+        "HexID": "2200",
+        "ObjectModel": "2200.json"
+      },
+      {
+        "HexID": "22FF",
+        "ObjectModel": "2200.json"
+      },
+      {
+        "HexID": "2300",
+        "ObjectModel": "2300.json"
+      },
+      {
+        "HexID": "23FF",
+        "ObjectModel": "2300.json"
+      },
+      {
+        "HexID": "2400",
+        "ObjectModel": "2400.json"
+      },
+      {
+        "HexID": "24FF",
+        "ObjectModel": "2400.json"
+      },
+      {
+        "HexID": "2500",
+        "ObjectModel": "2500.json"
+      },
+      {
+        "HexID": "25FF",
+        "ObjectModel": "2500.json"
+      },
+      {
+        "HexID": "2600",
+        "ObjectModel": "2600.json"
+      },
+      {
+        "HexID": "2601",
+        "ObjectModel": "2601.json"
+      },
+      {
+        "HexID": "26FF",
+        "ObjectModel": "2600.json"
+      },
+      {
+        "HexID": "2700",
+        "ObjectModel": "2700.json"
+      },
+      {
+        "HexID": "27FF",
+        "ObjectModel": "2700.json"
+      },
+      {
+        "HexID": "2800",
+        "ObjectModel": "2800.json"
+      },
+      {
+        "HexID": "2801",
+        "ObjectModel": "2801.json"
+      },
+      {
+        "HexID": "28FF",
+        "ObjectModel": "2800.json"
+      },
+      {
+        "HexID": "2900",
+        "ObjectModel": "2900.json"
+      },
+      {
+        "HexID": "29FF",
+        "ObjectModel": "2900.json"
+      },
+      {
+        "HexID": "2A00",
+        "ObjectModel": "2A00.json"
+      },
+      {
+        "HexID": "2A01",
+        "ObjectModel": "2A01.json"
+      },
+      {
+        "HexID": "2A02",
+        "ObjectModel": "2A02.json"
+      },
+      {
+        "HexID": "2AFF",
+        "ObjectModel": "2A00.json"
+      },
+      {
+        "HexID": "2B00",
+        "ObjectModel": "2B00.json"
+      },
+      {
+        "HexID": "2B01",
+        "ObjectModel": "2B01.json"
+      },
+      {
+        "HexID": "2B02",
+        "ObjectModel": "2B02.json"
+      },
+      {
+        "HexID": "2B03",
+        "ObjectModel": "2B03.json"
+      },
+      {
+        "HexID": "2BFF",
+        "ObjectModel": "2B00.json"
+      },
+      {
+        "HexID": "2C00",
+        "ObjectModel": "2C00.json"
+      },
+      {
+        "HexID": "2C01",
+        "ObjectModel": "2C01.json"
+      },
+      {
+        "HexID": "2CFF",
+        "ObjectModel": "2C00.json"
+      },
+      {
+        "HexID": "2D00",
+        "ObjectModel": "2D00.json"
+      },
+      {
+        "HexID": "2D01",
+        "ObjectModel": "2D01.json"
+      },
+      {
+        "HexID": "2D02",
+        "ObjectModel": "2D02.json"
+      },
+      {
+        "HexID": "2D03",
+        "ObjectModel": "2D03.json"
+      },
+      {
+        "HexID": "2D04",
+        "ObjectModel": "2D04.json"
+      },
+      {
+        "HexID": "2DFF",
+        "ObjectModel": "2D00.json"
+      },
+      {
+        "HexID": "2E00",
+        "ObjectModel": "2E00.json"
+      },
+      {
+        "HexID": "2E01",
+        "ObjectModel": "2E01.json"
+      },
+      {
+        "HexID": "2EFF",
+        "ObjectModel": "2E00.json"
+      },
+      {
+        "HexID": "2F00",
+        "ObjectModel": "2F00.json"
+      },
+      {
+        "HexID": "2FFF",
+        "ObjectModel": "2F00.json"
+      },
+      {
+        "HexID": "3000",
+        "ObjectModel": "3000.json"
+      },
+      {
+        "HexID": "30FF",
+        "ObjectModel": "3000.json"
+      },
+      {
+        "HexID": "3100",
+        "ObjectModel": "3100ALL.json"
+      },
+      {
+        "HexID": "3101",
+        "ObjectModel": "3100ALL.json"
+      },
+      {
+        "HexID": "31FF",
+        "ObjectModel": "3100ALL.json"
+      },
+      {
+        "HexID": "3200",
+        "ObjectModel": "3200.json"
+      },
+      {
+        "HexID": "32FF",
+        "ObjectModel": "3200.json"
+      },
+      {
+         "_Comment": "use em10 model in game",
+        "HexID": "3300",
+        "ObjectModel": "1000.json"
+      },
+      {
+        "_Comment": "use em10 model in game",
+        "HexID": "3301",
+        "ObjectModel": "1001.json"
+      },
+      {
+        "_Comment": "use em10 model in game",
+        "HexID": "3303",
+        "ObjectModel": "1003.json"
+      },
+      {
+        "_Comment": "use em10 model in game",
+        "HexID": "3304",
+        "ObjectModel": "1004.json"
+      },
+      {
+        "_Comment": "use em10 model in game",
+        "HexID": "33FF",
+        "ObjectModel": "1000.json"
+      },
+      {
+        "HexID": "3400",
+        "ObjectModel": "3400.json"
+      },
+      {
+        "HexID": "3401",
+        "ObjectModel": "3401.json"
+      },
+      {
+        "HexID": "3402",
+        "ObjectModel": "3402.json"
+      },
+      {
+        "HexID": "3403",
+        "ObjectModel": "3403.json"
+      },
+      {
+        "HexID": "34FF",
+        "ObjectModel": "3400.json"
+      },
+      {
+        "HexID": "3500",
+        "ObjectModel": "3500.json"
+      },
+      {
+        "HexID": "3501",
+        "ObjectModel": "3501.json"
+      },
+      {
+        "HexID": "3502",
+        "ObjectModel": "3502.json"
+      },
+      {
+        "HexID": "35FF",
+        "ObjectModel": "3500.json"
+      },
+      {
+        "HexID": "3600",
+        "ObjectModel": "3600.json"
+      },
+      {
+        "HexID": "3601",
+        "ObjectModel": "3601.json"
+      },
+      {
+        "HexID": "3602",
+        "ObjectModel": "3602.json"
+      },
+      {
+        "HexID": "3603",
+        "ObjectModel": "3602.json"
+      },
+      {
+        "HexID": "36FF",
+        "ObjectModel": "3600.json"
+      },
+      {
+        "_Comment": "use em10 model in game",
+        "HexID": "3700",
+        "ObjectModel": "1000.json"
+      },
+      {
+        "HexID": "3701",
+        "_Comment": "use em10 model in game",
+        "ObjectModel": "1001.json"
+      },
+      {
+        "_Comment": "use em10 model in game",
+        "HexID": "3703",
+        "ObjectModel": "1003.json"
+      },
+      {
+        "_Comment": "use em10 model in game",
+        "HexID": "3704",
+        "ObjectModel": "1004.json"
+      },
+      {
+        "_Comment": "use em10 model in game",
+        "HexID": "37FF",
+        "ObjectModel": "1000.json"
+      },
+      {
+        "HexID": "3800",
+        "ObjectModel": "3800.json"
+      },
+      {
+        "HexID": "3801",
+        "ObjectModel": "3801.json"
+      },
+      {
+        "HexID": "3802",
+        "ObjectModel": "3801.json"
+      },
+      {
+        "HexID": "3803",
+        "ObjectModel": "3803.json"
+      },
+      {
+        "HexID": "3804",
+        "ObjectModel": "3804.json"
+      },
+      {
+        "HexID": "38FF",
+        "ObjectModel": "3800.json"
+      },
+      {
+        "HexID": "3900",
+        "ObjectModel": "3900.json"
+      },
+      {
+        "HexID": "3901",
+        "ObjectModel": "3900.json"
+      },
+      {
+        "HexID": "3902",
+        "ObjectModel": "3902.json"
+      },
+      {
+        "HexID": "3903",
+        "ObjectModel": "3903.json"
+      },
+      {
+        "HexID": "39FF",
+        "ObjectModel": "3900.json"
+      },
+      {
+        "HexID": "3A00",
+        "ObjectModel": "3A00.json"
+      },
+      {
+        "HexID": "3A01",
+        "ObjectModel": "3A00.json"
+      },
+      {
+        "HexID": "3A02",
+        "ObjectModel": "3A02.json"
+      },
+      {
+        "HexID": "3AFF",
+        "ObjectModel": "3A00.json"
+      },
+      {
+        "HexID": "3B00",
+        "ObjectModel": "3B00.json"
+      },
+      {
+        "HexID": "3B01",
+        "ObjectModel": "3B01.json"
+      },
+      {
+        "HexID": "3B02",
+        "ObjectModel": "3B01.json"
+      },
+      {
+        "_Comment": "No has model",
+        "HexID": "3BFF",
+        "ObjectModel": ""
+      },
+      {
+        "HexID": "3C00",
+        "ObjectModel": "3C00.json"
+      },
+      {
+        "HexID": "3C01",
+        "ObjectModel": "3C01.json"
+      },
+      {
+        "HexID": "3C02",
+        "ObjectModel": "3C02.json"
+      },
+      {
+        "HexID": "3C03",
+        "ObjectModel": "3C03.json"
+      },
+      {
+        "HexID": "3CFF",
+        "ObjectModel": "3C00.json"
+      },
+      {
+        "HexID": "3D00",
+        "ObjectModel": "3D00.json"
+      },
+      {
+        "HexID": "3DFF",
+        "ObjectModel": "3D00.json"
+      },
+      {
+        "_Comment": "CRASH GAME",
+        "HexID": "3E00",
+        "ObjectModel": ""
+      },
+      {
+        "_Comment": "CRASH GAME",
+        "HexID": "3EFF",
+        "ObjectModel": ""
+      },
+      {
+        "HexID": "3F00",
+        "ObjectModel": "3F00.json"
+      },
+      {
+        "HexID": "3FFF",
+        "ObjectModel": "3F00.json"
+      },
+      {
+        "HexID": "4000",
+        "ObjectModel": "4000.json"
+      },
+      {
+        "HexID": "4001",
+        "ObjectModel": "4001.json"
+      },
+      {
+        "HexID": "4003",
+        "ObjectModel": "4003.json"
+      },
+      {
+        "HexID": "4004",
+        "ObjectModel": "4004.json"
+      },
+      {
+        "HexID": "4007",
+        "ObjectModel": "4007.json"
+      },
+      {
+        "HexID": "4008",
+        "ObjectModel": "4008.json"
+      },
+      {
+        "HexID": "4009",
+        "ObjectModel": "4009.json"
+      },
+      {
+        "HexID": "40FF",
+        "ObjectModel": "4000.json"
+      },
+      {
+        "HexID": "4100",
+        "ObjectModel": "4100.json"
+      },
+      {
+        "HexID": "4101",
+        "ObjectModel": "4101.json"
+      },
+      {
+        "HexID": "4103",
+        "ObjectModel": "4103.json"
+      },
+      {
+        "HexID": "4104",
+        "ObjectModel": "4104.json"
+      },
+      {
+        "HexID": "4107",
+        "ObjectModel": "4107.json"
+      },
+      {
+        "HexID": "4108",
+        "ObjectModel": "4108.json"
+      },
+      {
+        "HexID": "4109",
+        "ObjectModel": "4109.json"
+      },
+      {
+        "HexID": "41FF",
+        "ObjectModel": "4100.json"
+      },
+      {
+        "HexID": "4200",
+        "ObjectModel": ""
+      },
+      {
+        "HexID": "42FF",
+        "ObjectModel": ""
+      },
+      {
+        "HexID": "4300",
+        "ObjectModel": "4300.json"
+      },
+      {
+        "HexID": "43FF",
+        "ObjectModel": "4300.json"
+      },
+      {
+        "HexID": "4400",
+        "ObjectModel": "4400.json"
+      },
+      {
+        "HexID": "4404",
+        "ObjectModel": "4404.json"
+      },
+      {
+        "HexID": "440B",
+        "ObjectModel": "440B.json"
+      },
+      {
+        "HexID": "441A",
+        "ObjectModel": "441A.json"
+      },
+      {
+        "HexID": "44FF",
+        "ObjectModel": "4400.json"
+      },
+      {
+        "HexID": "4500",
+        "ObjectModel": "4500.json"
+      },
+      {
+        "HexID": "4501",
+        "ObjectModel": "4501.json"
+      },
+      {
+        "HexID": "4503",
+        "ObjectModel": "4503.json"
+      },
+      {
+        "HexID": "450B",
+        "ObjectModel": "450B.json"
+      },
+      {
+        "HexID": "450C",
+        "ObjectModel": "450C.json"
+      },
+      {
+        "HexID": "45FF",
+        "ObjectModel": "4500.json"
+      },
+      {
+        "HexID": "4600",
+        "ObjectModel": ""
+      },
+      {
+        "HexID": "46FF",
+        "ObjectModel": ""
+      },
+      {
+        "HexID": "4700",
+        "ObjectModel": ""
+      },
+      {
+        "HexID": "47FF",
+        "ObjectModel": ""
+      },
+      {
+        "HexID": "4800",
+        "ObjectModel": ""
+      },
+      {
+        "HexID": "48FF",
+        "ObjectModel": ""
+      },
+      {
+        "HexID": "4900",
+        "ObjectModel": ""
+      },
+      {
+        "HexID": "49FF",
+        "ObjectModel": ""
+      },
+      {
+        "HexID": "4A00",
+        "ObjectModel": ""
+      },
+      {
+        "HexID": "4AFF",
+        "ObjectModel": ""
+      },
+      {
+        "HexID": "4B00",
+        "ObjectModel": ""
+      },
+      {
+        "HexID": "4BFF",
+        "ObjectModel": ""
+      },
+      {
+        "HexID": "4C00",
+        "ObjectModel": ""
+      },
+      {
+        "HexID": "4CFF",
+        "ObjectModel": ""
+      },
+      {
+        "HexID": "4D00",
+        "ObjectModel": ""
+      },
+      {
+        "HexID": "4DFF",
+        "ObjectModel": ""
+      },
+      {
+        "HexID": "4E00",
+        "ObjectModel": "4E00.json"
+      },
+      {
+        "HexID": "4E01",
+        "ObjectModel": "4E01.json"
+      },
+      {
+        "HexID": "4EFF",
+        "ObjectModel": ""
+      },
+      {
+        "HexID": "4F00",
+        "ObjectModel": ""
+      },
+      {
+        "HexID": "4FFF",
+        "ObjectModel": ""
+      }
+    ]
+  }
+}

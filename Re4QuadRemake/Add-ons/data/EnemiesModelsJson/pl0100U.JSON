@@ -1,0 +1,26 @@
+{
+  "ModelJson": {
+    "Modelkey": "pl0100",
+    "EnableBlend": false,
+    "EnableAlphaTest": false,
+    "AlphaValue": 0.0,
+    "PmdList": [
+      {
+        "Key": "em\\pl01\\",
+        "Value": "pl0100.pmd"
+      },
+      {
+        "Key": "em\\pl01\\",
+        "Value": "pl0101.pmd"
+      },
+      {
+        "Key": "em\\pl01\\",
+        "Value": "pl01lh00.pmd"
+      },
+      {
+        "Key": "em\\pl01\\",
+        "Value": "pl01rh00.pmd"
+      }
+    ]
+  }
+}

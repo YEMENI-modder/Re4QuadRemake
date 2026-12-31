@@ -1,0 +1,19 @@
+{
+  "ObjectModel": {
+    "_comment": "Heavy Ganado Pesado 1F18",
+    "PathKey": "enemiesmodels",
+    "Type": "UHD",
+    "PackPathKey": "enemiesimagepack",
+    "PackFolder": "",
+    "UhdModelList": [
+      {
+        "UhdBinFile": "em1f/em1f_579.BIN",
+        "UhdTplFile": "em1f/em1f_580.TPL"
+      },
+      {
+        "UhdBinFile": "em1f/em1f_585.BIN",
+        "UhdTplFile": "em1f/em1f_586.TPL"
+      }
+    ]
+  }
+}

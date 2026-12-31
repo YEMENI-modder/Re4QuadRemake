@@ -1,6 +1,8 @@
 using System;
 using System.Drawing;
 using System.Windows.Forms;
+using Re4QuadExtremeEditor.src;
+using Re4QuadExtremeEditor.src.Class.Enums;
 
 namespace Re4QuadExtremeEditor.src.Forms
 {
@@ -15,7 +17,7 @@ namespace Re4QuadExtremeEditor.src.Forms
 
         public UpdateProgressForm()
         {
-            Text = "Updating...";
+            Text = Lang.GetText(eLang.UpdateProgressFormTitle);
             FormBorderStyle = FormBorderStyle.FixedDialog;
             StartPosition = FormStartPosition.CenterParent;
             MaximizeBox = false;
@@ -29,7 +31,7 @@ namespace Re4QuadExtremeEditor.src.Forms
                 AutoSize = false,
                 Location = new Point(15, 15),
                 Size = new Size(330, 20),
-                Text = "Downloading update..."
+                Text = Lang.GetText(eLang.UpdateProgressFormDownloading)
             };
 
             progressBar = new ProgressBar

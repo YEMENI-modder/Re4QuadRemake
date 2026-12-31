@@ -1,0 +1,23 @@
+{
+  "ModelJson": {
+    "Modelkey": "em8100",
+    "EnableBlend": false,
+    "EnableAlphaTest": false,
+    "AlphaValue": 0.0,
+    "PmdList": [
+      {
+        "Key": "em\\em81\\",
+        "Value": "em8100.pmd"
+      },
+      {
+        "Key": "em\\em81\\",
+        "Value": "em8101.pmd"
+      },
+      {
+        "Key": "em\\em81\\",
+        "Value": "em8102.pmd"
+      },
+
+    ]
+  }
+}

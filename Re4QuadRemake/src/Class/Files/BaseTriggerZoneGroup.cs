@@ -188,6 +188,231 @@ namespace Re4QuadExtremeEditor.src.Class.Files
             }
         }
 
+        /// <summary>
+        /// Trigger-zone "scale" isn't a single multiplier like ETS's TTS_X/Y/Z - the box is
+        /// defined by 4 corners (Category01, a rectangle - possibly rotated/angled, not
+        /// necessarily axis-aligned) or 1 corner + CircleRadius (Category02, a circle), plus
+        /// MoreHeight for the vertical extent. This exposes that as a single Vector3 (X width,
+        /// Y height, Z depth) so the Gizmo's per-axis scale drag can read/write it the same way
+        /// it does ETS - see SetTriggerZoneScale_ToMove for how each component maps back onto
+        /// corners/radius/height depending on category.
+        ///
+        /// Category01's width/depth are measured along the box's own local edges (corner0 to
+        /// corner1 for width, corner0 to corner3 for depth), not world-space min/max - a rotated
+        /// box's world-space X/Z bounding extents are larger than its actual side lengths, and
+        /// reducing to a world-aligned bounding box here would discard the angle entirely (see
+        /// SetTriggerZoneScale_ToMove, which rebuilds the box from this same local basis so the
+        /// angle survives a scale drag instead of snapping back to axis-aligned).
+        ///
+        /// Was wired to Utils.GetObjScale_ToMove_Null everywhere this base class is used
+        /// (File_FSE_Group, File_ESAR_Group, ExtraGroup/FileSpecialGroup for AEV) - this is the
+        /// real implementation, callers just need MoveMethods.GetObjScale_ToMove/SetObjScale_ToMove
+        /// re-pointed at these two methods instead of the Null placeholder.
+        /// </summary>
+        protected Vector3[] GetTriggerZoneScale_ToMove(ushort ID)
+        {
+            Vector3[] v = new Vector3[1];
+            TriggerZoneCategory category = GetSpecialZoneCategory(ID);
+
+            if (category == TriggerZoneCategory.Category01)
+            {
+                Vector2 c0 = new Vector2(ReturnTriggerZoneCorner0_X(ID), ReturnTriggerZoneCorner0_Z(ID));
+                Vector2 c1 = new Vector2(ReturnTriggerZoneCorner1_X(ID), ReturnTriggerZoneCorner1_Z(ID));
+                Vector2 c3 = new Vector2(ReturnTriggerZoneCorner3_X(ID), ReturnTriggerZoneCorner3_Z(ID));
+
+                // Local edge lengths double as the box's actual width/depth regardless of how
+                // it's rotated in world space - this is exactly what SetTriggerZoneScale_ToMove
+                // needs back to reconstruct the same angled box at a new size.
+                float width = (c1 - c0).Length;
+                float depth = (c3 - c0).Length;
+
+                v[0] = new Vector3(width, ReturnTriggerZoneMoreHeight(ID), depth);
+            }
+            else if (category == TriggerZoneCategory.Category02)
+            {
+                float diameter = ReturnTriggerZoneCircleRadius(ID) * 2f;
+                v[0] = new Vector3(diameter, ReturnTriggerZoneMoreHeight(ID), diameter);
+            }
+            else
+            {
+                v[0] = Vector3.Zero;
+            }
+
+            return v;
+        }
+
+        /// <summary>
+        /// Real Gizmo-rotation implementation for Category01 trigger-zone boxes (FSE/EAR/SAR,
+        /// via File_FSE_Group/File_ESAR_Group) - mirrors FileSpecialGroup's AEV fix exactly, since
+        /// both use the identical corner0..corner3 + category layout from this same base class.
+        ///
+        /// Was wired directly to GetObjPostion_ToMove_General everywhere this base class is used
+        /// for rotation (File_FSE_Group, File_ESAR_Group) - that's a position array, not an angle,
+        /// so the Gizmo's Rotate ring always read/wrote garbage (effectively a no-op on drag,
+        /// same symptom as AEV before its fix). Callers need
+        /// MoveMethods.GetObjRotationAngles_ToMove/SetObjRotationAngles_ToMove re-pointed at these
+        /// two methods instead.
+        ///
+        /// Like AEV, there is no stored angle field - the box's facing is only ever implicit in
+        /// its corner layout (same corners the legacy moveObjHorizontal2 -> MoveObj.MoveZoneRotate
+        /// drag already spins). Only Y is meaningful; X/Z always come back/go in as 0.
+        /// </summary>
+        protected Vector3[] GetTriggerZoneRotation_ToMove(ushort ID)
+        {
+            Vector3[] v = new Vector3[1];
+            if (GetSpecialZoneCategory(ID) == TriggerZoneCategory.Category01)
+            {
+                v[0] = new Vector3(0, GetTriggerZoneYawFromCorners(ID), 0);
+            }
+            else
+            {
+                // Category02 (circular zone) and anything else has no meaningful rotation.
+                v[0] = Vector3.Zero;
+            }
+            return v;
+        }
+
+        protected void SetTriggerZoneRotation_ToMove(ushort ID, Vector3[] value)
+        {
+            if (value != null && value.Length >= 1 && GetSpecialZoneCategory(ID) == TriggerZoneCategory.Category01)
+            {
+                // Only Y is honored - the zone has no real X/Z rotation (same restriction
+                // MoveObj.MoveZoneRotate already has, it only ever spins around Y).
+                float currentYaw = GetTriggerZoneYawFromCorners(ID);
+                float deltaYaw = value[0].Y - currentYaw;
+                if (deltaYaw != 0)
+                {
+                    RotateTriggerZoneCornersAroundCenter(ID, deltaYaw);
+                }
+            }
+        }
+
+        /// <summary>
+        /// Current Y yaw (radians) of a Category01 zone box, derived from the corner0->corner1
+        /// edge - same corner pair MoveObj.MoveZoneRotate keeps adjacent while rotating. Mirrors
+        /// the convention the rest of the rotation pipeline uses elsewhere in this project (atan2
+        /// of X,Z). Returns 0 for anything without that edge.
+        /// </summary>
+        private float GetTriggerZoneYawFromCorners(ushort ID)
+        {
+            Vector3 p1 = new Vector3(ReturnTriggerZoneCorner0_X(ID), 0, ReturnTriggerZoneCorner0_Z(ID));
+            Vector3 p2 = new Vector3(ReturnTriggerZoneCorner1_X(ID), 0, ReturnTriggerZoneCorner1_Z(ID));
+            Vector3 edge = p2 - p1;
+            if (edge.X == 0 && edge.Z == 0)
+            {
+                return 0f;
+            }
+            return (float)Math.Atan2(edge.X, edge.Z);
+        }
+
+        /// <summary>
+        /// Rotates a Category01 zone's four corners around its own center by deltaYaw (radians),
+        /// same Matrix4.CreateRotationY-around-center math as MoveObj.MoveZoneRotate, but driven
+        /// by an absolute Y-angle delta (Gizmo rotate) instead of raw mouse-X delta (the legacy
+        /// moveObjHorizontal2 drag). Writes back through SetTriggerZonePos_ToMove_General so both
+        /// paths end up touching the exact same corner fields.
+        /// </summary>
+        private void RotateTriggerZoneCornersAroundCenter(ushort ID, float deltaYaw)
+        {
+            Vector3[] pos = new Vector3[7];
+            GetTriggerZonePos_ToMove_General(ID, ref pos);
+            if (pos == null || pos.Length < 7)
+            {
+                return;
+            }
+
+            Matrix4 rotation = Matrix4.CreateRotationY(deltaYaw);
+            Vector3 center = pos[6];
+
+            Vector3[] newPos = (Vector3[])pos.Clone();
+            newPos[1] = (new Vector4(pos[1] - center, 1) * rotation).Xyz + center;
+            newPos[2] = (new Vector4(pos[2] - center, 1) * rotation).Xyz + center;
+            newPos[3] = (new Vector4(pos[3] - center, 1) * rotation).Xyz + center;
+            newPos[4] = (new Vector4(pos[4] - center, 1) * rotation).Xyz + center;
+
+            SetTriggerZonePos_ToMove_General(ID, newPos);
+        }
+
+        /// <summary>
+        /// Pushes a wall (defined by two corner points) outward, away from the box's center, by
+        /// delta - direction is derived from (wall midpoint - center) so it's unambiguous
+        /// regardless of corner winding order. Used by the Scale gizmo so it preserves rotation
+        /// the same way moveObjHorizontal1/moveObjHorizontal3 already do (both move walls along
+        /// their own current direction instead of rebuilding the box from raw width/depth).
+        /// </summary>
+        private static void PushWallOutward(ref Vector2 pointA, ref Vector2 pointB, Vector2 center, float delta)
+        {
+            Vector2 midpoint = (pointA + pointB) / 2f;
+            Vector2 outward = midpoint - center;
+            if (outward.LengthSquared < 0.0001f) { return; }
+            outward.Normalize();
+            pointA += outward * delta;
+            pointB += outward * delta;
+        }
+
+        protected void SetTriggerZoneScale_ToMove(ushort ID, Vector3[] value)
+        {
+            if (value == null || value.Length < 1)
+            {
+                return;
+            }
+
+            TriggerZoneCategory category = GetSpecialZoneCategory(ID);
+            Vector3 newSize = value[0];
+            // A drag that would collapse or invert the box (0 or negative size) isn't a
+            // meaningful trigger zone - clamp instead of letting the corners cross over, which
+            // would silently flip min/max and make the box jump/invert on the next read.
+            const float minSize = 0.01f;
+            newSize.X = Math.Max(newSize.X, minSize);
+            newSize.Y = Math.Max(newSize.Y, minSize);
+            newSize.Z = Math.Max(newSize.Z, minSize);
+
+            if (category == TriggerZoneCategory.Category01)
+            {
+                Vector2 c0 = new Vector2(ReturnTriggerZoneCorner0_X(ID), ReturnTriggerZoneCorner0_Z(ID));
+                Vector2 c1 = new Vector2(ReturnTriggerZoneCorner1_X(ID), ReturnTriggerZoneCorner1_Z(ID));
+                Vector2 c2 = new Vector2(ReturnTriggerZoneCorner2_X(ID), ReturnTriggerZoneCorner2_Z(ID));
+                Vector2 c3 = new Vector2(ReturnTriggerZoneCorner3_X(ID), ReturnTriggerZoneCorner3_Z(ID));
+
+                // Same wall-normal push approach as MoveZoneWall (used by moveObjHorizontal1/3),
+                // instead of reconstructing the box from raw width/depth numbers - that approach
+                // loses the box's rotation because it derives a fresh axis-aligned width/depth
+                // basis every call. Here each wall is pushed along its own outward normal by half
+                // the requested size delta, which keeps whatever angle the box currently has.
+                float curWidth = (c1 - c0).Length;
+                float curDepth = (c3 - c0).Length;
+                float halfDeltaWidth = (newSize.X - curWidth) / 2f;
+                float halfDeltaDepth = (newSize.Z - curDepth) / 2f;
+                Vector2 center = (c0 + c1 + c2 + c3) / 4f;
+
+                Vector2 nc0 = c0, nc1 = c1, nc2 = c2, nc3 = c3;
+                PushWallOutward(ref nc0, ref nc1, center, halfDeltaDepth); // wall 0-1
+                PushWallOutward(ref nc2, ref nc3, center, halfDeltaDepth); // wall 2-3 (opposite)
+                PushWallOutward(ref nc1, ref nc2, center, halfDeltaWidth); // wall 1-2
+                PushWallOutward(ref nc3, ref nc0, center, halfDeltaWidth); // wall 3-0 (opposite)
+
+                SetTriggerZoneCorner0_X(ID, nc0.X);
+                SetTriggerZoneCorner0_Z(ID, nc0.Y);
+                SetTriggerZoneCorner1_X(ID, nc1.X);
+                SetTriggerZoneCorner1_Z(ID, nc1.Y);
+                SetTriggerZoneCorner2_X(ID, nc2.X);
+                SetTriggerZoneCorner2_Z(ID, nc2.Y);
+                SetTriggerZoneCorner3_X(ID, nc3.X);
+                SetTriggerZoneCorner3_Z(ID, nc3.Y);
+
+                SetTriggerZoneMoreHeight(ID, newSize.Y);
+            }
+            else if (category == TriggerZoneCategory.Category02)
+            {
+                // X and Z drive the same circle radius (average the two so either handle - or a
+                // uniform-scale drag that moves both - works the same way a single-radius shape
+                // should).
+                float newRadius = ((newSize.X / 2f) + (newSize.Z / 2f)) / 2f;
+                SetTriggerZoneCircleRadius(ID, newRadius);
+                SetTriggerZoneMoreHeight(ID, newSize.Y);
+            }
+        }
+
         #endregion
 
         #region TriggerZone (real byte offsets, confirmed from NewAge reference)

@@ -146,7 +146,9 @@ namespace Re4QuadExtremeEditor.src.Class.MyProperty
             get => Methods.ReturnLine(InternalID);
             set
             {
-                byte[] current = Methods.ReturnLine(InternalID);
+                if (value == null) return;
+
+                byte[] current = Methods.ReturnLine(InternalID) ?? new byte[value?.Length ?? 0];
                 byte[] _set = new byte[current.Length];
                 byte[] insert = value.Take(current.Length).ToArray();
                 current.CopyTo(_set, 0);

@@ -1,0 +1,27 @@
+{
+  "ObjectModel": {
+    "_comment": "Isabel 450B",
+    "PathKey": "enemiesmodels",
+    "Type": "UHD",
+    "PackPathKey": "enemiesimagepack",
+    "PackFolder": "",
+    "UhdModelList": [
+      {
+        "UhdBinFile": "em45/em45_444.BIN",
+        "UhdTplFile": "em45/em45_454.TPL"
+      },
+      {
+        "UhdBinFile": "em45/em45_449.BIN",
+        "UhdTplFile": "em45/em45_454.TPL"
+      },
+      {
+        "UhdBinFile": "em45/em45_455.BIN",
+        "UhdTplFile": "em45/em45_454.TPL"
+      },
+      {
+        "UhdBinFile": "em45/em45_453.BIN",
+        "UhdTplFile": "em45/em45_454.TPL"
+      }
+    ]
+  }
+}

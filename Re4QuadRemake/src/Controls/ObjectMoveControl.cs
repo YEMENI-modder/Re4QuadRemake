@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Text.RegularExpressions;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Data;
@@ -35,6 +36,26 @@ namespace Re4QuadExtremeEditor.src.Controls
 
         MoveObjType MoveObjTypeSelected = MoveObjType.Null;
         MoveObjCombos LastCombos = MoveObjCombos.Null;
+
+        internal void RememberControls(Dictionary<string, int> settings)
+        {
+            settings["MoveSpeed"] = trackBarMoveSpeed.Value;
+            settings["KeepOnGround"] = checkBoxKeepOnGround.Checked ? 1 : 0;
+            settings["MoveRelativeCamera"] = checkBoxMoveRelativeCam.Checked ? 1 : 0;
+            settings["LockHorizontal"] = checkBoxLockMoveSquareHorizontal.Checked ? 1 : 0;
+            settings["LockVertical"] = checkBoxLockMoveSquareVertical.Checked ? 1 : 0;
+        }
+
+        internal void RestoreControls(Dictionary<string, int> settings)
+        {
+            if (settings.TryGetValue("MoveSpeed", out int speed))
+                trackBarMoveSpeed.Value = Math.Max(trackBarMoveSpeed.Minimum, Math.Min(trackBarMoveSpeed.Maximum, speed));
+            trackBarMoveSpeed_Scroll(trackBarMoveSpeed, EventArgs.Empty);
+            if (settings.TryGetValue("KeepOnGround", out int ground)) checkBoxKeepOnGround.Checked = ground != 0;
+            if (settings.TryGetValue("MoveRelativeCamera", out int relative)) checkBoxMoveRelativeCam.Checked = relative != 0;
+            if (settings.TryGetValue("LockHorizontal", out int horizontal)) checkBoxLockMoveSquareHorizontal.Checked = horizontal != 0;
+            if (settings.TryGetValue("LockVertical", out int vertical)) checkBoxLockMoveSquareVertical.Checked = vertical != 0;
+        }
 
         public void UpdateSelection()
         {
@@ -99,9 +120,29 @@ namespace Re4QuadExtremeEditor.src.Controls
                         {
                             combos |= MoveObjCombos.NewAgeTriggerZone;
                         }
-                        else if (parent is NewAge_EMI_NodeGroup || parent is NewAge_ESE_NodeGroup || parent is NewAge_LIT_Entrys_NodeGroup || parent is NewAge_EFF_EffectEntry_NodeGroup)
+                        else if ((parent is TreeNodeGroup nfg && (nfg.Group == GroupType.SHD || nfg.Group == GroupType.SLD || nfg.Group == GroupType.SMD || nfg.Group == GroupType.BLK_VOLUME)) || parent is NewAge_EMI_NodeGroup || parent is NewAge_ESE_NodeGroup || parent is NewAge_LIT_Entrys_NodeGroup || parent is NewAge_EFF_EffectEntry_NodeGroup)
                         {
                             combos |= MoveObjCombos.NewAgePositionOnly;
+                        }
+                        else if (parent is NewAge_Collision_NodeGroup)
+                        {
+                            combos |= MoveObjCombos.NewAgeCollision;
+                        }
+                        else if (parent is NewAge_RTP_NodeGroup)
+                        {
+                            combos |= MoveObjCombos.NewAgeRTP;
+                        }
+                        else if (parent is NewAge_CAM_NodeGroup)
+                        {
+                            combos |= MoveObjCombos.NewAgePositionOnly;
+                        }
+                        else if (parent is NewAge_CAM_Zone_NodeGroup)
+                        {
+                            combos |= MoveObjCombos.NewAgeTriggerZone;
+                        }
+                        else if (parent is LeonSpawnNodeGroup)
+                        {
+                            combos |= MoveObjCombos.LeonSpawn;
                         }
                     }
                 }
@@ -167,6 +208,10 @@ namespace Re4QuadExtremeEditor.src.Controls
             {
                 comboBoxMoveMode.Items.Add(new MoveObjTypeObjForListBox(MoveObjType.SquareMoveObjXZ_VerticalMoveObjY_Horizontal1None_Horizontal2RotationObjY_Horizontal3None, Lang.GetText(eLang.MoveMode_Obj_PositionAndRotationY)));
             }
+            else if (combos == MoveObjCombos.LeonSpawn)
+            {
+                comboBoxMoveMode.Items.Add(new MoveObjTypeObjForListBox(MoveObjType.SquareMoveObjXZ_VerticalMoveObjY_Horizontal1None_Horizontal2RotationObjY_Horizontal3None, Lang.GetText(eLang.MoveMode_LeonSpawn_PositionAndRotationY)));
+            }
             else if (combos == MoveObjCombos.ExtraSpecialAshley)
             {
                 comboBoxMoveMode.Items.Add(new MoveObjTypeObjForListBox(MoveObjType.SquareMoveObjXZ_VerticalMoveObjY_Horizontal123None, Lang.GetText(eLang.MoveMode_Ashley_Position)));
@@ -191,6 +236,15 @@ namespace Re4QuadExtremeEditor.src.Controls
             else if (combos == MoveObjCombos.NewAgePositionOnly)
             {
                 comboBoxMoveMode.Items.Add(new MoveObjTypeObjForListBox(MoveObjType.SquareMoveObjXZ_VerticalMoveObjY_Horizontal123RotationObjXYZ, Lang.GetText(eLang.MoveMode_Obj_PositionAndRotationAll)));
+            }
+            else if (combos == MoveObjCombos.NewAgeCollision)
+            {
+                comboBoxMoveMode.Items.Add(new MoveObjTypeObjForListBox(MoveObjType.SquareMoveObjXZ_VerticalMoveObjY_Horizontal123RotationObjXYZ, Lang.GetText(eLang.MoveMode_Collision_PositionAndRotation)));
+                comboBoxMoveMode.Items.Add(new MoveObjTypeObjForListBox(MoveObjType.SquareNone_VerticalScaleObjAll_Horizontal123ScaleObjXYZ, Lang.GetText(eLang.MoveMode_Collision_Scale)));
+            }
+            else if (combos == MoveObjCombos.NewAgeRTP)
+            {
+                comboBoxMoveMode.Items.Add(new MoveObjTypeObjForListBox(MoveObjType.SquareMoveObjXZ_VerticalMoveObjY_Horizontal123None, Lang.GetText(eLang.MoveMode_RTP_PositionPoint)));
             }
             else if (combos == MoveObjCombos.ComboEnemyEtcmodel
                   || combos == MoveObjCombos.ComboEnemyItem
@@ -221,6 +275,10 @@ namespace Re4QuadExtremeEditor.src.Controls
                 MoveObjTypeSelected = MoveObjType.Null;
             }
             LastCombos = combos;
+            comboBoxMoveMode.Visible = combos != MoveObjCombos.Null;
+            int textWidth = comboBoxMoveMode.Items.Cast<object>()
+                .Max(item => TextRenderer.MeasureText(item.ToString(), comboBoxMoveMode.Font).Width);
+            comboBoxMoveMode.DropDownWidth = Math.Max(comboBoxMoveMode.Width, textWidth + SystemInformation.VerticalScrollBarWidth + 18);
 
             comboBoxMoveMode_IsChangeable = true;
             if (comboBoxMoveMode.Items.Contains(new MoveObjTypeObjForListBox(MoveObjTypeSelected, null)))
@@ -321,8 +379,11 @@ namespace Re4QuadExtremeEditor.src.Controls
             this.UpdateCameraMatrix = UpdateCameraMatrix;
             this.UpdatePropertyGrid = UpdatePropertyGrid;
             InitializeComponent();
+            labelObjSpeed.Visible = true;
+            labelObjSpeed.BringToFront();
             EnableAll(false);
             UpdatePictureBoxImages();
+            comboBoxMoveMode.Visible = false; // appears when a movable object or trigger zone is selected
             comboBoxMoveMode.MouseWheel += ComboBoxMoveMode_MouseWheel;
             trackBarMoveSpeed.MouseWheel += TrackBarMoveSpeed_MouseWheel;
             comboBoxMoveMode_IsChangeable = false;
@@ -347,12 +408,19 @@ namespace Re4QuadExtremeEditor.src.Controls
 
         private void ObjectMoveControl_Resize(object sender, EventArgs e)
         {
-            int width = this.Width - comboBoxMoveMode.Location.X;
-            if (width > 800)
-            {
-                width = 800;
-            }
-            comboBoxMoveMode.Size = new Size(width, comboBoxMoveMode.Size.Height);
+            // the speed, the switches and the move mode fill what is left beside the pads
+            // the window scales with its font, in Arabic more in height than in width
+            float unitX = trackBarMoveSpeed.Left / 233f, unitY = trackBarMoveSpeed.Top / 18f;
+            Func<int, int> px = n => (int)Math.Round(n * unitX), py = n => (int)Math.Round(n * unitY);
+            int left = px(235), room = Width - left - px(8);
+            bool wide = room >= px(300);
+            labelObjSpeed.Width = trackBarMoveSpeed.Width = wide ? room : px(165);
+            int second = wide ? left + room / 2 : left;
+            checkBoxLockMoveSquareHorizontal.Location = new Point(left, py(43));
+            checkBoxLockMoveSquareVertical.Location = new Point(left, py(wide ? 62 : 57));
+            checkBoxMoveRelativeCam.Location = new Point(second, py(wide ? 43 : 71));
+            checkBoxKeepOnGround.Location = new Point(second, py(wide ? 62 : 85));
+            comboBoxMoveMode.SetBounds(wide ? left : px(3), py(wide ? 82 : 102), Math.Max(0, wide ? room : Width - px(7)), comboBoxMoveMode.Height);
         }
 
 
@@ -368,7 +436,7 @@ namespace Re4QuadExtremeEditor.src.Controls
             else if (newValue > 96f && newValue < 114f)
             { newValue = 100f; }
 
-            labelObjSpeed.Text = Lang.GetText(eLang.labelObjSpeed) + " " + ((int)newValue).ToString().PadLeft(3) + "%";
+            labelObjSpeed.Text = Lang.GetTextOr(eLang.labelObjSpeed, "Move speed:") + " " + ((int)newValue).ToString().PadLeft(3) + "%";
             MoveObj.objSpeedMultiplier = newValue / 100.0f;
         }
 
@@ -403,28 +471,38 @@ namespace Re4QuadExtremeEditor.src.Controls
 
         private void buttonDropToGround_Click(object sender, EventArgs e)
         {
-            if (DataBase.SelectedRoom != null)
+            if (!SmdEditor.HasGround) return;
+
+            UndoManager.BeginTransaction();
+            try
             {
                 foreach (TreeNode item in DataBase.SelectedNodes.Values)
                 {
-                    if (item.Parent != null && item is Object3D obj)
+                    if (item.Parent == null || !(item is Object3D obj)) continue;
+                    Vector3[] position = SubSelection.GetMovePosition(obj);
+                    if (position == null || position.Length == 0) continue;
+                    position = (Vector3[])position.Clone();
+                    if (position.Length > 6 && position[0] == Vector3.Zero)
                     {
-                        var temp = obj.GetObjPostion_ToMove_General();
-                        if (temp.Length >= 1)
-                        {
-                            temp[0].Y = DataBase.SelectedRoom.DropToGround(temp[0]);
-                        }
-                        obj.SetObjPostion_ToMove_General(temp);
+                        Vector3 center = (position[1] + position[2] + position[3] + position[4]) / 4f;
+                        position[5].Y = SmdEditor.DropToGround(new Vector3(center.X, position[5].Y, center.Z), obj);
                     }
+                    else
+                    {
+                        position[0].Y = SmdEditor.DropToGround(position[0], obj);
+                    }
+                    SubSelection.SetMovePosition(obj, position);
                 }
-                if (camera.isOrbitCamera())
-                {
-                    camera.UpdateCameraOrbitOnChangeValue();
-                    UpdateCameraMatrix();
-                }
-                UpdateGL();
-                UpdatePropertyGrid();
             }
+            finally { UndoManager.CommitTransaction(); }
+
+            if (camera.isOrbitCamera())
+            {
+                camera.UpdateCameraOrbitOnChangeValue();
+                UpdateCameraMatrix();
+            }
+            UpdateGL();
+            UpdatePropertyGrid();
         }
 
         private void checkBoxKeepOnGround_CheckedChanged(object sender, EventArgs e)
@@ -477,12 +555,35 @@ namespace Re4QuadExtremeEditor.src.Controls
         Point moveObj_lastMouseXY = new Point(0, 0);
         Dictionary<MoveObj.ObjKey, Vector3[]> SavedPosition;
 
+        // chosen corners of a SAT / EAT face
+        private CollisionCorners.Drag faceDrag;
+        private IDisposable faceStep;
+
+        private void BeginMove()
+        {
+            Object3D face = SubSelection.Node;
+            faceDrag = CollisionCorners.IsFace(face) && SubSelection.CornersOf(face) != 0 ? new CollisionCorners.Drag(face, SubSelection.CornersOf(face)) : null;
+            if (faceDrag != null) faceStep = UndoManager.Track(new[] { GroupType.SAT, GroupType.EAT });
+            else UndoManager.BeginTransaction();
+        }
+
+        private void EndMove()
+        {
+            faceStep?.Dispose();
+            faceStep = null;
+            faceDrag = null;
+            UndoManager.CommitTransaction();
+        }
+
+        private MoveObj.MoveDirection PadDirection { get { return MoveObj.LockMoveSquareHorisontal ? MoveObj.MoveDirection.Z : MoveObj.LockMoveSquareVertical ? MoveObj.MoveDirection.X : MoveObj.MoveDirection.X | MoveObj.MoveDirection.Z; } }
+
 
 
         private void moveObjSquare_MouseLeave(object sender, EventArgs e)
         {
             moveObjSquare_mouseDown = false;
-            UndoManager.CommitTransaction();
+            EndMove();
+            UpdatePropertyGrid();
         }
 
         private void moveObjSquare_MouseDown(object sender, MouseEventArgs e)
@@ -491,7 +592,7 @@ namespace Re4QuadExtremeEditor.src.Controls
             moveObj_lastMouseXY.X = e.X;
             moveObj_lastMouseXY.Y = e.Y;
             SavedPosition = MoveObj.GetSavedPosition();
-            UndoManager.BeginTransaction();
+            BeginMove();
             if (e.Button == MouseButtons.Right)
             {
                 move_Invert = true;
@@ -505,14 +606,16 @@ namespace Re4QuadExtremeEditor.src.Controls
         private void moveObjSquare_MouseUp(object sender, MouseEventArgs e)
         {
             moveObjSquare_mouseDown = false;
-            UndoManager.CommitTransaction();
+            EndMove();
+            UpdatePropertyGrid();
         }
 
         private void moveObjSquare_MouseMove(object sender, MouseEventArgs e)
         {
             if (EnableSquare && moveObjSquare_mouseDown)
             {
-                foreach (TreeNode item in DataBase.SelectedNodes.Values)
+                if (faceDrag != null) faceDrag.Write(MoveObj.MouseWay(e, moveObj_lastMouseXY, camera, PadDirection, move_Invert));
+                else foreach (TreeNode item in DataBase.SelectedNodes.Values)
                 {
                     if (item is Object3D obj && item.Parent is TreeNodeGroup)
                     {
@@ -556,6 +659,10 @@ namespace Re4QuadExtremeEditor.src.Controls
                             {
                                 category = (SpecialZoneCategory)esarGroup.MethodsForGL.GetZoneCategory(obj.ObjLineRef);
                             }
+                            else if (obj.Parent is NewAge_CAM_Zone_NodeGroup camZoneGroup)
+                            {
+                                category = (SpecialZoneCategory)camZoneGroup.MethodsForGL.GetZoneCategory(obj.ObjLineRef);
+                            }
                             MoveObj.MoveTriggerZonePositionXZ(obj, e, moveObj_lastMouseXY, oldPos, camera, dir, move_Invert, MoveObjTypeSelected, category);
                         }
                         else if (MoveObjTypeSelected.HasFlag(MoveObjType._SquareMoveAshleyZone))
@@ -573,7 +680,6 @@ namespace Re4QuadExtremeEditor.src.Controls
                     UpdateCameraMatrix();
                 }
                 UpdateGL();
-                UpdatePropertyGrid();
             }
 
         }
@@ -583,7 +689,8 @@ namespace Re4QuadExtremeEditor.src.Controls
         private void moveObjVertical_MouseLeave(object sender, EventArgs e)
         {
             moveObjVertical_mouseDown = false;
-            UndoManager.CommitTransaction();
+            EndMove();
+            UpdatePropertyGrid();
         }
 
         private void moveObjVertical_MouseDown(object sender, MouseEventArgs e)
@@ -599,7 +706,7 @@ namespace Re4QuadExtremeEditor.src.Controls
             {
                 SavedPosition = MoveObj.GetSavedPosition();
             }
-            UndoManager.BeginTransaction();
+            BeginMove();
            
             if (e.Button == MouseButtons.Right)
             {
@@ -614,14 +721,16 @@ namespace Re4QuadExtremeEditor.src.Controls
         private void moveObjVertical_MouseUp(object sender, MouseEventArgs e)
         {
             moveObjVertical_mouseDown = false;
-            UndoManager.CommitTransaction();
+            EndMove();
+            UpdatePropertyGrid();
         }
 
         private void moveObjVertical_MouseMove(object sender, MouseEventArgs e)
         {
             if (EnableVertical && moveObjVertical_mouseDown)
             {
-                foreach (TreeNode item in DataBase.SelectedNodes.Values)
+                if (faceDrag != null) faceDrag.Write(MoveObj.MouseWay(e, moveObj_lastMouseXY, camera, MoveObj.MoveDirection.Y, move_Invert));
+                else foreach (TreeNode item in DataBase.SelectedNodes.Values)
                 {
                     if (item is Object3D obj && item.Parent is TreeNodeGroup)
                     {
@@ -655,7 +764,6 @@ namespace Re4QuadExtremeEditor.src.Controls
                     UpdateCameraMatrix();
                 }
                 UpdateGL();
-                UpdatePropertyGrid();
 
             }
 
@@ -667,6 +775,7 @@ namespace Re4QuadExtremeEditor.src.Controls
         {
             moveObjHorisontal1_mouseDown = false;
             UndoManager.CommitTransaction();
+            UpdatePropertyGrid();
         }
 
         private void moveObjHorizontal1_MouseDown(object sender, MouseEventArgs e)
@@ -701,6 +810,7 @@ namespace Re4QuadExtremeEditor.src.Controls
         {
             moveObjHorisontal1_mouseDown = false;
             UndoManager.CommitTransaction();
+            UpdatePropertyGrid();
         }
 
         private void moveObjHorizontal1_MouseMove(object sender, MouseEventArgs e)
@@ -740,7 +850,6 @@ namespace Re4QuadExtremeEditor.src.Controls
                     UpdateCameraMatrix();
                 }
                 UpdateGL();
-                UpdatePropertyGrid();
             }
         }
 
@@ -750,6 +859,7 @@ namespace Re4QuadExtremeEditor.src.Controls
         {
             moveObjHorisontal2_mouseDown = false;
             UndoManager.CommitTransaction();
+            UpdatePropertyGrid();
         }
 
         private void moveObjHorizontal2_MouseDown(object sender, MouseEventArgs e)
@@ -784,6 +894,7 @@ namespace Re4QuadExtremeEditor.src.Controls
         {
             moveObjHorisontal2_mouseDown = false;
             UndoManager.CommitTransaction();
+            UpdatePropertyGrid();
         }
 
         private void moveObjHorizontal2_MouseMove(object sender, MouseEventArgs e)
@@ -822,7 +933,6 @@ namespace Re4QuadExtremeEditor.src.Controls
                     UpdateCameraMatrix();
                 }
                 UpdateGL();
-                UpdatePropertyGrid();
             }
         }
 
@@ -833,6 +943,7 @@ namespace Re4QuadExtremeEditor.src.Controls
         {
             moveObjHorisontal3_mouseDown = false;
             UndoManager.CommitTransaction();
+            UpdatePropertyGrid();
         }
 
         private void moveObjHorizontal3_MouseDown(object sender, MouseEventArgs e)
@@ -867,6 +978,7 @@ namespace Re4QuadExtremeEditor.src.Controls
         {
             moveObjHorisontal3_mouseDown = false;
             UndoManager.CommitTransaction();
+            UpdatePropertyGrid();
         }
 
         private void moveObjHorizontal3_MouseMove(object sender, MouseEventArgs e)
@@ -907,6 +1019,10 @@ namespace Re4QuadExtremeEditor.src.Controls
                             {
                                 category = (SpecialZoneCategory)esarGroup.MethodsForGL.GetZoneCategory(obj.ObjLineRef);
                             }
+                            else if (obj.Parent is NewAge_CAM_Zone_NodeGroup camZoneGroup)
+                            {
+                                category = (SpecialZoneCategory)camZoneGroup.MethodsForGL.GetZoneCategory(obj.ObjLineRef);
+                            }
                             MoveObj.MoveTriggerZoneScale(obj, e, moveObj_lastMouseXY, oldPos, move_Invert, category);
                         }
                         else if (MoveObjTypeSelected.HasFlag(MoveObjType._Horizontal3AshleyZoneScaleAll))
@@ -922,7 +1038,6 @@ namespace Re4QuadExtremeEditor.src.Controls
                     UpdateCameraMatrix();
                 }
                 UpdateGL();
-                UpdatePropertyGrid();
             }
         }
 
@@ -932,7 +1047,8 @@ namespace Re4QuadExtremeEditor.src.Controls
 
         public void StartUpdateTranslation() 
         {
-            labelObjSpeed.Text = Lang.GetText(eLang.labelObjSpeed) + " 100%";
+            Match speed = Regex.Match(labelObjSpeed.Text, @" *\d+%");
+            labelObjSpeed.Text = Lang.GetTextOr(eLang.labelObjSpeed, "Move speed:") + (speed.Success ? speed.Value : " 100%");
             buttonDropToGround.Text = Lang.GetText(eLang.buttonDropToGround);
             checkBoxKeepOnGround.Text = Lang.GetText(eLang.checkBoxKeepOnGround);
             checkBoxLockMoveSquareHorizontal.Text = Lang.GetText(eLang.checkBoxLockMoveSquareHorizontal);

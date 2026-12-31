@@ -1,0 +1,27 @@
+{
+  "ObjectModel": {
+    "_comment": "Black Zealot 1A00",
+    "PathKey": "enemiesmodels",
+    "Type": "UHD",
+    "PackPathKey": "enemiesimagepack",
+    "PackFolder": "",
+    "UhdModelList": [
+      {
+        "UhdBinFile": "em1a/em1a_512.BIN",
+        "UhdTplFile": "em1a/em1a_505.TPL"
+      },
+      {
+        "UhdBinFile": "em1a/em1a_516.BIN",
+        "UhdTplFile": "em1a/em1a_505.TPL"
+      },
+      {
+        "UhdBinFile": "em1a/em1a_504.BIN",
+        "UhdTplFile": "em1a/em1a_505.TPL"
+      },
+      {
+        "UhdBinFile": "em1a/em1a_506.BIN",
+        "UhdTplFile": "em1a/em1a_509.TPL"
+      }
+    ]
+  }
+}

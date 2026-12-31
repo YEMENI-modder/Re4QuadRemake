@@ -1,0 +1,27 @@
+{
+  "ObjectModel": {
+    "_comment": "Don Jose 1000",
+    "PathKey": "enemiesmodels",
+    "Type": "UHD",
+    "PackPathKey": "enemiesimagepack",
+    "PackFolder": "",
+    "UhdModelList": [
+      {
+        "UhdBinFile": "em10/em10_444.BIN",
+        "UhdTplFile": "em10/em10_441.TPL"
+      },
+      {
+        "UhdBinFile": "em10/em10_449.BIN",
+        "UhdTplFile": "em10/em10_441.TPL"
+      },
+      {
+        "UhdBinFile": "em10/em10_440.BIN",
+        "UhdTplFile": "em10/em10_441.TPL"
+      },
+      {
+        "UhdBinFile": "em10/em10_442.BIN",
+        "UhdTplFile": "em10/em10_441.TPL"
+      }
+    ]
+  }
+}

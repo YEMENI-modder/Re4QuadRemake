@@ -3,6 +3,8 @@ using System.Collections.Generic;
 using System.Drawing;
 using System.Windows.Forms;
 using System.Linq;
+using System.Runtime.InteropServices;
+using MessageBox = Re4QuadExtremeEditor.src.MessageBox;
 
 namespace NsMultiselectTreeView // from https://github.com/DavidSM64/Quad64/blob/master/src/Forms/MultiselectTree/MultiselectTreeView.cs
 								// from original source https://www.codeproject.com/Articles/20581/Multiselect-Treeview-Implementation
@@ -10,14 +12,16 @@ namespace NsMultiselectTreeView // from https://github.com/DavidSM64/Quad64/blob
 	public class MultiselectTreeView : TreeView
 	{
 		
-		private const int WM_ERASEBKGND = 0x0014;
-		protected override void WndProc(ref Message msg)
+		private const int TVM_SETEXTENDEDSTYLE = 0x112C;
+		private static readonly IntPtr TVS_EX_DOUBLEBUFFER = new IntPtr(0x0004);
+
+		[DllImport("user32.dll")]
+		private static extern IntPtr SendMessage(IntPtr handle, int message, IntPtr mask, IntPtr styles);
+
+		protected override void OnHandleCreated(EventArgs e)
 		{
-			if (msg.Msg == WM_ERASEBKGND)
-			{
-				return;
-			}
-			base.WndProc(ref msg);
+			base.OnHandleCreated(e);
+			SendMessage(Handle, TVM_SETEXTENDEDSTYLE, TVS_EX_DOUBLEBUFFER, TVS_EX_DOUBLEBUFFER);
 		}
 		
 
@@ -95,6 +99,9 @@ namespace NsMultiselectTreeView // from https://github.com/DavidSM64/Quad64/blob
 			m_SelectedNodes = new Dictionary<int, TreeNode>();
 			base.SelectedNode = null;
 			DrawMode = TreeViewDrawMode.OwnerDrawText;
+			// hide the default tree connector/root lines drawn before each node name
+			ShowLines = false;
+			ShowRootLines = false;
 		}
 
 		#region Overridden Events
@@ -177,7 +184,7 @@ namespace NsMultiselectTreeView // from https://github.com/DavidSM64/Quad64/blob
 			{
 				// Check to see if a node was clicked on 
 				TreeNode node = this.GetNodeAt( e.Location );
-				if( node != null )
+				if( node != null && e.Button != MouseButtons.Right ) // the right click menu is for the whole selection
 				{
 					if( ModifierKeys == Keys.None && m_SelectedNodes.ContainsValue( node ) && m_SelectedNodes.Count > 1)
 					{
@@ -267,7 +274,7 @@ namespace NsMultiselectTreeView // from https://github.com/DavidSM64/Quad64/blob
 				HandleException( ex );
 			}
 			
-			this.Refresh();
+			Invalidate();
 		}
 
 		protected override void OnKeyDown( KeyEventArgs e )
@@ -460,58 +467,48 @@ namespace NsMultiselectTreeView // from https://github.com/DavidSM64/Quad64/blob
 		// descobri que a melhor solução é pegar o texto de outro lugar e deixar o "Text" em branco. 
         protected override void OnDrawNode(DrawTreeNodeEventArgs e)
         {
-			//Console.WriteLine(e.Node.Name + ' ' + e.Bounds.Y);
-			e.DrawDefault = false;
-			if (e.Bounds.Y <= this.Height && e.Bounds.Y >= 0)
-			{
-				//base.OnDrawNode(e);
-				//e.DrawDefault = false;
-				if (m_SelectedNodes.ContainsValue(e.Node) && e.Node.Parent != null)
-				{
-					Font font = this.Font;
-					if (e.Node.NodeFont != null)
-					{
-						font = e.Node.NodeFont;
-					}
+            e.DrawDefault = false;
 
-					string altText = e.Node.Text;
-					Color altForeColor = e.Node.ForeColor;
-					if (e.Node is IAltNode obj)
-                    {
-						altText = obj.AltText;
-						altForeColor = obj.AltForeColor;
-					}
+            // Windows also asks for rows that are scrolled out of view, with an empty place: their texts were all drawn on each
+            // other in the first row (seen with long trees while something is moved)
+            if (e.Bounds.Height <= 0 || e.Bounds.Y > this.Height || e.Bounds.Y < 0)
+                return;
 
-					//e.Graphics.FillRectangle(new SolidBrush(selectedNodeBackColor), e.Bounds);
-					//e.Graphics.DrawString(altText, font, new SolidBrush(altForeColor), e.Bounds.Left, e.Bounds.Top);
+            Font font = e.Node.NodeFont ?? this.Font;
 
-					e.Graphics.FillRectangle(new SolidBrush(selectedNodeBackColor), new Rectangle(e.Bounds.X, e.Bounds.Y, TextRenderer.MeasureText(altText, font).Width, e.Bounds.Height));
-					TextRenderer.DrawText(e.Graphics, altText, font, new Point(e.Bounds.Left, e.Bounds.Top), altForeColor, TextFormatFlags.GlyphOverhangPadding);
-				}
-				else
-				{
-					//e.DrawDefault = true;
-					Font font = this.Font;
-					if (e.Node.NodeFont != null)
-					{
-						font = e.Node.NodeFont;
-					}
+            string altText = e.Node.Text;
+            Color altForeColor = e.Node.ForeColor;
 
-					string altText = e.Node.Text;
-					Color altForeColor = e.Node.ForeColor;
-					if (e.Node is IAltNode obj)
-					{
-						altText = obj.AltText;
-						altForeColor = obj.AltForeColor;
-					}
+            if (e.Node is IAltNode obj)
+            {
+                altText = obj.AltText;
 
-					e.Graphics.FillRectangle(new SolidBrush(BackColor), e.Bounds);
-					//e.Graphics.DrawString(altText, font, new SolidBrush(altForeColor), e.Bounds.Left, e.Bounds.Top);
+                // Ensure fully opaque text color - some nodes' GetNodeColor can return
+                // Alpha=0 (transparent) by mistake, which TextRenderer/GDI does not
+                // handle consistently and can render with shifting/unstable colors
+                // across repaints, especially under Wine/Winlator.
+                Color c = obj.AltForeColor;
+                altForeColor = Color.FromArgb(255, c.R, c.G, c.B);
+            }
 
-					//e.Graphics.FillRectangle(new SolidBrush(BackColor), new Rectangle(e.Bounds.X, e.Bounds.Y, TextRenderer.MeasureText(altText, font).Width, e.Bounds.Height));
-					TextRenderer.DrawText(e.Graphics, altText, font, new Point(e.Bounds.Left, e.Bounds.Top), altForeColor, TextFormatFlags.GlyphOverhangPadding);		
-				}
-			}
+            // Fast nodes have empty native labels. Clear the full text area of a recycled row.
+            var textArea = new Rectangle(e.Bounds.X, e.Bounds.Y, Math.Max(0, ClientSize.Width - e.Bounds.X), e.Bounds.Height);
+            using (var background = new SolidBrush(BackColor)) e.Graphics.FillRectangle(background, textArea);
+            if (m_SelectedNodes.ContainsKey(e.Node.GetHashCode()) && e.Node.Parent != null)
+            {
+                int width = TextRenderer.MeasureText(altText, font).Width;
+
+                using (SolidBrush brush = new SolidBrush(selectedNodeBackColor))
+                {
+                    e.Graphics.FillRectangle(brush, new Rectangle(e.Bounds.X, e.Bounds.Y, width, e.Bounds.Height));
+                }
+
+                TextRenderer.DrawText(e.Graphics, altText, font, new Point(e.Bounds.Left, e.Bounds.Top), altForeColor, TextFormatFlags.GlyphOverhangPadding | TextFormatFlags.NoPrefix);
+            }
+            else
+            {
+                TextRenderer.DrawText(e.Graphics, altText, font, new Point(e.Bounds.Left, e.Bounds.Top), altForeColor, TextFormatFlags.GlyphOverhangPadding | TextFormatFlags.NoPrefix);
+            }
         }
 
         #endregion

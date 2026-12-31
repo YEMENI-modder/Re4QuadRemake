@@ -1,0 +1,15 @@
+{
+  "ObjectModel": {
+    "_comment": "Serpiente/Snake 2400",
+    "PathKey": "enemiesmodels",
+    "Type": "UHD",
+    "PackPathKey": "enemiesimagepack",
+    "PackFolder": "",
+    "UhdModelList": [
+      {
+        "UhdBinFile": "em24/em24_001.BIN",
+        "UhdTplFile": "em24/em24_002.TPL"
+      }
+    ]
+  }
+}

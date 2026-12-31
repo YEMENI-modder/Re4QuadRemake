@@ -1,0 +1,22 @@
+{
+  "ModelJson": {
+    "Modelkey": "em3100",
+    "EnableBlend": false,
+    "EnableAlphaTest": false,
+    "AlphaValue": 0.0,
+    "PmdList": [
+      {
+        "Key": "em\\em31\\",
+        "Value": "em3100.pmd"
+      },
+      {
+        "Key": "em\\em31\\",
+        "Value": "em3101.pmd"
+      },
+      {
+        "Key": "em\\em31\\",
+        "Value": "em3102.pmd"
+      }
+    ]
+  }
+}

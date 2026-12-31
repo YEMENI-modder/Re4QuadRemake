@@ -11,49 +11,56 @@ using Re4QuadExtremeEditor.src.Forms;
 namespace Re4QuadExtremeEditor.src.Class
 {
     /// <summary>
-    /// Checks GitHub Releases for a newer version (compared against this assembly's
-    /// AssemblyVersion, i.e. the "vX.X.X.X" tag on GitHub), and, if found, offers an in-app
-    /// update: downloads the "Re4QuadRemake.zip" asset, extracts it, stages the new .exe as
-    /// "<exe>.new" alongside a "Change to new Version.bat" that performs the actual swap once
-    /// the app is closed (the running .exe can't overwrite itself).
+    /// Checks GitHub Releases for a newer version (the tag, like V2.0.0.0, against the AssemblyVersion) and offers to install it:
+    /// downloads "Re4QuadRemake.zip" of the release, extracts it and lets UpdateFiles put it in place.
+    /// The names here, and "DLLS New" in the zip, are what version 1.0.1 expects too: do not change them.
     /// </summary>
     public static class UpdateChecker
     {
         private const string RepoOwner = "YEMENI-modder";
         private const string RepoName = "Re4QuadRemake";
-        private const string ApiUrl = "https://api.github.com/repos/" + RepoOwner + "/" + RepoName + "/releases/latest";
+        private static string ApiUrl = "https://api.github.com/repos/" + RepoOwner + "/" + RepoName + "/releases/latest";
         private const string AssetFileName = "Re4QuadRemake.zip";
         private const string ZipInnerFolderName = "Re4QuadRemake";
 
-        /// <summary>
-        /// Runs the check in the background and, if an update is available, shows the update
-        /// dialog on the UI thread. Never throws outward (network failure/parsing errors are
-        /// simply ignored, same as before).
-        /// </summary>
+        private static bool busy, installed; // an update is being offered or installed; the new files wait for a restart
+
+        public static Version Current { get { return Assembly.GetExecutingAssembly().GetName().Version; } }
+
+        /// <summary>At startup: says something only when there is a new version. No internet or no answer from GitHub is not an error here.</summary>
         public static async void CheckForUpdatesAsync(Form ownerForm)
         {
+            if (busy || installed) return;
             try
             {
                 ReleaseInfo release = await GetLatestReleaseInfoAsync();
-                if (release == null || release.Version == null) return;
-
-                Version current = Assembly.GetExecutingAssembly().GetName().Version;
-
-                if (release.Version > current)
-                {
-                    if (ownerForm != null && ownerForm.IsHandleCreated)
-                    {
-                        ownerForm.BeginInvoke((MethodInvoker)(() => OfferUpdate(ownerForm, release, current)));
-                    }
-                    else
-                    {
-                        OfferUpdate(ownerForm, release, current);
-                    }
-                }
+                if (release != null && release.Version > Current && !busy && ownerForm.IsHandleCreated)
+                    ownerForm.BeginInvoke((MethodInvoker)(() => OfferUpdate(ownerForm, release)));
             }
-            catch
+            catch (Exception ex) { CrashLog.Write("Update check: " + ex.Message); }
+        }
+
+        /// <summary>The button of Options: always says what it found.</summary>
+        /// <param name="say">Shows the answer in the window.</param>
+        /// <param name="accepted">The user wants the update: closes Options, the download goes on over the main window.</param>
+        public static async Task CheckNow(Form window, Form mainForm, Action<string> say, Action accepted)
+        {
+            if (installed) { say(Lang.T("The update is installed. Close the program and start it again to use it.")); return; }
+            if (busy) { say(Lang.T("An update is being installed now.")); return; }
+            say(Lang.T("Checking for updates..."));
+            ReleaseInfo release = null;
+            try { release = await GetLatestReleaseInfoAsync(); }
+            catch (Exception ex) { CrashLog.Write("Update check: " + ex.Message); }
+            if (window.IsDisposed) return;
+
+            if (release == null) say(Lang.T("The updates could not be checked. See if there is internet and try again."));
+            else if (release.Version <= Current) say(Lang.T("You have the latest version."));
+            else
             {
-                // no internet, GitHub API rate limit, repo unavailable, etc: fail silently
+                say(Lang.T("There is a new version: {0}", release.Version));
+                if (busy || !WantsUpdate(window, release)) return;
+                accepted();
+                mainForm.BeginInvoke((MethodInvoker)(async () => await PerformUpdateAsync(mainForm, release)));
             }
         }
 
@@ -112,23 +119,26 @@ namespace Re4QuadExtremeEditor.src.Class
             }
         }
 
-        private static async void OfferUpdate(Form ownerForm, ReleaseInfo release, Version current)
+        private static bool WantsUpdate(Form window, ReleaseInfo release)
         {
-            using (UpdateAvailableForm dialog = new UpdateAvailableForm(current.ToString(), release.Version.ToString(), release.SizeBytes))
+            busy = true; // one question at a time
+            try
             {
-                DialogResult result = ownerForm != null ? dialog.ShowDialog(ownerForm) : dialog.ShowDialog();
-
-                if (result != DialogResult.OK || !dialog.UserChoseUpdate)
-                {
-                    return;
-                }
+                using (UpdateAvailableForm dialog = new UpdateAvailableForm(Current.ToString(), release.Version.ToString(), release.SizeBytes))
+                    return dialog.ShowDialog(window) == DialogResult.OK && dialog.UserChoseUpdate;
             }
+            finally { busy = false; }
+        }
 
-            await PerformUpdateAsync(ownerForm, release);
+        private static async void OfferUpdate(Form ownerForm, ReleaseInfo release)
+        {
+            if (!busy && WantsUpdate(ownerForm, release)) await PerformUpdateAsync(ownerForm, release);
         }
 
         private static async Task PerformUpdateAsync(Form ownerForm, ReleaseInfo release)
         {
+            if (busy || installed) return;
+            busy = true;
             UpdateProgressForm progressForm = new UpdateProgressForm();
             if (ownerForm != null && ownerForm.IsHandleCreated)
             {
@@ -152,11 +162,11 @@ namespace Re4QuadExtremeEditor.src.Class
                 tempExtractDir = Path.Combine(Path.GetTempPath(), "Re4QuadRemake_Update_" + Guid.NewGuid().ToString("N"));
 
                 // 1) download the zip
-                progressForm.SetStatus("Downloading update...");
+                progressForm.SetStatus(Lang.T("Downloading update..."));
                 await DownloadFileAsync(release.DownloadUrl, tempZipPath, progressForm);
 
                 // 2) extract it
-                progressForm.SetStatus("Extracting update...");
+                progressForm.SetStatus(Lang.T("Extracting update..."));
                 progressForm.SetProgress(0);
                 Directory.CreateDirectory(tempExtractDir);
                 ZipFile.ExtractToDirectory(tempZipPath, tempExtractDir);
@@ -169,36 +179,33 @@ namespace Re4QuadExtremeEditor.src.Class
                     sourceRoot = tempExtractDir;
                 }
 
-                // 3) copy everything over the current installation, except the running .exe itself,
-                //    which is staged as "<exe>.new" instead (can't overwrite a running executable).
-                progressForm.SetStatus("Installing update...");
-                string stagedExePath = Path.Combine(exeDir, exeFileName + ".new");
-                CopyDirectoryStagingExe(sourceRoot, exeDir, exeFileName, stagedExePath);
-
-                // 4) create "Change to new Version.bat" next to the .exe
-                progressForm.SetStatus("Finishing up...");
-                string batPath = Path.Combine(exeDir, "Change to new Version.bat");
-                CreateSwapBatFile(batPath, exeFileName, exeDir);
+                // 3) put it in place: the DLLs wait in "DLLS New" for the next start, see UpdateFiles
+                progressForm.SetStatus(Lang.T("Installing update..."));
+                await Task.Run(() => UpdateFiles.Install(sourceRoot, exeDir, exeFileName));
+                installed = true;
 
                 progressForm.Close();
 
-                MessageBox.Show(
-                    "The update has been downloaded.\n\nPlease close the application and run \"Change to new Version.bat\" to finish updating.",
-                    "Update Ready",
-                    MessageBoxButtons.OK,
-                    MessageBoxIcon.Information);
+                if (MessageBox.Show(Lang.T("The update is installed. The program has to start again to use it. Restart now?"), Lang.T("Update Ready"),
+                    MessageBoxButtons.YesNo, MessageBoxIcon.Information) == DialogResult.Yes && ownerForm != null)
+                {
+                    Program.RestartAfterExit = true;
+                    ownerForm.Close(); // asks about unsaved work first
+                    if (!ownerForm.IsDisposed) Program.RestartAfterExit = false;
+                }
             }
             catch (Exception ex)
             {
                 progressForm.Close();
                 MessageBox.Show(
-                    "The update could not be completed:\n\n" + ex.Message,
-                    "Update Failed",
+                    Lang.T("The update could not be completed:") + "\n\n" + ex.Message,
+                    Lang.T("Update Failed"),
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Error);
             }
             finally
             {
+                busy = false;
                 TryDelete(tempZipPath);
                 TryDeleteDirectory(tempExtractDir);
             }
@@ -238,63 +245,6 @@ namespace Re4QuadExtremeEditor.src.Class
                     }
                 }
             }
-        }
-
-        /// <summary>
-        /// Recursively copies sourceDir into destinationDir. Every file is copied/overwritten
-        /// normally, except one named exactly exeFileName (case-insensitive) sitting at the
-        /// source root, which is instead copied to stagedExePath (i.e. "<exe>.new") so the
-        /// currently-running executable is never touched directly.
-        /// </summary>
-        private static void CopyDirectoryStagingExe(string sourceDir, string destinationDir, string exeFileName, string stagedExePath)
-        {
-            Directory.CreateDirectory(destinationDir);
-
-            foreach (string filePath in Directory.GetFiles(sourceDir))
-            {
-                string fileName = Path.GetFileName(filePath);
-
-                if (string.Equals(fileName, exeFileName, StringComparison.OrdinalIgnoreCase))
-                {
-                    File.Copy(filePath, stagedExePath, true);
-                    continue;
-                }
-
-                string destFilePath = Path.Combine(destinationDir, fileName);
-                File.Copy(filePath, destFilePath, true);
-            }
-
-            foreach (string dirPath in Directory.GetDirectories(sourceDir))
-            {
-                string dirName = Path.GetFileName(dirPath);
-                string destSubDir = Path.Combine(destinationDir, dirName);
-
-                // exeFileName only ever appears at the source root, so subfolders are copied as-is.
-                CopyDirectoryStagingExe(dirPath, destSubDir, exeFileName, stagedExePath);
-            }
-        }
-
-        /// <summary>
-        /// Writes a .bat file that deletes the current .exe and renames "<exe>.new" to take its
-        /// place, once the app has been closed. Includes a short retry loop in case the process
-        /// hasn't fully released the file handle yet.
-        /// </summary>
-        private static void CreateSwapBatFile(string batPath, string exeFileName, string exeDir)
-        {
-            string content =
-                "@echo off" + Environment.NewLine +
-                "cd /d \"" + exeDir + "\"" + Environment.NewLine +
-                ":retry" + Environment.NewLine +
-                "del \"" + exeFileName + "\"" + Environment.NewLine +
-                "if exist \"" + exeFileName + "\" (" + Environment.NewLine +
-                "    timeout /t 1 /nobreak >nul" + Environment.NewLine +
-                "    goto retry" + Environment.NewLine +
-                ")" + Environment.NewLine +
-                "ren \"" + exeFileName + ".new\" \"" + exeFileName + "\"" + Environment.NewLine +
-                "start \"\" \"" + exeFileName + "\"" + Environment.NewLine +
-                "del \"%~f0\"" + Environment.NewLine;
-
-            File.WriteAllText(batPath, content, System.Text.Encoding.ASCII);
         }
 
         private static void TryDelete(string path)

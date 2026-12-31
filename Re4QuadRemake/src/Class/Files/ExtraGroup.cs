@@ -69,13 +69,13 @@ namespace Re4QuadExtremeEditor.src.Class.Files
 
             if (AssociationList[ID].FileFormat == SpecialFileFormat.AEV)
             {
-                return "Extra: " + TextSubPart(DataBase.NodeAEV.PropertyMethods, TrueId, SubId);
+                return Lang.T("Extra") + ": " + TextSubPart(DataBase.NodeAEV.PropertyMethods, TrueId, SubId);
             }
             else if (AssociationList[ID].FileFormat == SpecialFileFormat.ITA)
             {
-                return "Extra: " + TextSubPart(DataBase.NodeITA.PropertyMethods, TrueId, SubId) + " (From ITA)";
+                return Lang.T("Extra") + ": " + TextSubPart(DataBase.NodeITA.PropertyMethods, TrueId, SubId) + " " + Lang.T("(From ITA)");
             }
-            return "Extras Error";
+            return Lang.T("Extras Error");
         }
 
         private string TextSubPart(SpecialMethods methods , ushort ID, byte SubId)
@@ -89,8 +89,8 @@ namespace Re4QuadExtremeEditor.src.Class.Files
                     break;
                 case SpecialType.T10_FixedLadderClimbUp:
                     r += "0x" + Lang.GetAttributeText(aLang.SpecialType10_FixedLadderClimbUp) +
-                        " (Step Count: " + methods.ReturnLadderStepCount(ID)
-                        + ") Parameters: [" + methods.ReturnLadderParameter0(ID).ToString("X2") + "] [" +
+                        " (" + Lang.T("Step Count") + ": " + methods.ReturnLadderStepCount(ID)
+                        + ") " + Lang.T("Parameters") + ": [" + methods.ReturnLadderParameter0(ID).ToString("X2") + "] [" +
                         methods.ReturnLadderParameter1(ID).ToString("X2") + "] [" +
                         methods.ReturnLadderParameter2(ID).ToString("X2") + "] [" +
                         methods.ReturnLadderParameter3(ID).ToString("X2") + "]";
@@ -103,21 +103,21 @@ namespace Re4QuadExtremeEditor.src.Class.Files
                     break;
                 case SpecialType.T15_AdaGrappleGun:
                     r += "0x" + Lang.GetAttributeText(aLang.SpecialType15_AdaGrappleGun)
-                         + "; Parameters: [" + methods.ReturnGrappleGunParameter0(ID).ToString("X2") + "] [" +
+                         + "; " + Lang.T("Parameters") + ": [" + methods.ReturnGrappleGunParameter0(ID).ToString("X2") + "] [" +
                         methods.ReturnGrappleGunParameter1(ID).ToString("X2") + "] [" +
                         methods.ReturnGrappleGunParameter2(ID).ToString("X2") + "] [" +
                         methods.ReturnGrappleGunParameter3(ID).ToString("X2") + "] ";
                     if (SubId == 0)
                     {
-                        r += "(Firt Position)";
+                        r += Lang.T("(First Position)");
                     }
                     else if (SubId == 1)
                     {
-                        r += "(Second Position)";
+                        r += Lang.T("(Second Position)");
                     }
                     else if (SubId == 2) 
                     {
-                        r += "(Third Position)";
+                        r += Lang.T("(Third Position)");
                     }
                     break;
                 default:
@@ -512,6 +512,17 @@ namespace Re4QuadExtremeEditor.src.Class.Files
             }
         }
 
+        /// <summary>
+        /// Public wrapper around AddAllSubPart so callers outside this class (e.g. Duplicate
+        /// Object) can register the "extras" sub-objects (warp door, ladder, Ashley hide
+        /// command, Ada grapple gun) for a newly created ITA/AEV object, the same way AddAll/
+        /// AddITAs do when loading/reloading these files.
+        /// </summary>
+        public void AddExtrasForObj(Object3D item, SpecialFileFormat FileFormat)
+        {
+            AddAllSubPart(item, FileFormat);
+        }
+
         private void AddAllSubPart(Object3D item, SpecialFileFormat FileFormat) 
         {
             ushort ID = item.ObjLineRef;
@@ -858,7 +869,7 @@ namespace Re4QuadExtremeEditor.src.Class.Files
                 case SpecialType.T0B_FalseCollision:
                     return Lang.GetAttributeText(aLang.SpecialType0B_FalseCollision);
                 case SpecialType.T0D_Unknown:
-                    return Lang.GetAttributeText(aLang.SpecialType0D_Unknown);
+                    return Player7zHelp.TreeName0D(methods.ReturnUnknown_TM(lineID), Lang.GetAttributeText(aLang.SpecialType0D_Unknown));
                 case SpecialType.T0E_Crouch:
                     return Lang.GetAttributeText(aLang.SpecialType0E_Crouch);
                 case SpecialType.T10_FixedLadderClimbUp:
@@ -886,7 +897,9 @@ namespace Re4QuadExtremeEditor.src.Class.Files
                 case SpecialType.T06_MulitTriggerZone:
                     return Lang.GetAttributeText(aLang.SpecialType06_MulitTriggerZone);
                 case SpecialType.T07_Unused:
+                    return Player7zHelp.TypeName(0x07, Lang.GetAttributeText(aLang.SpecialTypeUnspecifiedType));
                 case SpecialType.T09_Unused:
+                    return Player7zHelp.TreeName09(methods.ReturnUnknown_TM(lineID), Lang.GetAttributeText(aLang.SpecialTypeUnspecifiedType));
                 case SpecialType.T0C_Unused:
                 case SpecialType.T0F_Unused:
                 case SpecialType.UnspecifiedType:

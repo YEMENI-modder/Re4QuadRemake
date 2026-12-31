@@ -11,7 +11,6 @@ using Re4QuadExtremeEditor.src.Class.Files;
 using Re4QuadExtremeEditor.src.Class.Enums;
 using Re4QuadExtremeEditor.src.Class.Shaders;
 using Re4QuadExtremeEditor.src.Class.ObjMethods;
-using Re4QuadExtremeEditor.src.Class.CAM;
 
 namespace Re4QuadExtremeEditor.src
 {
@@ -65,8 +64,20 @@ namespace Re4QuadExtremeEditor.src
         public static FileSpecialGroup FileAEV;
         public static ExtraGroup Extras;
         public static File_DSE_Group FileDSE;
-        public static CamFile FileCAM;
+        public static File_CAM_Group FileCAM;
         public static File_EMI_Group FileEMI;
+        public static File_SHD_Group FileSHD;
+        public static File_Collision_Group FileSAT;
+        public static File_Collision_Group FileEAT;
+        public static File_SLD_Group FileSLD;
+        public static File_SMD_Group FileSMD;
+        public static File_OSD_Group FileOSD;
+        public static File_ANM_Group FileANM;
+        public static File_MDT_Group FileMDT;
+        public static File_BLK_Group FileBLK;
+        public static File_AVL_Group FileAVL;
+        public static File_SMX_Group FileSMX;
+        public static File_RTP_Group FileRTP;
         public static File_ESAR_Group FileSAR;
         public static File_ESAR_Group FileEAR;
         public static File_ESE_Group FileESE;
@@ -82,6 +93,21 @@ namespace Re4QuadExtremeEditor.src
         public static ExtraNodeGroup NodeEXTRAS;
         public static NewAge_DSE_NodeGroup NodeDSE;
         public static NewAge_EMI_NodeGroup NodeEMI;
+        public static NewAge_SHD_NodeGroup NodeSHD;
+        public static NewAge_Collision_NodeGroup NodeSAT;
+        public static NewAge_Collision_NodeGroup NodeEAT;
+        public static NewAge_SLD_NodeGroup NodeSLD;
+        public static NewAge_SMD_NodeGroup NodeSMD;
+        public static NewAge_OSD_NodeGroup NodeOSD;
+        public static NewAge_ANM_NodeGroup NodeANM;
+        public static NewAge_MDT_NodeGroup NodeMDT;
+        public static NewAge_BLK_NodeGroup NodeBLKConnect;
+        public static NewAge_BLK_NodeGroup NodeBLKArea;
+        public static NewAge_BLK_NodeGroup NodeBLKVolume;
+        public static NewAge_AVL_NodeGroup NodeAVL;
+        public static NewAge_SMX_NodeGroup NodeSMX;
+        public static NewAge_RTP_NodeGroup NodeRTP;
+        public static LeonSpawnNodeGroup NodeLeonSpawn;
         public static NewAge_ESAR_NodeGroup NodeSAR;
         public static NewAge_ESAR_NodeGroup NodeEAR;
         public static NewAge_ESE_NodeGroup NodeESE;
@@ -94,7 +120,8 @@ namespace Re4QuadExtremeEditor.src
         public static NewAge_EFF_Table3Entry_NodeGroup NodeEFF_Table3;
         public static NewAge_EFF_Table4Entry_NodeGroup NodeEFF_Table4;
         public static NewAge_EFF_Table6Entry_NodeGroup NodeEFF_Table6;
-        public static CAM_NodeGroup NodeCAM;
+        public static NewAge_CAM_NodeGroup NodeCAM;
+        public static NewAge_CAM_Zone_NodeGroup NodeCAM_Zone;
         public static NewAge_EFF_EffectGroup_NodeGroup NodeEFF_Table7_Effect_0;
         public static NewAge_EFF_EffectGroup_NodeGroup NodeEFF_Table8_Effect_1;
         public static NewAge_EFF_EffectEntry_NodeGroup NodeEFF_EffectEntry;
@@ -104,6 +131,19 @@ namespace Re4QuadExtremeEditor.src
         public static Dictionary<int, TreeNode> SelectedNodes;
         // o ultimo node/objeto selecionado
         public static TreeNode LastSelectNode = null;
+
+        /// <summary>
+        /// Per-object "Hide" toggle (the H shortcut in MainForm), independent of the
+        /// per-category Globals.RenderXxx toggles (Hide ESL, Hide ETS, etc. in the View menu).
+        /// Keyed by TreeNode.GetHashCode(), same convention as SelectedNodes above. Checked by
+        /// every RenderXxx()/RenderXxx_ToSelect() pair in TheRender.cs before drawing/making an
+        /// object pickable - a hidden object is skipped entirely, not just drawn invisible, so
+        /// it also can't be selected by clicking where it would have been.
+        /// Not persisted to the save file and not cleared on its own - stays in memory only for
+        /// as long as the relevant TreeNode objects do (i.e. until a new file is loaded, which
+        /// rebuilds the tree and its nodes from scratch).
+        /// </summary>
+        public static Dictionary<int, TreeNode> HiddenNodes = new Dictionary<int, TreeNode>();
 
     }
 }

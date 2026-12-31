@@ -1,0 +1,15 @@
+{
+  "ObjectModel": {
+    "_comment": "Vitorez mendez Piernas 3502",
+    "PathKey": "enemiesmodels",
+    "Type": "UHD",
+    "PackPathKey": "enemiesimagepack",
+    "PackFolder": "",
+    "UhdModelList": [
+      {
+        "UhdBinFile": "em35/em35_004.BIN",
+        "UhdTplFile": "em35/em35_001.TPL"
+      }
+    ]
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "ObjectModel": {
+    "_comment": "Bote del lago PL0F",
+    "PathKey": "enemiesmodels",
+    "Type": "UHD",
+    "PackPathKey": "enemiesimagepack",
+    "PackFolder": "",
+    "UhdModelList": [
+      {
+        "UhdBinFile": "pl0f/pl0f_001.BIN",
+        "UhdTplFile": "pl0f/pl0f_002.TPL"
+      }
+    ]
+  }
+}

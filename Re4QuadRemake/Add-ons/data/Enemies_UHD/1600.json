@@ -1,0 +1,27 @@
+{
+  "ObjectModel": {
+    "_comment": "Maria 1600",
+    "PathKey": "enemiesmodels",
+    "Type": "UHD",
+    "PackPathKey": "enemiesimagepack",
+    "PackFolder": "",
+    "UhdModelList": [
+      {
+        "UhdBinFile": "em16/em16_444.BIN",
+        "UhdTplFile": "em16/em16_458.TPL"
+      },
+      {
+        "UhdBinFile": "em16/em16_449.BIN",
+        "UhdTplFile": "em16/em16_458.TPL"
+      },
+      {
+        "UhdBinFile": "em16/em16_459.BIN",
+        "UhdTplFile": "em16/em16_458.TPL"
+      },
+      {
+        "UhdBinFile": "em16/em16_457.BIN",
+        "UhdTplFile": "em16/em16_458.TPL"
+      }
+    ]
+  }
+}

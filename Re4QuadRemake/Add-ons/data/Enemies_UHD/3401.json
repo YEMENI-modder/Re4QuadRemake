@@ -1,0 +1,19 @@
+{
+  "ObjectModel": {
+    "_comment": "Unused Salazar 3401",
+    "PathKey": "enemiesmodels",
+    "Type": "UHD",
+    "PackPathKey": "enemiesimagepack",
+    "PackFolder": "",
+    "UhdModelList": [
+      {
+        "UhdBinFile": "em34/em34_005.BIN",
+        "UhdTplFile": "em34/em34_007.TPL"
+      },
+      {
+        "UhdBinFile": "em34/em34_006.BIN",
+        "UhdTplFile": "em34/em34_007.TPL"
+      }
+    ]
+  }
+}

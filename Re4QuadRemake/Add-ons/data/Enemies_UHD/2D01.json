@@ -1,0 +1,15 @@
+{
+  "ObjectModel": {
+    "_comment": "Novistador 2D01",
+    "PathKey": "enemiesmodels",
+    "Type": "UHD",
+    "PackPathKey": "enemiesimagepack",
+    "PackFolder": "",
+    "UhdModelList": [
+      {
+        "UhdBinFile": "em2d/em2d_003.BIN",
+        "UhdTplFile": "em2d/em2d_004.TPL"
+      }
+    ]
+  }
+}

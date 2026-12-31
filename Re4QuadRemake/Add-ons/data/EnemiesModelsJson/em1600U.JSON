@@ -1,0 +1,26 @@
+{
+  "ModelJson": {
+    "Modelkey": "em1600",
+    "EnableBlend": false,
+    "EnableAlphaTest": false,
+    "AlphaValue": 0.0,
+    "PmdList": [
+      {
+        "Key": "em\\em16\\",
+        "Value": "em1600.pmd"
+      },
+      {
+        "Key": "em\\em16\\",
+        "Value": "em1601.pmd"
+      },
+      {
+        "Key": "em\\em16\\",
+        "Value": "em16lh00.pmd"
+      },
+      {
+        "Key": "em\\em16\\",
+        "Value": "em16rh00.pmd"
+      }
+    ]
+  }
+}

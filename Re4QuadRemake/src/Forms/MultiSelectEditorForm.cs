@@ -1,1317 +1,476 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
-using System.ComponentModel;
-using System.Data;
 using System.Drawing;
+using System.Globalization;
 using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using System.Windows.Forms;
 using Re4QuadExtremeEditor.src.Class;
-using Re4QuadExtremeEditor.src.Class.MyProperty;
-using Re4QuadExtremeEditor.src.Class.MyProperty.CustomAttribute;
-using Re4QuadExtremeEditor.src.Class.ObjMethods;
 using Re4QuadExtremeEditor.src.Class.Enums;
-using System.Globalization;
+using Re4QuadExtremeEditor.src.Class.MyProperty;
+using XButton = PowerLib.WinForms.Controls.XButton;
 
 namespace Re4QuadExtremeEditor.src.Forms
 {
-    public partial class MultiSelectEditorForm : Form
+    /// <summary>
+    /// Changes one property on many objects. Left: the properties of the selected objects; right: the new value and a preview
+    /// of every object. Works for every format PropertyFactory knows; reading and checking values is in MultiSelectValues.
+    /// </summary>
+    public class MultiSelectEditorForm : Form
     {
-        const string ClassSourceESL = "ESL";
-        const string ClassSourceETS = "ETS";
-        const string ClassSourceSPECIAL = "SPECIAL";
+        private const int Pad = 16;
+        private const int ListWidth = 316;
+        private const int ContentTop = 78;
+        private const int FooterHeight = 58;
 
-        EnemyProperty[] ESL = null;
-        EtcModelProperty[] ETS = null;
-        SpecialProperty[] SPECIAL = null;
+        private readonly MultiSelectObjInfoToProperty info;
+        private readonly List<MultiSelectGroup> groups;
+        private List<MultiSelectField> fields = new List<MultiSelectField>();
+        private MultiSelectField field;
+        private MultiSelectMode mode = MultiSelectMode.Set;
+        private bool loading;
 
-        List<MultiSelectObj> multiSelectObjs = new List<MultiSelectObj>();
+        private readonly ComboBox comboBoxGroup;
+        private readonly TextBox textBoxSearch;
+        private readonly PresetListBox listFields;
+        private readonly Label labelName, labelInfo, labelValue, labelStep, labelPreview, labelStatus;
+        private readonly XButton buttonSet, buttonAdd, buttonSequence, buttonColor, buttonApply;
+        private readonly ComboBox comboBoxValue;
+        private readonly TextBox textBoxValue, textBoxStep, textBoxDescription;
+        private readonly CheckBox checkBoxHex;
+        private readonly PresetListBox listPreview;
 
-        bool ComboBoxPropertyListIsChanged_Enable = false;
-        bool checkBoxHexadecimalIsChanged_Enable = false;
-        bool checkBoxDecimalIsChanged_Enable = false;
-        bool checkBoxProgressiveSumIsChanged_Enable = false;
-        bool checkBoxCurrentValuePlusValueToAddIsChanged_Enable = false;
+        private readonly Font fontTitle = AppFonts.Inter(10F, FontStyle.Bold);
+        private readonly Font fontText = AppFonts.Inter(8.25F);
+        private readonly Font fontSmall = AppFonts.Inter(7.5F);
 
-        int ByteArryLenght = 0;
-
-        UpdateMethods updateMethods;
-
-        Type selectedType = null;
-        /// <summary>
-        ///  Nota: o Centeudo dessa classe foi feito de modo provisorio permanente (Então tem a tal da "Gambiarra")
-        /// </summary>
-        /// <param name="obj"></param>
-        public MultiSelectEditorForm(ref MultiSelectObjInfoToProperty obj)
+        private sealed class PreviewRow
         {
-            InitializeComponent();
+            public MultiSelectTarget Target;
+            public string Name, CurrentText, NewText;
+            public object Current, New;
+        }
+        private List<PreviewRow> preview = new List<PreviewRow>();
+        private string error;
 
+        public MultiSelectEditorForm(MultiSelectObjInfoToProperty info)
+        {
+            this.info = info;
+            groups = MultiSelectGroup.FromNodes(info.Nodes);
+
+            Text = Lang.GetText(eLang.MultiSelectEditor);
+            StartPosition = FormStartPosition.CenterParent;
+            FormBorderStyle = FormBorderStyle.Sizable;
+            MinimizeBox = false;
+            ShowInTaskbar = false;
+            AutoScaleMode = AutoScaleMode.None;
+            Font = fontText;
             KeyPreview = true;
 
-            this.updateMethods = obj.updateMethods;
+            // Winlator screens can be as small as 800x600
+            Rectangle screen = Screen.PrimaryScreen.WorkingArea;
+            ClientSize = new Size(Math.Min(900, screen.Width - 40), Math.Min(600, screen.Height - 60));
+            MinimumSize = new Size(Math.Min(760, screen.Width), Math.Min(520, screen.Height));
+            int w = ClientSize.Width, h = ClientSize.Height;
+            int right = Pad + ListWidth + 16, rightWidth = w - right - Pad;
+            const AnchorStyles topWide = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
 
-            ESL = obj.propertyColetions.FindAll(o => o is EnemyProperty).Cast<EnemyProperty>().ToArray();
-            ETS = obj.propertyColetions.FindAll(o => o is EtcModelProperty).Cast<EtcModelProperty>().ToArray();
-            SPECIAL = obj.propertyColetions.FindAll(o => o is SpecialProperty).Cast<SpecialProperty>().ToArray();
-
-            if (ESL.Length > 0)
+            Controls.Add(new Label
             {
-                EnemyProperty p = new EnemyProperty(ESL[0]);
-                var prop = p.GetProperties();
-                PopulateMultiSelectObjsList(prop, ClassSourceESL);
-            }
-
-            if (ETS.Length > 0)
+                Text = Text, Font = AppFonts.Inter(15F, FontStyle.Bold), AutoSize = true, Location = new Point(Pad - 2, 10)
+            });
+            Controls.Add(new Label
             {
-                EtcModelProperty p = new EtcModelProperty(ETS[0]);
-                var prop = p.GetProperties();
-                PopulateMultiSelectObjsList(prop, ClassSourceETS);
-            }
+                Text = Lang.GetText(eLang.MultiSelectSubtitle), AutoEllipsis = true,
+                Bounds = new Rectangle(Pad, 44, w - 2 * Pad, 18), Anchor = topWide
+            });
 
-            if (SPECIAL.Length > 0)
+            // left column
+            Controls.Add(NewLabel(eLang.MultiSelectFile, Pad, ContentTop, ListWidth));
+            comboBoxGroup = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Bounds = new Rectangle(Pad, ContentTop + 18, ListWidth, 24) };
+            foreach (MultiSelectGroup g in groups) comboBoxGroup.Items.Add(g.Title + "  (" + g.Nodes.Count + ")");
+            Controls.Add(NewLabel(eLang.MultiSelectSearch, Pad, ContentTop + 52, ListWidth));
+            textBoxSearch = new TextBox { BorderStyle = BorderStyle.FixedSingle, Bounds = new Rectangle(Pad, ContentTop + 70, ListWidth, 24) };
+            listFields = new PresetListBox(38, true, PaintField)
             {
-                SpecialProperty p = new SpecialProperty(SPECIAL[0]);
-                var prop = p.GetProperties();
-                PopulateMultiSelectObjsList(prop, ClassSourceSPECIAL);
-            }
+                Bounds = new Rectangle(Pad, ContentTop + 102, ListWidth, h - ContentTop - 102 - FooterHeight),
+                Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left
+            };
 
-            //bug fix
-            ESL = ESL.Select(x => new EnemyProperty(x)).ToArray();
-            ETS = ETS.Select(x => new EtcModelProperty(x)).ToArray();
-            SPECIAL = SPECIAL.Select(x => new SpecialProperty(x)).ToArray();
-            //----
-
-            comboBoxPropertyList.Items.Add("");
-            comboBoxPropertyList.Items.AddRange(multiSelectObjs.Cast<object>().ToArray());
-            comboBoxPropertyList.SelectedIndex = 0;
-
-            //
-            buttonSetValue.Enabled = false;
-            groupBoxProgressiveSum.Enabled = false;
-            numericUpDownDecimal.Enabled = false;
-            checkBoxDecimal.Enabled = false;
-            checkBoxHexadecimal.Enabled = false;
-            checkBoxHexadecimal.Checked = true;
-            textBoxHexadecimal.Enabled = false;
-            checkBoxProgressiveSum.Enabled = false;
-            checkBoxCurrentValuePlusValueToAdd.Enabled = false;
-            groupBoxCurrentValuePlusValueToAdd.Enabled = false;
-
-            ComboBoxPropertyListIsChanged_Enable = true;
-
-            if (Lang.LoadedTranslation)
+            // right column
+            labelName = new Label { Font = fontTitle, UseMnemonic = false, Bounds = new Rectangle(right, ContentTop - 4, rightWidth, 24), Anchor = topWide };
+            labelInfo = new Label { UseMnemonic = false, Bounds = new Rectangle(right, ContentTop + 20, rightWidth, 20), Anchor = topWide };
+            textBoxDescription = new TextBox
             {
-                StartUpdateTranslation();
-            }
+                Multiline = true, ReadOnly = true, BorderStyle = BorderStyle.None, TabStop = false,
+                Bounds = new Rectangle(right, ContentTop + 40, rightWidth, 56), Anchor = topWide
+            };
+
+            int y = ContentTop + 104, third = (rightWidth - 16) / 3;
+            buttonSet = NewModeButton(eLang.MultiSelectModeSet, MultiSelectMode.Set, new Point(right, y), third);
+            buttonAdd = NewModeButton(eLang.MultiSelectModeAdd, MultiSelectMode.Add, new Point(right + third + 8, y), third);
+            buttonSequence = NewModeButton(eLang.MultiSelectModeSequence, MultiSelectMode.Sequence, new Point(right + 2 * (third + 8), y), third);
+
+            y += 42;
+            int half = (rightWidth - 12) / 2;
+            labelValue = new Label { Bounds = new Rectangle(right, y - 3, half, 20) };
+            labelStep = new Label { Bounds = new Rectangle(right + half + 12, y - 3, half, 20), Text = Lang.GetText(eLang.MultiSelectStep) };
+            comboBoxValue = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, MaxDropDownItems = 16, Bounds = new Rectangle(right, y + 18, rightWidth, 24), Anchor = topWide };
+            textBoxValue = new TextBox { BorderStyle = BorderStyle.FixedSingle, Bounds = new Rectangle(right, y + 18, half, 24) };
+            textBoxStep = new TextBox { BorderStyle = BorderStyle.FixedSingle, Text = "1", Bounds = new Rectangle(right + half + 12, y + 18, half, 24) };
+            buttonColor = PresetUi.NewButton(Lang.GetText(eLang.MultiSelectPickColor), 130, (s, e) => PickColor());
+            buttonColor.Location = new Point(right + half + 12, y + 14);
+            checkBoxHex = new CheckBox { Text = Lang.GetText(eLang.MultiSelectHex), AutoSize = true, Location = new Point(right, y + 46) };
+
+            y += 74;
+            labelPreview = new Label { Bounds = new Rectangle(right, y - 3, rightWidth, 20), Anchor = topWide };
+            listPreview = new PresetListBox(22, false, PaintPreview)
+            {
+                Bounds = new Rectangle(right, y + 20, rightWidth, h - y - 20 - FooterHeight), TabStop = false,
+                Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right
+            };
+
+            // footer
+            const AnchorStyles bottomRight = AnchorStyles.Bottom | AnchorStyles.Right;
+            XButton buttonClose = PresetUi.NewButton(Lang.GetText(eLang.PresetButtonClose), 96, (s, e) => Close());
+            buttonClose.Location = new Point(w - Pad - 96, h - 44);
+            buttonClose.Anchor = bottomRight;
+            buttonApply = PresetUi.NewButton("", 190, (s, e) => ApplyValues());
+            buttonApply.Location = new Point(buttonClose.Left - 8 - 190, h - 44);
+            buttonApply.Anchor = bottomRight;
+            labelStatus = new Label
+            {
+                AutoEllipsis = true, TextAlign = ContentAlignment.MiddleLeft, UseMnemonic = false,
+                Bounds = new Rectangle(Pad, h - 48, buttonApply.Left - Pad - 12, 38),
+                Anchor = AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right
+            };
+
+            Controls.AddRange(new Control[] { comboBoxGroup, textBoxSearch, listFields, labelName, labelInfo, textBoxDescription, buttonSet, buttonAdd,
+                buttonSequence, labelValue, labelStep, comboBoxValue, textBoxValue, textBoxStep, buttonColor, checkBoxHex, labelPreview, listPreview,
+                labelStatus, buttonApply, buttonClose });
+
+            comboBoxGroup.SelectedIndexChanged += (s, e) => LoadGroup(null);
+            textBoxSearch.TextChanged += (s, e) => FillFields(field?.Name);
+            listFields.SelectedIndexChanged += (s, e) => { if (!loading) ShowField(); };
+            comboBoxValue.SelectedIndexChanged += (s, e) => InputChanged();
+            textBoxValue.TextChanged += (s, e) => InputChanged();
+            textBoxStep.TextChanged += (s, e) => InputChanged();
+            checkBoxHex.CheckedChanged += (s, e) => InputChanged();
+            KeyDown += (s, e) =>
+            {
+                if (e.KeyCode == Keys.Escape) Close();
+                else if (e.KeyCode == Keys.Enter && (textBoxValue.Focused || textBoxStep.Focused)) { e.SuppressKeyPress = true; ApplyValues(); }
+            };
+
+            PresetUi.ApplyTheme(this);
+            listFields.BackColor = PresetUi.ListBack;
+            listPreview.BackColor = PresetUi.ListBack;
+            textBoxDescription.BackColor = BackColor;
+            textBoxDescription.ForeColor = PresetUi.Muted;
+            labelInfo.ForeColor = PresetUi.Muted;
+            PresetUi.StyleButton(buttonClose, false);
+            PresetUi.StyleButton(buttonColor, false);
+
+            if (comboBoxGroup.Items.Count > 0) comboBoxGroup.SelectedIndex = 0;
+            else ShowField();
         }
 
-        private void PopulateMultiSelectObjsList(PropertyDescriptorCollection collection, string ClassSource) 
+        protected override void Dispose(bool disposing)
         {
-            foreach (DynamicTypeDescriptor.CustomPropertyDescriptor item in collection)
-            {
-                if (item.Attributes.Contains(new AllowInMultiSelectAttribute()))
-                {
-                    string Name = item.Name;
-                    string DisplayName = item.DisplayName;
-                    string Description = item.Description;
-                    Type type = item.PropertyType;
-                    int ByteLenght = 0;
-                    if (typeof(byte[]) == type)
-                    {
-                        var itemvalue = item.GetValue(item.m_owner);
-                        ByteLenght = ((byte[])itemvalue).Length;       
-                    }
-                    MultiSelectObj o = new MultiSelectObj(Name, DisplayName, Description, type, ByteLenght, ClassSource);
-                    multiSelectObjs.Add(o);
-                }
-               
-            }
+            if (disposing) { fontTitle.Dispose(); fontText.Dispose(); fontSmall.Dispose(); }
+            base.Dispose(disposing);
         }
 
-        /// <summary>
-        /// Aqui contem más praticas de programação, necessita de melhorias, mas no geral deve funcionar para novas propertys;
-        /// </summary>
-        private void buttonSetValue_Click(object sender, EventArgs e)
+        private static Label NewLabel(eLang text, int x, int y, int width)
         {
-            if (comboBoxPropertyList.SelectedItem is MultiSelectObj obj)
-            {
-                object value = null;
-
-                string Cont = null;
-
-                bool Ishex = false;
-
-                bool Sum = false;
-
-                string SumCont = null;
-
-                object Sumvalue = null;
-
-                bool CurrentPlusToAdd = false;
-
-                string ToAddCont = null;
-
-                object ToAddvalue = null;
-
-                if (checkBoxDecimal.Checked)
-                {
-                    Cont = numericUpDownDecimal.Value.ToString(CultureInfo.InvariantCulture.NumberFormat);
-                }
-                else if (checkBoxHexadecimal.Checked)
-                {
-                    Cont = textBoxHexadecimal.Text.ToString();
-                    Ishex = true;
-                }
-
-                if (checkBoxProgressiveSum.Checked)
-                {
-                    SumCont = numericUpDownSumValue.Value.ToString(CultureInfo.InvariantCulture.NumberFormat);
-                    Sum = true;
-                }
-
-                if (checkBoxCurrentValuePlusValueToAdd.Checked)
-                {
-                    ToAddCont = numericUpDownValueToAdd.Value.ToString(CultureInfo.InvariantCulture.NumberFormat);
-                    CurrentPlusToAdd = true;
-                }
-
-
-                if (obj.PropertyType == typeof(byte[]))
-                {
-                    List<byte> bList = new List<byte>();
-                    for (int i = 0; i < Cont.Length; i += 2)
-                    {
-                        string b = Cont[i].ToString() + Cont[i + 1];
-                        bList.Add(byte.Parse(b, NumberStyles.HexNumber, CultureInfo.InvariantCulture.NumberFormat));
-                    }
-                    value = bList.ToArray();
-                }
-
-                if (obj.PropertyType == typeof(byte))
-                {
-                    if (Ishex)
-                    {
-                        value = byte.Parse(Cont, NumberStyles.HexNumber, CultureInfo.InvariantCulture.NumberFormat);
-                    }
-                    else 
-                    {
-                        try
-                        {
-                            value = byte.Parse(Cont, NumberStyles.Number, CultureInfo.InvariantCulture.NumberFormat);
-                        }
-                        catch (Exception Ex)
-                        {
-                            MessageBox.Show(Ex.Message,Lang.GetText(eLang.MessageBoxErrorTitle));
-                            return;
-                        }
-                        
-                    }
-
-                    if (Sum)
-                    {
-                        try
-                        {
-                            Sumvalue = byte.Parse(SumCont, NumberStyles.Number, CultureInfo.InvariantCulture.NumberFormat);
-                        }
-                        catch (Exception Ex)
-                        {
-                            MessageBox.Show(Ex.Message, Lang.GetText(eLang.MessageBoxErrorTitle));
-                            return;
-                        }
-                        
-                    }
-
-                    if (CurrentPlusToAdd)
-                    {
-                        try
-                        {
-                            ToAddvalue = byte.Parse(ToAddCont, NumberStyles.Number, CultureInfo.InvariantCulture.NumberFormat);
-                        }
-                        catch (Exception Ex)
-                        {
-                            MessageBox.Show(Ex.Message, Lang.GetText(eLang.MessageBoxErrorTitle));
-                            return;
-                        }
-                    }
-                }
-
-                if (obj.PropertyType == typeof(sbyte))
-                {
-                    if (Ishex)
-                    {
-                        value = sbyte.Parse(Cont, NumberStyles.HexNumber, CultureInfo.InvariantCulture.NumberFormat);
-                    }
-                    else
-                    {
-                        try
-                        {
-                            value = sbyte.Parse(Cont, NumberStyles.Number, CultureInfo.InvariantCulture.NumberFormat);
-                        }
-                        catch (Exception Ex)
-                        {
-                            MessageBox.Show(Ex.Message, Lang.GetText(eLang.MessageBoxErrorTitle));
-                            return;
-                        }
-
-                    }
-
-                    if (Sum)
-                    {
-                        try
-                        {
-                            Sumvalue = sbyte.Parse(SumCont, NumberStyles.Number, CultureInfo.InvariantCulture.NumberFormat);
-                        }
-                        catch (Exception Ex)
-                        {
-                            MessageBox.Show(Ex.Message, Lang.GetText(eLang.MessageBoxErrorTitle));
-                            return;
-                        }
-
-                    }
-
-                    if (CurrentPlusToAdd)
-                    {
-                        try
-                        {
-                            ToAddvalue = sbyte.Parse(ToAddCont, NumberStyles.Number, CultureInfo.InvariantCulture.NumberFormat);
-                        }
-                        catch (Exception Ex)
-                        {
-                            MessageBox.Show(Ex.Message, Lang.GetText(eLang.MessageBoxErrorTitle));
-                            return;
-                        }
-                    }
-                }
-
-
-                if (obj.PropertyType == typeof(short))
-                {
-                    if (Ishex)
-                    {
-                        value = short.Parse(Cont, NumberStyles.HexNumber, CultureInfo.InvariantCulture.NumberFormat);
-                    }
-                    else
-                    {
-                        try
-                        {
-                            value = short.Parse(Cont, NumberStyles.Number, CultureInfo.InvariantCulture.NumberFormat);
-                        }
-                        catch (Exception Ex)
-                        {
-                            MessageBox.Show(Ex.Message, Lang.GetText(eLang.MessageBoxErrorTitle));
-                            return;
-                        }
-                    }
-
-                    if (Sum)
-                    {
-                        try
-                        {
-                            Sumvalue = short.Parse(SumCont, NumberStyles.Number, CultureInfo.InvariantCulture.NumberFormat);
-                        }
-                        catch (Exception Ex)
-                        {
-                            MessageBox.Show(Ex.Message, Lang.GetText(eLang.MessageBoxErrorTitle));
-                            return;
-                        }
-
-                    }
-
-                    if (CurrentPlusToAdd)
-                    {
-                        try
-                        {
-                            ToAddvalue = short.Parse(ToAddCont, NumberStyles.Number, CultureInfo.InvariantCulture.NumberFormat);
-                        }
-                        catch (Exception Ex)
-                        {
-                            MessageBox.Show(Ex.Message, Lang.GetText(eLang.MessageBoxErrorTitle));
-                            return;
-                        }
-                    }
-                }
-
-
-                if (obj.PropertyType == typeof(ushort))
-                {
-                    if (Ishex)
-                    {
-                        value = ushort.Parse(Cont, NumberStyles.HexNumber, CultureInfo.InvariantCulture.NumberFormat);
-                    }
-                    else
-                    {
-                        try
-                        {
-                            value = ushort.Parse(Cont, NumberStyles.Number, CultureInfo.InvariantCulture.NumberFormat);
-                        }
-                        catch (Exception Ex)
-                        {
-                            MessageBox.Show(Ex.Message, Lang.GetText(eLang.MessageBoxErrorTitle));
-                            return;
-                        }
-                    }
-
-                    if (Sum)
-                    {
-                        try
-                        {
-                            Sumvalue = ushort.Parse(SumCont, NumberStyles.Number, CultureInfo.InvariantCulture.NumberFormat);
-                        }
-                        catch (Exception Ex)
-                        {
-                            MessageBox.Show(Ex.Message, Lang.GetText(eLang.MessageBoxErrorTitle));
-                            return;
-                        }
-                    }
-
-                    if (CurrentPlusToAdd)
-                    {
-                        try
-                        {
-                            ToAddvalue = ushort.Parse(ToAddCont, NumberStyles.Number, CultureInfo.InvariantCulture.NumberFormat);
-                        }
-                        catch (Exception Ex)
-                        {
-                            MessageBox.Show(Ex.Message, Lang.GetText(eLang.MessageBoxErrorTitle));
-                            return;
-                        }
-                    }
-                }
-
-                if (obj.PropertyType == typeof(int))
-                {
-                    if (Ishex)
-                    {
-                        value = int.Parse(Cont, NumberStyles.HexNumber, CultureInfo.InvariantCulture.NumberFormat);
-                    }
-                    else
-                    {
-                        try
-                        {
-                            value = int.Parse(Cont, NumberStyles.Number, CultureInfo.InvariantCulture.NumberFormat);
-                        }
-                        catch (Exception Ex)
-                        {
-                            MessageBox.Show(Ex.Message, Lang.GetText(eLang.MessageBoxErrorTitle));
-                            return;
-                        }
-                    }
-
-                    if (Sum)
-                    {
-                        try
-                        {
-                            Sumvalue = int.Parse(SumCont, NumberStyles.Number, CultureInfo.InvariantCulture.NumberFormat);
-                        }
-                        catch (Exception Ex)
-                        {
-                            MessageBox.Show(Ex.Message, Lang.GetText(eLang.MessageBoxErrorTitle));
-                            return;
-                        }
-                       
-                    }
-
-
-                    if (CurrentPlusToAdd)
-                    {
-                        try
-                        {
-                            ToAddvalue = int.Parse(ToAddCont, NumberStyles.Number, CultureInfo.InvariantCulture.NumberFormat);
-                        }
-                        catch (Exception Ex)
-                        {
-                            MessageBox.Show(Ex.Message, Lang.GetText(eLang.MessageBoxErrorTitle));
-                            return;
-                        }
-                        
-                    }
-                }
-
-                if (obj.PropertyType == typeof(uint))
-                {
-                    if (Ishex)
-                    {
-                        value = uint.Parse(Cont, NumberStyles.HexNumber, CultureInfo.InvariantCulture.NumberFormat);
-                    }
-                    else
-                    {
-                        try
-                        {
-                            value = uint.Parse(Cont, NumberStyles.Number, CultureInfo.InvariantCulture.NumberFormat);
-                        }
-                        catch (Exception Ex)
-                        {
-                            MessageBox.Show(Ex.Message, Lang.GetText(eLang.MessageBoxErrorTitle));
-                            return;
-                        }
-                       
-                    }
-
-
-                    if (Sum)
-                    {
-                        try
-                        {
-                            Sumvalue = uint.Parse(SumCont, NumberStyles.Number, CultureInfo.InvariantCulture.NumberFormat);
-                        }
-                        catch (Exception Ex)
-                        {
-                            MessageBox.Show(Ex.Message, Lang.GetText(eLang.MessageBoxErrorTitle));
-                            return;
-                        }
-                       
-                    }
-
-                    if (CurrentPlusToAdd)
-                    {
-                        try
-                        {
-                            ToAddvalue = uint.Parse(ToAddCont, NumberStyles.Number, CultureInfo.InvariantCulture.NumberFormat);
-                        }
-                        catch (Exception Ex)
-                        {
-                            MessageBox.Show(Ex.Message, Lang.GetText(eLang.MessageBoxErrorTitle));
-                            return;
-                        }
-                    }
-                }
-
-                if (obj.PropertyType == typeof(float))
-                {
-                    if (Ishex)
-                    {
-                        uint temp = uint.Parse(Cont, NumberStyles.HexNumber, CultureInfo.InvariantCulture.NumberFormat);
-                        byte[] temp2 = BitConverter.GetBytes(temp);
-                        value = BitConverter.ToSingle(temp2, 0);
-                    }
-                    else
-                    {
-                        try
-                        {
-                            value = float.Parse(Cont, NumberStyles.Number, CultureInfo.InvariantCulture.NumberFormat);
-                        }
-                        catch (Exception Ex)
-                        {
-                            MessageBox.Show(Ex.Message, Lang.GetText(eLang.MessageBoxErrorTitle));
-                            return;
-                        }
-                      
-                    }
-
-                    if (Sum)
-                    {
-                        try
-                        {
-                            Sumvalue = float.Parse(SumCont, NumberStyles.Number, CultureInfo.InvariantCulture.NumberFormat);
-                        }
-                        catch (Exception Ex)
-                        {
-                            MessageBox.Show(Ex.Message, Lang.GetText(eLang.MessageBoxErrorTitle));
-                            return;
-                        }
-                        
-                    }
-
-                    if (CurrentPlusToAdd)
-                    {
-                        try
-                        {
-                            ToAddvalue = float.Parse(ToAddCont, NumberStyles.Number, CultureInfo.InvariantCulture.NumberFormat);
-                        }
-                        catch (Exception Ex)
-                        {
-                            MessageBox.Show(Ex.Message, Lang.GetText(eLang.MessageBoxErrorTitle));
-                            return;
-                        }
-                       
-                    }
-                }
-
-
-                if (value != null || CurrentPlusToAdd)
-                {
-                    if (obj.ClassSource == ClassSourceESL)
-                    {
-                        foreach (var item in ESL)
-                        {
-                            if (!CurrentPlusToAdd)
-                            {
-                                item.SetPropertyValue(obj.PropertyName, value);
-
-                                if (Sum)
-                                {
-                                    value = SumObject(value, Sumvalue);
-                                }
-                            }
-                            else 
-                            {
-                                object oldValue = item.GetPropertyValue(obj.PropertyName);
-                                value = SumObject(oldValue, ToAddvalue);
-                                item.SetPropertyValue(obj.PropertyName, value);
-                            }
-
-                        }
-                    }
-                    else if (obj.ClassSource == ClassSourceETS)
-                    {
-                        foreach (var item in ETS)
-                        {
-                            if (!CurrentPlusToAdd)
-                            {
-                                item.SetPropertyValue(obj.PropertyName, value);
-
-                                if (Sum)
-                                {
-                                    value = SumObject(value, Sumvalue);
-                                }
-                            }
-                            else
-                            {
-                                object oldValue = item.GetPropertyValue(obj.PropertyName);
-                                value = SumObject(oldValue, ToAddvalue);
-                                item.SetPropertyValue(obj.PropertyName, value);
-                            }
-                        }
-                    }
-                    else if (obj.ClassSource == ClassSourceSPECIAL)
-                    {
-                        foreach (var item in SPECIAL)
-                        {
-                            if (!CurrentPlusToAdd)
-                            {
-                                item.SetPropertyValue(obj.PropertyName, value);
-
-                                if (Sum)
-                                {
-                                    value = SumObject(value, Sumvalue);
-                                }
-                            }
-                            else
-                            {
-                                object oldValue = item.GetPropertyValue(obj.PropertyName);
-                                value = SumObject(oldValue, ToAddvalue);
-                                item.SetPropertyValue(obj.PropertyName, value);
-                            }
-                        }
-                    }
-                }
-
-                updateMethods.UpdateTreeViewObjs();
-                updateMethods.UpdateGL();
-                updateMethods.UpdatePropertyGrid();
-
-                MessageBox.Show(Lang.GetText(eLang.MultiSelectEditorFinishMessageBoxDialog), Lang.GetText(eLang.MultiSelectEditorFinishMessageBoxTitle));
-            }
+            return new Label { Text = Lang.GetText(text), Bounds = new Rectangle(x, y - 3, width, 20) };
         }
 
-
-        object SumObject(object value, object sum) 
+        private XButton NewModeButton(eLang text, MultiSelectMode value, Point location, int width)
         {
-            object res = value;
-
-            if (sum.GetType() == typeof(byte))
-            {
-                byte v = (byte)value;
-                byte s = (byte)sum;
-                byte r = v;
-                try { r = (byte)(v + s); } catch (Exception) { }
-                res = r;
-            }
-
-            if (sum.GetType() == typeof(sbyte))
-            {
-                sbyte v = (sbyte)value;
-                sbyte s = (sbyte)sum;
-                sbyte r = v;
-                try { r = (sbyte)(v + s); } catch (Exception) { }
-                res = r;
-            }
-
-            else if (sum.GetType() == typeof(short))
-            {
-                short v = (short)value;
-                short s = (short)sum;
-                short r = v;
-                try { r = (short)(v + s); } catch (Exception) { }
-                res = r;
-            }
-
-            else if(sum.GetType() == typeof(ushort))
-            {
-                ushort v = (ushort)value;
-                ushort s = (ushort)sum;
-                ushort r = v;
-                try { r = (ushort)(v + s); } catch (Exception) { }
-                res = r;
-            }
-
-            else if(sum.GetType() == typeof(int))
-            {
-                int v = (int)value;
-                int s = (int)sum;
-                int r = v;
-                try { r = (int)(v + s); } catch (Exception) { }
-                res = r;
-            }
-
-            else if(sum.GetType() == typeof(uint))
-            {
-                uint v = (uint)value;
-                uint s = (uint)sum;
-                uint r = v;
-                try { r = (uint)(v + s); } catch (Exception) { }
-                res = r;
-            }
-
-            else if(sum.GetType() == typeof(float))
-            {
-                float v = (float)value;
-                float s = (float)sum;
-                float r = v;
-                try { r = (float)(v + s); } catch (Exception) { }
-                res = r;
-            }
-
-
-            return res;
+            XButton button = PresetUi.NewButton(Lang.GetText(text), width, (s, e) => { mode = value; ShowInputs(); InputChanged(); });
+            button.Location = location;
+            return button;
         }
 
+        private MultiSelectGroup Group { get { return comboBoxGroup.SelectedIndex < 0 ? null : groups[comboBoxGroup.SelectedIndex]; } }
 
+        // ---------------------------------------------------------------- lists
 
-        private void buttonClose_Click(object sender, EventArgs e)
+        private void LoadGroup(string selectName)
         {
-            Close();
+            fields = Group.ReadFields();
+            FillFields(selectName);
         }
 
-
-        private void comboBoxPropertyList_SelectedIndexChanged(object sender, EventArgs e)
+        private void FillFields(string selectName)
         {
-            if (ComboBoxPropertyListIsChanged_Enable)
+            string search = textBoxSearch.Text.Trim();
+            loading = true;
+            listFields.BeginUpdate();
+            listFields.Items.Clear();
+            foreach (MultiSelectField f in fields)
             {
-                selectedType = null;
+                if (search.Length == 0 || f.DisplayName.IndexOf(search, StringComparison.CurrentCultureIgnoreCase) >= 0
+                    || f.Category.IndexOf(search, StringComparison.CurrentCultureIgnoreCase) >= 0) listFields.Items.Add(f);
+            }
+            int index = listFields.Items.Cast<MultiSelectField>().ToList().FindIndex(f => f.Name == selectName);
+            if (listFields.Items.Count > 0) listFields.SelectedIndex = Math.Max(0, index);
+            listFields.EndUpdate();
+            loading = false;
+            ShowField();
+        }
 
-                if (comboBoxPropertyList.SelectedIndex == 0)
+        private void PaintField(Graphics g, Rectangle bounds, object item, bool selected)
+        {
+            MultiSelectField f = (MultiSelectField)item;
+            PresetUi.DrawLine(g, f.DisplayName, fontText, new Rectangle(10, 4, bounds.Width - 20, 16), PresetUi.Text);
+            string second = f.Category;
+            if (f.Targets.Count < Group.Nodes.Count) second += "   " + f.Targets.Count + " / " + Group.Nodes.Count;
+            PresetUi.DrawLine(g, second, fontSmall, new Rectangle(10, 20, bounds.Width - 20, 14), PresetUi.Muted);
+            using (Pen pen = new Pen(PresetUi.Line)) g.DrawLine(pen, 0, bounds.Height - 1, bounds.Width, bounds.Height - 1);
+        }
+
+        private void PaintPreview(Graphics g, Rectangle bounds, object item, bool selected)
+        {
+            PreviewRow row = (PreviewRow)item;
+            int nameWidth = bounds.Width * 45 / 100, valueWidth = (bounds.Width - nameWidth - 34) / 2;
+            bool changes = row.New != null && !MultiSelectValues.Same(row.Current, row.New);
+            PresetUi.DrawLine(g, row.Name, fontText, new Rectangle(8, 0, nameWidth - 12, bounds.Height), PresetUi.Text);
+            PresetUi.DrawLine(g, row.CurrentText, fontText, new Rectangle(nameWidth, 0, valueWidth, bounds.Height), PresetUi.Muted);
+            PresetUi.DrawLine(g, "\u2192", fontText, new Rectangle(nameWidth + valueWidth + 4, 0, 18, bounds.Height), PresetUi.Muted);
+            PresetUi.DrawLine(g, row.New == null ? "\u2014" : row.NewText, fontText, new Rectangle(nameWidth + valueWidth + 24, 0, valueWidth, bounds.Height),
+                row.New == null ? PresetUi.Warning : changes ? PresetUi.Text : PresetUi.Muted);
+        }
+
+        // ---------------------------------------------------------------- the chosen property
+
+        private void ShowField()
+        {
+            field = listFields.SelectedItem as MultiSelectField;
+            loading = true;
+            labelStatus.Text = "";
+            labelName.Text = field == null ? Lang.GetText(eLang.MultiSelectNothing) : field.DisplayName;
+            labelInfo.Text = field == null ? "" : field.Targets.Count == Group.Nodes.Count ? field.Category
+                : string.Format(Lang.GetText(eLang.MultiSelectOnlySome), field.Targets.Count, Group.Nodes.Count);
+            textBoxDescription.Text = field == null ? "" : (field.Description ?? "").Replace("\r\n", "\n").Replace("\n", "\r\n");
+
+            // a scroll bar only when the text needs it
+            int textHeight = TextRenderer.MeasureText(textBoxDescription.Text + " ", textBoxDescription.Font,
+                new Size(textBoxDescription.Width - 8, int.MaxValue), TextFormatFlags.WordBreak | TextFormatFlags.TextBoxControl).Height;
+            textBoxDescription.ScrollBars = textHeight > textBoxDescription.Height ? ScrollBars.Vertical : ScrollBars.None;
+
+            comboBoxValue.Items.Clear();
+            preview = new List<PreviewRow>();
+            if (field != null)
+            {
+                preview = field.Targets.Select(t =>
                 {
-                    ByteArryLenght = 0;
-
-                    checkBoxHexadecimalIsChanged_Enable = false;
-                    checkBoxDecimalIsChanged_Enable = false;
-                    checkBoxProgressiveSumIsChanged_Enable = false;
-                    checkBoxCurrentValuePlusValueToAddIsChanged_Enable = false;
-                    buttonSetValue.Enabled = false;
-                    groupBoxProgressiveSum.Enabled = false;
-                    numericUpDownDecimal.Enabled = false;
-                    checkBoxDecimal.Enabled = false;
-                    checkBoxHexadecimal.Enabled = false;
-                    textBoxHexadecimal.Enabled = false;
-                    checkBoxProgressiveSum.Enabled = false;
-                    checkBoxCurrentValuePlusValueToAdd.Enabled = false;
-                    groupBoxCurrentValuePlusValueToAdd.Enabled = false;
-
-
-                    checkBoxDecimal.Checked = false;
-                    checkBoxHexadecimal.Checked = true;
-                    checkBoxProgressiveSum.Checked = false;
-                    numericUpDownDecimal.Value = 0;
-                    numericUpDownSumValue.Value = 0;
-                    numericUpDownValueToAdd.Value = 0;
-                    textBoxHexadecimal.Text = "";
-                    textBoxDescription.Text = "";
-
-
-                    numericUpDownDecimal.Maximum = 0;
-                    numericUpDownDecimal.Minimum = 0;
-                    numericUpDownDecimal.DecimalPlaces = 0;
-
-                    numericUpDownSumValue.Maximum = 0;
-                    numericUpDownSumValue.Minimum = 0;
-                    numericUpDownSumValue.DecimalPlaces = 0;
-
-                    numericUpDownValueToAdd.Maximum = 0;
-                    numericUpDownValueToAdd.Minimum = 0;
-                    numericUpDownValueToAdd.DecimalPlaces = 0;
-
-                }
-                else 
-                {
-                    ByteArryLenght = 0;
-
-                    checkBoxHexadecimalIsChanged_Enable = false;
-                    checkBoxDecimalIsChanged_Enable = false;
-                    checkBoxProgressiveSumIsChanged_Enable = false;
-                    checkBoxCurrentValuePlusValueToAddIsChanged_Enable = false;
-                    buttonSetValue.Enabled = false;
-                    groupBoxProgressiveSum.Enabled = false;
-                    numericUpDownDecimal.Enabled = false;
-                    checkBoxDecimal.Enabled = false;
-                    checkBoxHexadecimal.Enabled = false;
-                    textBoxHexadecimal.Enabled = false;
-                    checkBoxProgressiveSum.Enabled = false;
-                    checkBoxCurrentValuePlusValueToAdd.Enabled = false;
-                    groupBoxCurrentValuePlusValueToAdd.Enabled = false;
-
-                    if (comboBoxPropertyList.SelectedItem is MultiSelectObj obj)
-                    {
-                        selectedType = obj.PropertyType;
-
-                        textBoxDescription.Text = obj.PropertyDescription;
-                        buttonSetValue.Enabled = true;
-
-                        if (obj.PropertyType == typeof(byte[]))
-                        {
-                            textBoxHexadecimal.Enabled = true;
-
-                            checkBoxProgressiveSum.Checked = false;
-                            checkBoxDecimal.Checked = false;
-                            checkBoxCurrentValuePlusValueToAdd.Checked = false;
-                            checkBoxHexadecimal.Checked = true;
-                            checkBoxHexadecimal.Enabled = true;
-
-                            ByteArryLenght = obj.ByteLenght;
-                            textBoxHexadecimal.Text = textBoxHexadecimal.Text.PadRight(ByteArryLenght * 2, '0');
-                            if (textBoxHexadecimal.Text.Length > ByteArryLenght * 2)
-                            {
-                                textBoxHexadecimal.Text = textBoxHexadecimal.Text.Substring(0, ByteArryLenght * 2);
-                            }
-
-                            numericUpDownDecimal.Maximum = 0;
-                            numericUpDownDecimal.Minimum = 0;
-                            numericUpDownDecimal.DecimalPlaces = 0;
-
-                            numericUpDownSumValue.Maximum = 0;
-                            numericUpDownSumValue.Minimum = 0;
-                            numericUpDownSumValue.DecimalPlaces = 0;
-
-                            numericUpDownValueToAdd.Maximum = 0;
-                            numericUpDownValueToAdd.Minimum = 0;
-                            numericUpDownValueToAdd.DecimalPlaces = 0;
-
-                        }
-
-                       else if (obj.PropertyType == typeof(byte))
-                        {
-                            ByteArryLenght = 1;
-                            checkBoxProgressiveSum.Enabled = true;
-                            checkBoxDecimal.Enabled = true;
-                            checkBoxHexadecimal.Enabled = true;
-                            checkBoxCurrentValuePlusValueToAdd.Enabled = true;
-
-                            textBoxHexadecimal.Text = textBoxHexadecimal.Text.PadRight(ByteArryLenght * 2, '0');
-                            if (textBoxHexadecimal.Text.Length > ByteArryLenght * 2)
-                            {
-                                textBoxHexadecimal.Text = textBoxHexadecimal.Text.Substring(0, ByteArryLenght * 2);
-                            }
-
-                            numericUpDownDecimal.Maximum = byte.MaxValue;
-                            numericUpDownDecimal.Minimum = byte.MinValue;
-                            numericUpDownDecimal.DecimalPlaces = 0;
-
-                            numericUpDownSumValue.Maximum = byte.MaxValue;
-                            numericUpDownSumValue.Minimum = byte.MinValue;
-                            numericUpDownSumValue.DecimalPlaces = 0;
-
-                            numericUpDownValueToAdd.Maximum = byte.MaxValue;
-                            numericUpDownValueToAdd.Minimum = byte.MinValue;
-                            numericUpDownValueToAdd.DecimalPlaces = 0;
-                        }
-
-                        else if (obj.PropertyType == typeof(sbyte))
-                        {
-                            ByteArryLenght = 1;
-                            checkBoxProgressiveSum.Enabled = true;
-                            checkBoxDecimal.Enabled = true;
-                            checkBoxHexadecimal.Enabled = true;
-                            checkBoxCurrentValuePlusValueToAdd.Enabled = true;
-
-                            textBoxHexadecimal.Text = textBoxHexadecimal.Text.PadRight(ByteArryLenght * 2, '0');
-                            if (textBoxHexadecimal.Text.Length > ByteArryLenght * 2)
-                            {
-                                textBoxHexadecimal.Text = textBoxHexadecimal.Text.Substring(0, ByteArryLenght * 2);
-                            }
-
-                            numericUpDownDecimal.Maximum = sbyte.MaxValue;
-                            numericUpDownDecimal.Minimum = sbyte.MinValue;
-                            numericUpDownDecimal.DecimalPlaces = 0;
-
-                            numericUpDownSumValue.Maximum = sbyte.MaxValue;
-                            numericUpDownSumValue.Minimum = sbyte.MinValue;
-                            numericUpDownSumValue.DecimalPlaces = 0;
-
-                            numericUpDownValueToAdd.Maximum = sbyte.MaxValue;
-                            numericUpDownValueToAdd.Minimum = sbyte.MinValue;
-                            numericUpDownValueToAdd.DecimalPlaces = 0;
-                        }
-
-
-                        else if (obj.PropertyType == typeof(ushort))
-                        {
-                            ByteArryLenght = 2;
-                            checkBoxProgressiveSum.Enabled = true;
-                            checkBoxDecimal.Enabled = true;
-                            checkBoxHexadecimal.Enabled = true;
-                            checkBoxCurrentValuePlusValueToAdd.Enabled = true;
-
-                            textBoxHexadecimal.Text = textBoxHexadecimal.Text.PadRight(ByteArryLenght * 2, '0');
-                            if (textBoxHexadecimal.Text.Length > ByteArryLenght * 2)
-                            {
-                                textBoxHexadecimal.Text = textBoxHexadecimal.Text.Substring(0, ByteArryLenght * 2);
-                            }
-
-                            numericUpDownDecimal.Maximum = ushort.MaxValue;
-                            numericUpDownDecimal.Minimum = ushort.MinValue;
-                            numericUpDownDecimal.DecimalPlaces = 0;
-
-                            numericUpDownSumValue.Maximum = ushort.MaxValue;
-                            numericUpDownSumValue.Minimum = ushort.MinValue;
-                            numericUpDownSumValue.DecimalPlaces = 0;
-
-                            numericUpDownValueToAdd.Maximum = ushort.MaxValue;
-                            numericUpDownValueToAdd.Minimum = ushort.MinValue;
-                            numericUpDownValueToAdd.DecimalPlaces = 0;
-                        }
-
-                        else if (obj.PropertyType == typeof(short))
-                        {
-                            ByteArryLenght = 2;
-                            checkBoxProgressiveSum.Enabled = true;
-                            checkBoxDecimal.Enabled = true;
-                            checkBoxHexadecimal.Enabled = true;
-                            checkBoxCurrentValuePlusValueToAdd.Enabled = true;
-
-                            textBoxHexadecimal.Text = textBoxHexadecimal.Text.PadRight(ByteArryLenght * 2, '0');
-                            if (textBoxHexadecimal.Text.Length > ByteArryLenght * 2)
-                            {
-                                textBoxHexadecimal.Text = textBoxHexadecimal.Text.Substring(0, ByteArryLenght * 2);
-                            }
-
-                            numericUpDownDecimal.Maximum = short.MaxValue;
-                            numericUpDownDecimal.Minimum = short.MinValue;
-                            numericUpDownDecimal.DecimalPlaces = 0;
-
-                            numericUpDownSumValue.Maximum = short.MaxValue;
-                            numericUpDownSumValue.Minimum = short.MinValue;
-                            numericUpDownSumValue.DecimalPlaces = 0;
-
-                            numericUpDownValueToAdd.Maximum = short.MaxValue;
-                            numericUpDownValueToAdd.Minimum = short.MinValue;
-                            numericUpDownValueToAdd.DecimalPlaces = 0;
-                        }
-
-                        else if (obj.PropertyType == typeof(int))
-                        {
-                            ByteArryLenght = 4;
-                            checkBoxProgressiveSum.Enabled = true;
-                            checkBoxDecimal.Enabled = true;
-                            checkBoxHexadecimal.Enabled = true;
-                            checkBoxCurrentValuePlusValueToAdd.Enabled = true;
-
-                            textBoxHexadecimal.Text = textBoxHexadecimal.Text.PadRight(ByteArryLenght * 2, '0');
-                            if (textBoxHexadecimal.Text.Length > ByteArryLenght * 2)
-                            {
-                                textBoxHexadecimal.Text = textBoxHexadecimal.Text.Substring(0, ByteArryLenght * 2);
-                            }
-
-                            numericUpDownDecimal.Maximum = int.MaxValue;
-                            numericUpDownDecimal.Minimum = int.MinValue;
-                            numericUpDownDecimal.DecimalPlaces = 0;
-
-                            numericUpDownSumValue.Maximum = int.MaxValue;
-                            numericUpDownSumValue.Minimum = int.MinValue;
-                            numericUpDownSumValue.DecimalPlaces = 0;
-
-                            numericUpDownValueToAdd.Maximum = int.MaxValue;
-                            numericUpDownValueToAdd.Minimum = int.MinValue;
-                            numericUpDownValueToAdd.DecimalPlaces = 0;
-                        }
-
-                        else if (obj.PropertyType == typeof(uint))
-                        {
-                            ByteArryLenght = 4;
-                            checkBoxProgressiveSum.Enabled = true;
-                            checkBoxDecimal.Enabled = true;
-                            checkBoxHexadecimal.Enabled = true;
-                            checkBoxCurrentValuePlusValueToAdd.Enabled = true;
-
-                            textBoxHexadecimal.Text = textBoxHexadecimal.Text.PadRight(ByteArryLenght * 2, '0');
-                            if (textBoxHexadecimal.Text.Length > ByteArryLenght * 2)
-                            {
-                                textBoxHexadecimal.Text = textBoxHexadecimal.Text.Substring(0, ByteArryLenght * 2);
-                            }
-
-                            numericUpDownDecimal.Maximum = uint.MaxValue;
-                            numericUpDownDecimal.Minimum = uint.MinValue;
-                            numericUpDownDecimal.DecimalPlaces = 0;
-
-                            numericUpDownSumValue.Maximum = uint.MaxValue;
-                            numericUpDownSumValue.Minimum = uint.MinValue;
-                            numericUpDownSumValue.DecimalPlaces = 0;
-
-                            numericUpDownValueToAdd.Maximum = uint.MaxValue;
-                            numericUpDownValueToAdd.Minimum = uint.MinValue;
-                            numericUpDownValueToAdd.DecimalPlaces = 0;
-                        }
-
-                        else if (obj.PropertyType == typeof(float))
-                        {
-                            ByteArryLenght = 4;
-                            checkBoxProgressiveSum.Enabled = true;
-                            checkBoxDecimal.Enabled = true;
-                            checkBoxHexadecimal.Enabled = true;
-                            checkBoxCurrentValuePlusValueToAdd.Enabled = true;
-
-                            textBoxHexadecimal.Text = textBoxHexadecimal.Text.PadRight(ByteArryLenght * 2, '0');
-                            if (textBoxHexadecimal.Text.Length > ByteArryLenght * 2)
-                            {
-                                textBoxHexadecimal.Text = textBoxHexadecimal.Text.Substring(0, ByteArryLenght * 2);
-                            }
-
-                            numericUpDownDecimal.Maximum = (decimal)Consts.MyFloatMax;
-                            numericUpDownDecimal.Minimum = (decimal) -Consts.MyFloatMax;
-                            numericUpDownDecimal.DecimalPlaces = 9;
-
-                            numericUpDownSumValue.Maximum = (decimal)Consts.MyFloatMax;
-                            numericUpDownSumValue.Minimum = (decimal)-Consts.MyFloatMax;
-                            numericUpDownSumValue.DecimalPlaces = 9;
-
-                            numericUpDownValueToAdd.Maximum = (decimal)Consts.MyFloatMax;
-                            numericUpDownValueToAdd.Minimum = (decimal)-Consts.MyFloatMax;
-                            numericUpDownValueToAdd.DecimalPlaces = 9;
-                        }
-
-                        numericUpDownDecimal.Enabled = checkBoxDecimal.Checked;
-                        textBoxHexadecimal.Enabled = checkBoxHexadecimal.Checked;
-
-                        groupBoxProgressiveSum.Enabled = checkBoxProgressiveSum.Checked;
-
-                        groupBoxCurrentValuePlusValueToAdd.Enabled = checkBoxCurrentValuePlusValueToAdd.Checked;
-
-                        if (checkBoxCurrentValuePlusValueToAdd.Checked)
-                        {
-                            numericUpDownDecimal.Enabled = false;
-                            textBoxHexadecimal.Enabled = false;
-                            groupBoxProgressiveSum.Enabled = false;
-
-                            checkBoxDecimal.Enabled = false;
-                            checkBoxHexadecimal.Enabled = false;
-                            checkBoxProgressiveSum.Enabled = false;
-                        }
-
-                        if (numericUpDownDecimal.Value > numericUpDownDecimal.Maximum)
-                        {
-                            numericUpDownDecimal.Value = numericUpDownDecimal.Maximum;
-                        }
-                        else if (numericUpDownDecimal.Value < numericUpDownDecimal.Minimum)
-                        {
-                            numericUpDownDecimal.Value = numericUpDownDecimal.Minimum;
-                        }
-
-                        checkBoxHexadecimalIsChanged_Enable = true;
-                        checkBoxDecimalIsChanged_Enable = true;
-                        checkBoxProgressiveSumIsChanged_Enable = true;
-                        checkBoxCurrentValuePlusValueToAddIsChanged_Enable = true;
-
-                    }
-                }
+                    object value = t.Value;
+                    return new PreviewRow { Target = t, Name = t.Node.AltText, Current = value, CurrentText = t.Display(value) };
+                }).ToList();
+                if (field.Choices != null) comboBoxValue.Items.AddRange(field.Choices);
+                checkBoxHex.Checked = field.ShownAsHex;
+                if (!CanCalculate) mode = MultiSelectMode.Set;
             }
+            listPreview.BeginUpdate();
+            listPreview.Items.Clear();
+            listPreview.Items.AddRange(preview.Cast<object>().ToArray());
+            listPreview.EndUpdate();
+            loading = false;
+
+            ShowInputs();
+            InputChanged();
         }
 
-        private void checkBoxHexadecimal_CheckedChanged(object sender, EventArgs e)
+        private bool CanCalculate { get { return field != null && field.IsNumber; } }
+        private bool UsesList { get { return field != null && field.Choices != null && mode == MultiSelectMode.Set; } }
+
+        /// <summary>Shows the inputs the property and mode need, with a sensible starting value.</summary>
+        private void ShowInputs()
         {
-            if (checkBoxHexadecimalIsChanged_Enable)
-            {
-                checkBoxHexadecimalIsChanged_Enable = false;
-                checkBoxHexadecimal.Checked = true;
-                checkBoxHexadecimalIsChanged_Enable = true;
-                checkBoxDecimalIsChanged_Enable = false;
-                checkBoxDecimal.Checked = false;
-                checkBoxDecimalIsChanged_Enable = true;
+            loading = true;
+            buttonSet.Enabled = field != null;
+            buttonAdd.Enabled = buttonSequence.Enabled = CanCalculate;
+            PresetUi.StyleButton(buttonSet, mode == MultiSelectMode.Set);
+            PresetUi.StyleButton(buttonAdd, mode == MultiSelectMode.Add);
+            PresetUi.StyleButton(buttonSequence, mode == MultiSelectMode.Sequence);
 
-                numericUpDownDecimal.Enabled = false;
-                textBoxHexadecimal.Enabled = true;
+            labelValue.Text = Lang.GetText(mode == MultiSelectMode.Set ? eLang.MultiSelectValue
+                : mode == MultiSelectMode.Add ? eLang.MultiSelectAmount : eLang.MultiSelectFirstValue);
+            labelValue.Visible = field != null;
+            comboBoxValue.Visible = UsesList;
+            textBoxValue.Visible = field != null && !UsesList;
+            labelStep.Visible = textBoxStep.Visible = mode == MultiSelectMode.Sequence;
+            buttonColor.Visible = field != null && field.IsColor;
+            checkBoxHex.Visible = field != null && !UsesList && MultiSelectValues.IsInteger(field.Type);
+
+            if (field != null)
+            {
+                PreviewRow first = preview[0];
+                if (UsesList) comboBoxValue.SelectedIndex = comboBoxValue.Items.IndexOf(first.CurrentText);
+                else textBoxValue.Text = mode == MultiSelectMode.Add ? "0" : TextOf(first);
             }
+            loading = false;
         }
 
-        private void checkBoxDecimal_CheckedChanged(object sender, EventArgs e)
+        private string TextOf(PreviewRow row)
         {
-            if (checkBoxDecimalIsChanged_Enable)
+            if (row.Current is Color color) return color.R.ToString("X2") + color.G.ToString("X2") + color.B.ToString("X2");
+            if (row.Current is float number) return number.ToString("R", CultureInfo.InvariantCulture);
+            if (MultiSelectValues.IsInteger(field.Type))
             {
-                checkBoxDecimalIsChanged_Enable = false;
-                checkBoxDecimal.Checked = true;
-                checkBoxDecimalIsChanged_Enable = true;
-                checkBoxHexadecimalIsChanged_Enable = false;
-                checkBoxHexadecimal.Checked = false;
-                checkBoxHexadecimalIsChanged_Enable = true;
-
-                numericUpDownDecimal.Enabled = true;
-                textBoxHexadecimal.Enabled = false;
+                if (!checkBoxHex.Checked) return Convert.ToString(row.Current, CultureInfo.InvariantCulture);
+                return string.Format("{0:X" + System.Runtime.InteropServices.Marshal.SizeOf(field.Type) * 2 + "}", row.Current);
             }
+            return row.CurrentText;
         }
 
-        private void checkBoxProgressiveSum_CheckedChanged(object sender, EventArgs e)
+        private void PickColor()
         {
-            if (checkBoxProgressiveSumIsChanged_Enable)
+            using (ColorDialog dialog = new ColorDialog { FullOpen = true })
             {
-                groupBoxProgressiveSum.Enabled = checkBoxProgressiveSum.Checked;
+                byte[] rgb;
+                if (MultiSelectValues.TryParseBytes(textBoxValue.Text, 3, out rgb)) dialog.Color = Color.FromArgb(rgb[0], rgb[1], rgb[2]);
+                if (dialog.ShowDialog(this) != DialogResult.OK) return;
+                textBoxValue.Text = dialog.Color.R.ToString("X2") + dialog.Color.G.ToString("X2") + dialog.Color.B.ToString("X2");
             }
         }
 
-        private void textBoxHexadecimal_TextChanged(object sender, EventArgs e)
+        // ---------------------------------------------------------------- new values
+
+        private void InputChanged()
         {
-            string newtext = "";
-            for (int i = 0; i < textBoxHexadecimal.Text.Length; i++)
+            if (loading) return;
+            error = field == null ? "" : CalculateNewValues();
+            int changes = preview.Count(r => r.New != null && !MultiSelectValues.Same(r.Current, r.New));
+
+            labelPreview.Text = field == null ? "" : string.Format(Lang.GetText(eLang.MultiSelectPreview), changes, preview.Count);
+            if (field?.Name == nameof(NewAge_EFF_EffectEntry_Property.PROP_GroupOrderID) && Group?.Type == GroupType.EFF_EffectEntry && changes > 0)
             {
-                char cc = textBoxHexadecimal.Text[i];
-
-                if (char.IsDigit(cc)
-                  || cc == 'A'
-                  || cc == 'B'
-                  || cc == 'C'
-                  || cc == 'D'
-                  || cc == 'E'
-                  || cc == 'F'
-                  || cc == 'a'
-                  || cc == 'b'
-                  || cc == 'c'
-                  || cc == 'd'
-                  || cc == 'e'
-                  || cc == 'f'
-                  )
-                {
-                    newtext += cc;
-                }
+                var destinations = preview.Where(row => row.New != null && !MultiSelectValues.Same(row.Current, row.New))
+                    .Select(row =>
+                    {
+                        var table = DataBase.FileEFF._TableEffectEntry.EffectEntry[row.Target.Node.ObjLineRef].TableID;
+                        return Lang.T("Effect {0} / Group {1}", table == EffectEntryTableID.Table7 ? 0 : 1, row.New);
+                    }).Distinct().ToArray();
+                labelPreview.Text += "  " + string.Join(", ", destinations.Take(3));
+                if (destinations.Length > 3) labelPreview.Text += "  +" + (destinations.Length - 3);
             }
-
-            textBoxHexadecimal.Text = newtext.PadRight(ByteArryLenght * 2, '0');
-
-            if (textBoxHexadecimal.Text.Length != ByteArryLenght * 2 && ByteArryLenght != 0)
-            {
-                textBoxHexadecimal.Text = textBoxHexadecimal.Text.PadRight(ByteArryLenght * 2, '0');
-                if (textBoxHexadecimal.Text.Length > ByteArryLenght * 2)
-                {
-                    textBoxHexadecimal.Text = textBoxHexadecimal.Text.Substring(0, ByteArryLenght * 2);
-                }
-            }
-
-            if (checkBoxHexadecimal.Checked && checkBoxDecimal.Checked == false && checkBoxDecimal.Enabled)
-            {
-                try
-                {
-                    if (selectedType == typeof(byte))
-                    {
-                        numericUpDownDecimal.Value = byte.Parse(textBoxHexadecimal.Text, NumberStyles.HexNumber, CultureInfo.InvariantCulture.NumberFormat);
-                    }
-                    else if (selectedType == typeof(sbyte))
-                    {
-                        numericUpDownDecimal.Value = sbyte.Parse(textBoxHexadecimal.Text, NumberStyles.HexNumber, CultureInfo.InvariantCulture.NumberFormat);
-                    }
-                    else if (selectedType == typeof(ushort))
-                    {
-                        numericUpDownDecimal.Value = ushort.Parse(textBoxHexadecimal.Text, NumberStyles.HexNumber, CultureInfo.InvariantCulture.NumberFormat);
-                    }
-                    else if (selectedType == typeof(short))
-                    {
-                        numericUpDownDecimal.Value = short.Parse(textBoxHexadecimal.Text, NumberStyles.HexNumber, CultureInfo.InvariantCulture.NumberFormat);
-                    }
-                    else if (selectedType == typeof(int))
-                    {
-                        numericUpDownDecimal.Value = int.Parse(textBoxHexadecimal.Text, NumberStyles.HexNumber, CultureInfo.InvariantCulture.NumberFormat);
-                    }
-                    else if (selectedType == typeof(uint))
-                    {
-                        numericUpDownDecimal.Value = uint.Parse(textBoxHexadecimal.Text, NumberStyles.HexNumber, CultureInfo.InvariantCulture.NumberFormat);
-                    }
-                    else if (selectedType == typeof(float))
-                    {
-                        uint temp = uint.Parse(textBoxHexadecimal.Text, NumberStyles.HexNumber, CultureInfo.InvariantCulture.NumberFormat);
-                        byte[] temp2 = BitConverter.GetBytes(temp);
-                        numericUpDownDecimal.Value = (decimal)BitConverter.ToSingle(temp2, 0);
-                    }
-                }
-                catch (Exception)
-                {
-                }
-            }
-
+            labelStatus.ForeColor = PresetUi.Warning;
+            labelStatus.Text = error ?? "";
+            buttonApply.Text = string.Format(Lang.GetText(eLang.MultiSelectApply), changes);
+            buttonApply.Enabled = error == null && changes > 0;
+            PresetUi.StyleButton(buttonApply, true);
+            listPreview.Invalidate();
         }
-        private void numericUpDownDecimal_ValueChanged(object sender, EventArgs e)
+
+        /// <summary>Fills New of every row. Returns what is wrong with the input, or null.</summary>
+        private string CalculateNewValues()
         {
-            if (checkBoxDecimal.Checked && checkBoxHexadecimal.Checked == false && checkBoxHexadecimal.Enabled)
-            {
-                try
-                {
+            foreach (PreviewRow row in preview) row.New = null;
+            string badValue = Lang.GetText(eLang.MultiSelectBadValue);
+            Func<PreviewRow, int, object> calculate;
 
-                    if (selectedType == typeof(byte))
-                    {
-                        byte v = (byte)numericUpDownDecimal.Value;
-                        textBoxHexadecimal.Text = v.ToString("X2");
-                    }
-                    else if (selectedType == typeof(sbyte))
-                    {
-                        sbyte v = (sbyte)numericUpDownDecimal.Value;
-                        textBoxHexadecimal.Text = v.ToString("X2");
-                    }
-                    else if (selectedType == typeof(ushort))
-                    {
-                        ushort v = (ushort)numericUpDownDecimal.Value;
-                        textBoxHexadecimal.Text = v.ToString("X4");
-                    }
-                    else if (selectedType == typeof(short))
-                    {
-                        short v = (short)numericUpDownDecimal.Value;
-                        textBoxHexadecimal.Text = v.ToString("X4");
-                    }
-                    else if (selectedType == typeof(uint))
-                    {
-                        uint v = (uint)numericUpDownDecimal.Value;
-                        textBoxHexadecimal.Text = v.ToString("X8");
-                    }
-                    else if (selectedType == typeof(int))
-                    {
-                        int v = (int)numericUpDownDecimal.Value;
-                        textBoxHexadecimal.Text = v.ToString("X8");
-                    }
-                    else if (selectedType == typeof(float))
-                    {
-                        float v = (float)numericUpDownDecimal.Value;
-                        byte[] b = BitConverter.GetBytes(v);
-                        b = b.Reverse().ToArray();
-                        textBoxHexadecimal.Text = BitConverter.ToString(b).Replace("-", "");
-                    }
-                }
-                catch (Exception)
-                {
-                }
+            if (UsesList)
+            {
+                string text = comboBoxValue.SelectedItem as string;
+                if (text == null) return Lang.GetText(eLang.MultiSelectChooseValue);
+                object chosen;
+                try { chosen = MultiSelectValues.FromChoice(field.Targets[0], text); }
+                catch (Exception) { return badValue; }
+                calculate = (row, i) => chosen;
             }
+            else if (field.Type == typeof(float))
+            {
+                double value, step = 0;
+                if (!MultiSelectValues.TryParseFloat(textBoxValue.Text, out value)) return badValue;
+                if (mode == MultiSelectMode.Sequence && !MultiSelectValues.TryParseFloat(textBoxStep.Text, out step)) return badValue;
+                calculate = (row, i) => MultiSelectValues.ToFloat(mode == MultiSelectMode.Add ? (float)row.Current + value : value + step * i);
+            }
+            else if (MultiSelectValues.IsInteger(field.Type))
+            {
+                decimal value, step = 0;
+                bool hex = checkBoxHex.Checked;
+                if (!MultiSelectValues.TryParseInteger(textBoxValue.Text, hex, field.Type, mode != MultiSelectMode.Add, out value)) return badValue;
+                if (mode == MultiSelectMode.Sequence && !MultiSelectValues.TryParseInteger(textBoxStep.Text, hex, field.Type, false, out step)) return badValue;
+                calculate = (row, i) => MultiSelectValues.ToInteger(mode == MultiSelectMode.Add ? Convert.ToDecimal(row.Current) + value : value + step * i, field.Type);
+            }
+            else if (field.Type == typeof(string))
+            {
+                string text = textBoxValue.Text;
+                calculate = (row, i) => text;
+            }
+            else
+            {
+                byte[] bytes;
+                int count = field.Type == typeof(Color) ? 3 : field.ByteCount;
+                if (!MultiSelectValues.TryParseBytes(textBoxValue.Text, count, out bytes))
+                    return string.Format(Lang.GetText(eLang.MultiSelectBadBytes), count * 2);
+                calculate = (row, i) => field.Type == typeof(Color) ? (object)Color.FromArgb(((Color)row.Current).A, bytes[0], bytes[1], bytes[2]) : bytes.Clone();
+            }
+
+            int outside = 0;
+            for (int i = 0; i < preview.Count; i++)
+            {
+                try { preview[i].New = calculate(preview[i], i); }
+                catch (Exception) { return badValue; }
+                if (preview[i].New == null) outside++;
+                else preview[i].NewText = preview[i].Target.Display(preview[i].New);
+            }
+            if (outside == 0) return null;
+            string range = MultiSelectValues.IsInteger(field.Type) ? MultiSelectValues.Min(field.Type) + " \u2013 " + MultiSelectValues.Max(field.Type) : "\u00B1" + Consts.MyFloatMax;
+            return string.Format(Lang.GetText(eLang.MultiSelectOutOfRange), outside, range);
         }
 
-        private void textBoxHexadecimal_KeyPress(object sender, KeyPressEventArgs e)
+        private void ApplyValues()
         {
-            if (char.IsDigit(e.KeyChar)
-               || e.KeyChar == 'A'
-               || e.KeyChar == 'B'
-               || e.KeyChar == 'C'
-               || e.KeyChar == 'D'
-               || e.KeyChar == 'E'
-               || e.KeyChar == 'F'
-               || e.KeyChar == 'a'
-               || e.KeyChar == 'b'
-               || e.KeyChar == 'c'
-               || e.KeyChar == 'd'
-               || e.KeyChar == 'e'
-               || e.KeyChar == 'f'
-               )
+            if (!buttonApply.Enabled) return;
+            GroupType type = Group.Type;
+            int changed = 0, limited = 0, failed = 0;
+            string failure = "";
+            var written = new List<PreviewRow>();
+            using (UndoManager.Track(new[] { type }, Lang.T("Batch edit {0}", field.DisplayName)))
             {
-                if (textBoxHexadecimal.SelectionStart < textBoxHexadecimal.TextLength)
+                foreach (PreviewRow row in preview.Where(r => !MultiSelectValues.Same(r.Current, r.New)))
                 {
-                    int CacheSelectionStart = textBoxHexadecimal.SelectionStart;
-                    StringBuilder sb = new StringBuilder(textBoxHexadecimal.Text);
-                    sb[textBoxHexadecimal.SelectionStart] = e.KeyChar;
-                    textBoxHexadecimal.Text = sb.ToString();
-                    textBoxHexadecimal.SelectionStart = CacheSelectionStart + 1;
+                    try { row.Target.Property.SetValue(row.Target.Owner, row.New); written.Add(row); }
+                    catch (Exception ex) { failed++; failure = (ex.InnerException ?? ex).Message; }
                 }
-            }
-
-            e.Handled = true;
-
-            if (char.IsControl(e.KeyChar))
-            {
-                e.Handled = false;
-            }
-        }
-
-        private void HexadecimalAndDecimal_KeyDown(object sender, KeyEventArgs e)
-        {
-            if (e.KeyCode == Keys.F2 && ByteArryLenght == 2)
-            {
-                List<object> list = new List<object>();
-                list.AddRange(ListBoxProperty.EnemiesList.Values);
-                list.AddRange(ListBoxProperty.EtcmodelsList.Values);
-                list.AddRange(ListBoxProperty.ItemsList.Values);
-                list.AddRange(ListBoxProperty.ItemAuraTypeList.Values);
-
-                ushort value = 0;
-
-                try
+                // read back at the end: the file has its own limits (counts, table numbers) and two CAM nodes can be the same camera
+                foreach (PreviewRow row in written)
                 {
-                    value = ushort.Parse(textBoxHexadecimal.Text, NumberStyles.HexNumber);
+                    object result = row.Target.Value;
+                    if (!MultiSelectValues.Same(result, row.Current)) changed++;
+                    if (!MultiSelectValues.Same(result, row.New)) limited++;
                 }
-                catch (Exception)
-                {
-                }
-
-                SearchForm search = new SearchForm(list.ToArray(), new UshortObjForListBox(value, ""));
-                search.Search += setHexadecimalAndDecimalValue;
-                search.ShowDialog();
+                if (type == GroupType.SMX) FileManager.ApplySmxToRoom();
             }
 
-            if (e.Alt) //e.Shift || 
+            info.UpdateMethods.UpdateTreeViewObjs();
+            info.UpdateMethods.UpdateMoveObjSelection();
+            info.UpdateMethods.UpdateOrbitCamera();
+            info.UpdateMethods.UpdateGL();
+
+            // keep what was typed, a changed value can change the rows of the objects (AEV type)
+            string typed = textBoxValue.Text, name = field.Name;
+            MultiSelectMode usedMode = mode;
+            bool hex = checkBoxHex.Checked;
+            LoadGroup(name);
+            if (field != null && field.Name == name && (usedMode == MultiSelectMode.Set || CanCalculate))
             {
-                e.Handled = true;
+                mode = usedMode;
+                ShowInputs();
+                loading = true;
+                checkBoxHex.Checked = hex;
+                textBoxValue.Text = usedMode == MultiSelectMode.Add ? "0" : typed; // a second click must not add again
+                loading = false;
+                InputChanged();
             }
+
+            labelStatus.ForeColor = failed + limited > 0 ? PresetUi.Warning : PresetUi.Muted;
+            labelStatus.Text = string.Format(Lang.GetText(eLang.MultiSelectDone), changed)
+                + (limited > 0 ? "  " + string.Format(Lang.GetText(eLang.MultiSelectLimited), limited) : "")
+                + (failed > 0 ? "  " + string.Format(Lang.GetText(eLang.MultiSelectFailed), failed, failure) : "");
         }
-
-        void setHexadecimalAndDecimalValue(object obj) 
-        {
-            if (obj is UshortObjForListBox box)
-            {
-                textBoxHexadecimal.Text = box.ID.ToString("X4");
-                numericUpDownDecimal.Value = box.ID;
-            }
-        }
-
-
-        private void MultiSelectEditor_KeyDown(object sender, KeyEventArgs e)
-        {
-            if (e.KeyCode == Keys.Escape)
-            {
-                Close();
-            }
-        }
-
-        private void checkBoxCurrentValuePlusValueToAdd_CheckedChanged(object sender, EventArgs e)
-        {
-            if (checkBoxCurrentValuePlusValueToAddIsChanged_Enable)
-            {
-                bool status = checkBoxCurrentValuePlusValueToAdd.Checked;
-                groupBoxCurrentValuePlusValueToAdd.Enabled = status;
-
-                checkBoxDecimal.Enabled = !status;
-                checkBoxHexadecimal.Enabled = !status;
-                checkBoxProgressiveSum.Enabled = !status;
-
-                groupBoxProgressiveSum.Enabled = !status;
-                numericUpDownDecimal.Enabled = !status;
-                textBoxHexadecimal.Enabled = !status;
-
-                if (status == false)
-                {
-                    groupBoxProgressiveSum.Enabled = checkBoxProgressiveSum.Checked;
-                    numericUpDownDecimal.Enabled = checkBoxDecimal.Checked;
-                    textBoxHexadecimal.Enabled = checkBoxHexadecimal.Checked;
-                }
-            }
-        }
-
-        // byte, byte[], short, ushot, uint, float, sbyte
-
-        // /// /// /// / // // // / // / / // / /
-
-
-        private void StartUpdateTranslation() 
-        {
-            this.Text = Lang.GetText(eLang.MultiSelectEditor);
-            labelValueSumText2.Text = Lang.GetText(eLang.labelValueSumText2);
-            labelValueSumText.Text = Lang.GetText(eLang.labelValueSumText);
-            labelPropertyDescriptionText.Text = Lang.GetText(eLang.labelPropertyDescriptionText);
-            labelChoiseText.Text = Lang.GetText(eLang.labelChoiseText);
-            checkBoxProgressiveSum.Text = Lang.GetText(eLang.checkBoxProgressiveSum);
-            checkBoxHexadecimal.Text = Lang.GetText(eLang.checkBoxHexadecimal);
-            checkBoxDecimal.Text = Lang.GetText(eLang.checkBoxDecimal);
-            checkBoxCurrentValuePlusValueToAdd.Text = Lang.GetText(eLang.checkBoxCurrentValuePlusValueToAdd);
-            buttonSetValue.Text = Lang.GetText(eLang.buttonSetValue);
-            buttonClose.Text = Lang.GetText(eLang.buttonClose);
-        }
-
     }
 }

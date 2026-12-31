@@ -1,0 +1,27 @@
+{
+  "ObjectModel": {
+    "_comment": "Red Zealot 1A08",
+    "PathKey": "enemiesmodels",
+    "Type": "UHD",
+    "PackPathKey": "enemiesimagepack",
+    "PackFolder": "",
+    "UhdModelList": [
+      {
+        "UhdBinFile": "em1a/em1a_512.BIN",
+        "UhdTplFile": "em1a/em1a_534.TPL"
+      },
+      {
+        "UhdBinFile": "em1a/em1a_516.BIN",
+        "UhdTplFile": "em1a/em1a_534.TPL"
+      },
+      {
+        "UhdBinFile": "em1a/em1a_504.BIN",
+        "UhdTplFile": "em1a/em1a_534.TPL"
+      },
+      {
+        "UhdBinFile": "em1a/em1a_535.BIN",
+        "UhdTplFile": "em1a/em1a_536.TPL"
+      }
+    ]
+  }
+}

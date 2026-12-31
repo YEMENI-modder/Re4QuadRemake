@@ -1,0 +1,15 @@
+{
+  "ObjectModel": {
+    "_comment": "Garrador Armored/Blindado 1C0D",
+    "PathKey": "enemiesmodels",
+    "Type": "UHD",
+    "PackPathKey": "enemiesimagepack",
+    "PackFolder": "",
+    "UhdModelList": [
+      {
+        "UhdBinFile": "em1c/em1c_543.BIN",
+        "UhdTplFile": "em1c/em1c_544.TPL"
+      }
+    ]
+  }
+}

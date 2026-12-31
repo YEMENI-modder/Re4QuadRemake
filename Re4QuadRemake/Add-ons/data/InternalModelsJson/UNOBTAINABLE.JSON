@@ -1,0 +1,14 @@
+{
+  "ModelJson": {
+    "Modelkey": "UNOBTAINABLE",
+    "EnableBlend": false,
+    "EnableAlphaTest": false,
+    "AlphaValue": 0.0,
+    "PmdList": [
+      {
+        "Key": "data\\InternalModelsJson\\",
+        "Value": "UNOBTAINABLE.pmd"
+      }
+    ]
+  }
+}

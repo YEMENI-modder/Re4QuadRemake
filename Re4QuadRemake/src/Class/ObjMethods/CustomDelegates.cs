@@ -76,6 +76,10 @@ namespace Re4QuadExtremeEditor.src.Class.CustomDelegates
     // exclui objeto3D selecionado
     public delegate void RemoveLineID(ushort ID);
 
+    // bool
+    public delegate bool ReturnBool(ushort ID);
+    public delegate void SetBool(ushort ID, bool value);
+
     // color
     public delegate Color ReturnColor(ushort ID);
     public delegate void SetColor(ushort ID, Color value);

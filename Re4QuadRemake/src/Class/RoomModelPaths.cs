@@ -120,23 +120,28 @@ namespace Re4QuadExtremeEditor.src.Class
             if (modelSource == RoomModelLoadSource.SmdData)
             {
                 expectedFileNames = "0000.SMD";
-                expectedFolder = Path.Combine(gameDirectory ?? "(game folder not set)", "BIO4", "Data", roomFolderName);
+                expectedFolder = Path.Combine(gameDirectory ?? Lang.T("(game folder not set)"), "BIO4", "Data", roomFolderName);
+            }
+            else if (modelSource == RoomModelLoadSource.SmdSideLoadPlayer7z)
+            {
+                expectedFileNames = "0000.SMD";
+                expectedFolder = Path.Combine(gameDirectory ?? Lang.T("(game folder not set)"), "BIO4", "SideLoad", "Room", roomFolderName);
             }
             else if (modelSource == RoomModelLoadSource.SmdStageRaz0r)
             {
                 expectedFileNames = "0000.SMD";
-                expectedFolder = Path.Combine(gameDirectory ?? "(game folder not set)", "FILES", "STAGE", roomFolderName);
+                expectedFolder = Path.Combine(gameDirectory ?? Lang.T("(game folder not set)"), "FILES", "STAGE", roomFolderName);
             }
             else if (modelSource == RoomModelLoadSource.Smd0000)
             {
                 expectedFileNames = "0000.SMD";
-                expectedFolder = Path.Combine(gameDirectory ?? "(game folder not set)", "BIO4", "ST" + firstDigit, roomFolderName)
-                    + "  (or ST" + Path.DirectorySeparatorChar + roomFolderName + " as fallback)";
+                expectedFolder = Path.Combine(gameDirectory ?? Lang.T("(game folder not set)"), "BIO4", "ST" + firstDigit, roomFolderName)
+                    + "  " + Lang.T("(or {0} as fallback)", "ST" + Path.DirectorySeparatorChar + roomFolderName);
             }
             else
             {
-                expectedFileNames = roomFolderName + "_004.SMD  (or " + roomFolderName + "_04.SMD)";
-                expectedFolder = Path.Combine(gameDirectory ?? "(game folder not set)", "BIO4", "ST" + firstDigit, roomFolderName);
+                expectedFileNames = roomFolderName + "_004.SMD  " + Lang.T("(or {0})", roomFolderName + "_04.SMD");
+                expectedFolder = Path.Combine(gameDirectory ?? Lang.T("(game folder not set)"), "BIO4", "ST" + firstDigit, roomFolderName);
             }
 
             return string.Format(
@@ -288,6 +293,34 @@ namespace Re4QuadExtremeEditor.src.Class
         }
 
         /// <summary>
+        /// Resolves the .SMD path for "Load from BIO4\SideLoad\Room\rXXX\ - Player7z": [GAME]\BIO4\SideLoad\Room\Rxxx\0000.SMD
+        /// </summary>
+        public static string ResolveSmdSideLoadPlayer7zPath(string gameDirectory, string roomKey)
+        {
+            return ResolveSideLoadPlayer7zFile(gameDirectory, roomKey, "0000.SMD");
+        }
+
+        private static string ResolveSideLoadPlayer7zFile(string gameDirectory, string roomKey, string fileName)
+        {
+            string roomNumber = ExtractRoomKeyBody(roomKey);
+            if (string.IsNullOrEmpty(gameDirectory) || !Directory.Exists(gameDirectory) || roomNumber == null)
+            {
+                return null;
+            }
+
+            string bio4 = FindDirectoryCaseInsensitive(gameDirectory, "BIO4");
+            if (bio4 == null) { return null; }
+            string sideLoad = FindDirectoryCaseInsensitive(bio4, "SideLoad");
+            if (sideLoad == null) { return null; }
+            string roomParent = FindDirectoryCaseInsensitive(sideLoad, "Room");
+            if (roomParent == null) { return null; }
+            string roomDir = FindDirectoryCaseInsensitive(roomParent, "R" + roomNumber);
+            if (roomDir == null) { return null; }
+
+            return FindFileCaseInsensitive(roomDir, fileName);
+        }
+
+        /// <summary>
         /// Resolves the .SMX path that matches a given .SMD load source. SMX is optional: if
         /// no matching file is found, this returns null and the caller (RoomSmdLoader) simply
         /// skips SMX-driven behavior (FaceCulling/AlphaHierarchy/OpacityHierarchy default values),
@@ -308,6 +341,11 @@ namespace Re4QuadExtremeEditor.src.Class
             }
 
             string roomFolderName = "R" + roomNumber;
+
+            if (modelSource == Enums.RoomModelLoadSource.SmdSideLoadPlayer7z)
+            {
+                return ResolveSideLoadPlayer7zFile(gameDirectory, roomKey, "0000.SMX");
+            }
 
             // SmdStageRaz0r lives entirely outside "BIO4" (FILES\STAGE\Rxxx\...), so it's handled
             // separately before the BIO4 lookup below.
@@ -387,14 +425,15 @@ namespace Re4QuadExtremeEditor.src.Class
         }
 
         /// <summary>
-        /// Resolves the ImagePackHD .pack path for a room:
-        /// [GAME]\BIO4\ImagePackHD\4400XXXX.pack
+        /// Resolves the ImagePackHD texture pack path for a room:
+        /// [GAME]\BIO4\ImagePackHD\4400XXXX.{pack|yz2}
         /// where XXXX is the room number as a fixed 4-digit hex string (e.g. r100 -> 0100, r11b -> 011B).
         ///
-        /// If the plain .pack isn't found, falls back to the same file name with ".lfs" appended
-        /// (e.g. 4400XXXX.pack.lfs) and converts it in place via Tools\Re4lfs.exe (run hidden, no
-        /// console window), then returns the resulting .pack path. This mirrors NewAge's LFS
-        /// packaging without requiring the user to run the conversion manually.
+        /// Tries, in order: .pack, .pack.lfs (unpacked by Re4LfsConverter, no
+        /// console window), .yz2, .yz2.lfs (same extraction). .pack and .yz2 are the same binary
+        /// layout - JADERLINK's own NewAge packing tool can output either one - so this covers a
+        /// room's pack shipped under either extension without requiring a manual conversion.
+        /// See Re4LfsConverter.ResolvePackOrYz2 for the shared fallback-chain logic.
         /// </summary>
         public static string ResolveImagePackHDPath(string gameDirectory, string roomKey)
         {
@@ -405,24 +444,15 @@ namespace Re4QuadExtremeEditor.src.Class
             }
 
             string bio4 = FindDirectoryCaseInsensitive(gameDirectory, "BIO4");
-            if (bio4 == null) { return null; }
-
-            string packDir = FindDirectoryCaseInsensitive(bio4, "ImagePackHD");
-            if (packDir == null) { return null; }
+            string packDir = bio4 == null ? null : FindDirectoryCaseInsensitive(bio4, "ImagePackHD");
 
             // roomNumber may contain hex letters already (e.g. "11b"); pad to 4 hex digits.
             string hexPart = roomNumber.ToUpperInvariant().PadLeft(4, '0');
-            string packFileName = "4400" + hexPart + ".pack";
+            string baseFileName = "4400" + hexPart;
 
-            string packFile = FindFileCaseInsensitive(packDir, packFileName);
-            if (packFile != null) { return packFile; }
-
-            // fallback: same name + ".lfs" (e.g. 4400XXXX.pack.lfs), converted via Tools\Re4lfs.exe
-            string lfsFileName = packFileName + ".lfs";
-            string lfsFile = FindFileCaseInsensitive(packDir, lfsFileName);
-            if (lfsFile == null) { return null; }
-
-            return Re4LfsConverter.ConvertAndGetPackPath(lfsFile);
+            uint id;
+            return Re4LfsConverter.ResolvePackOrYz2(packDir, baseFileName, FindFileCaseInsensitive)
+                ?? (uint.TryParse(baseFileName, System.Globalization.NumberStyles.HexNumber, null, out id) ? PackFiles.Fallbacks(id).FirstOrDefault() : null);
         }
     }
 }

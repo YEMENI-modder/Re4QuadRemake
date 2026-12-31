@@ -1,0 +1,15 @@
+{
+  "ObjectModel": {
+    "_comment": "Hunter, unused 0600",
+    "PathKey": "enemiesmodels",
+    "Type": "UHD",
+    "PackPathKey": "enemiesimagepack",
+    "PackFolder": "",
+    "UhdModelList": [
+      {
+        "UhdBinFile": "em06/em06_000.BIN",
+        "UhdTplFile": "em06/em06_001.TPL"
+      }
+    ]
+  }
+}

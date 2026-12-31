@@ -1,0 +1,15 @@
+{
+  "ObjectModel": {
+    "_comment": "Truck driving by ganado",
+    "PathKey": "enemiesmodels",
+    "Type": "UHD",
+    "PackPathKey": "enemiesimagepack",
+    "PackFolder": "",
+    "UhdModelList": [
+      {
+        "UhdBinFile": "em3b/em3b_000.BIN",
+        "UhdTplFile": "em3b/em3b_001.TPL"
+      }
+    ]
+  }
+}

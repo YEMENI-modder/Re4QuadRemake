@@ -1,0 +1,15 @@
+{
+  "ObjectModel": {
+    "_comment": "Salazar Tentaculo",
+    "PathKey": "enemiesmodels",
+    "Type": "UHD",
+    "PackPathKey": "enemiesimagepack",
+    "PackFolder": "",
+    "UhdModelList": [
+      {
+        "UhdBinFile": "em38/em38_001.BIN",
+        "UhdTplFile": "em38/em38_004.TPL"
+      }
+    ]
+  }
+}

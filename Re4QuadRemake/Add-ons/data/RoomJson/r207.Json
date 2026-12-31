@@ -1,0 +1,28 @@
+{
+  "RoomJson": {
+    "JsonName": "r207.Json",
+    "RoomFolder": "r207\\",
+    "PmdList": [
+      "r207_013.pmd",
+      "r207_012.pmd",
+      "r207_011.pmd",
+      "r207_010.pmd",
+      "r207_009.pmd",
+      "r207_008.pmd",
+      "r207_007.pmd",
+      "r207_006.pmd",
+      "r207_005.pmd",
+      "r207_004.pmd",
+      "r207_003.pmd",
+      "r207_002.pmd",
+      "r207_001.pmd",
+      "r207_000.pmd"
+    ],
+    "BlackListTextures": [
+      "r201_017.tga",
+      "h_024.tga",
+      "2kaikage1.tga"
+    ],
+    "FixPmds": []
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "ObjectModel": {
+    "_comment": "Caballero Grey Axe",
+    "PathKey": "enemiesmodels",
+    "Type": "UHD",
+    "PackPathKey": "enemiesimagepack",
+    "PackFolder": "",
+    "UhdModelList": [
+      {
+        "UhdBinFile": "em3c/em3c_001.BIN",
+        "UhdTplFile": "em3c/em3c_002.TPL"
+      },
+      {
+        "UhdBinFile": "em3c/em3c_003.BIN",
+        "UhdTplFile": "em3c/em3c_002.TPL"
+      },
+      {
+        "UhdBinFile": "em3c/em3c_008.BIN",
+        "UhdTplFile": "em3c/em3c_009.TPL"
+      }
+    ]
+  }
+}

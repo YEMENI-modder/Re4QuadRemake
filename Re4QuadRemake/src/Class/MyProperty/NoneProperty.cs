@@ -11,26 +11,26 @@ namespace Re4QuadExtremeEditor.src.Class.MyProperty
 {
     public class NoneProperty : GenericProperty
     {
-        [CategoryAttribute("Info")]
+        [TextCategory("Info")]
         [DescriptionAttribute("")]
         [DisplayNameAttribute("Re4 Quad Extreme Editor [Remake]")]
         [DefaultValueAttribute(null)]
         [ReadOnlyAttribute(true)]
         [BrowsableAttribute(true)]
-        public string Version { get => "Version: 1.0.1.0"; }
+        public string Version { get => Lang.T("Version:") + " 2.0.0.0"; }
 
-        [CategoryAttribute("Info")]
+        [TextCategory("Info")]
         [DescriptionAttribute("")]
         [DisplayNameAttribute("OpenGL")]
         [DefaultValueAttribute(null)]
         [ReadOnlyAttribute(true)]
         [BrowsableAttribute(true)]
-        public string OpenGLVersion { get => "Version: " + Globals.OpenGLVersion; }
+        public string OpenGLVersion { get => Lang.T("Version:") + " " + Globals.OpenGLVersion; }
 
 
-        [CategoryAttribute("Info")]
+        [TextCategory("Info")]
         [DescriptionAttribute("")]
-        [DisplayNameAttribute("OpenGL Mode")]
+        [SldName("OpenGL Mode")]
         [DefaultValueAttribute(null)]
         [ReadOnlyAttribute(true)]
         [BrowsableAttribute(true)]
@@ -38,11 +38,11 @@ namespace Re4QuadExtremeEditor.src.Class.MyProperty
             {
                 if (Globals.UseOldGL)
                 {
-                    return "Using Old OpenGL";
+                    return Lang.T("Using Old OpenGL");
                 }
                 else 
                 {
-                    return "Using Modern OpenGL";
+                    return Lang.T("Using Modern OpenGL");
                 }
             
             }}
@@ -52,7 +52,7 @@ namespace Re4QuadExtremeEditor.src.Class.MyProperty
 
         [CategoryAttribute("JADERLINK")]
         [DescriptionAttribute("")]
-        [DisplayNameAttribute("Tool created by:")]
+        [SldName("Tool created by:")]
         [DefaultValueAttribute(null)]
         [ReadOnlyAttribute(true)]
         [BrowsableAttribute(true)]

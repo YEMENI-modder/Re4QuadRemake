@@ -1,0 +1,15 @@
+{
+  "ObjectModel": {
+    "_comment": "Salazar Carapassa",
+    "PathKey": "enemiesmodels",
+    "Type": "UHD",
+    "PackPathKey": "enemiesimagepack",
+    "PackFolder": "",
+    "UhdModelList": [
+      {
+        "UhdBinFile": "em38/em38_003.BIN",
+        "UhdTplFile": "em38/em38_004.TPL"
+      }
+    ]
+  }
+}

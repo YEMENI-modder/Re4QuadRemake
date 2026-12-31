@@ -1,0 +1,73 @@
+{
+  "RoomJson": {
+    "JsonName": "r102.Json",
+    "RoomFolder": "r102\\",
+    "PmdList": [
+      "r102_042.pmd",
+      "r102_041.pmd",
+      "r102_040.pmd",
+      "r102_039.pmd",
+      "r102_038.pmd",
+      "r102_037.pmd",
+      "r102_036.pmd",
+      "r102_035.pmd",
+      "r102_034.pmd",
+      "r102_030.pmd",
+      "r102_029.pmd",
+      "r102_027.pmd",
+      "r102_026.pmd",
+      "r102_024.pmd",
+      "r102_023.pmd",
+      "r102_022.pmd",
+      "r102_021.pmd",
+      "r102_019.pmd",
+      "r102_018.pmd",
+      "r102_017.pmd",
+      "r102_016.pmd",
+      "r102_002.pmd",
+      "r102_015.pmd",
+      "r102_014.pmd",
+      "r102_013.pmd",
+      "r102_012.pmd",
+      "r102_011.pmd",
+      "r102_010.pmd",
+      "r102_009.pmd",
+      "r102_008.pmd",
+      "r102_007.pmd",
+      "r102_006.pmd",
+      "r102_005.pmd",
+      "r102_004.pmd",
+      "r102_003.pmd",
+      "r102_001.pmd",
+      "r102_000.pmd",
+      "r102_020.pmd",
+      "r102_033.pmd",
+      "r102_025.pmd",
+      "r102_031.pmd",
+      "r102_032.pmd",
+      "r102_028.pmd"
+    ],
+    "BlackListTextures": [
+      "sikakukage.tga",
+      "kabe_kage05.tga",
+      "kabe_kage04.tga",
+      "kabe_kage06.tga",
+      "kabe_kage02b.tga",
+      "kabe_kage01b.tga",
+      "yuka_kage02.tga",
+      "houseA_yuka02.tga",
+      "houseA_kabeA.tga",
+      "houseA_kabeB.tga",
+      "houseA_kabeC.tga",
+      "houseA_kabeD.tga"
+    ],
+    "FixPmds": [
+      {
+        "Key": "r102_034.pmd",
+        "Rotation": "[0.0,-0.436332315,0.0]",
+        "Position": "[0.0,0.0,0.0]",
+        "Scale": "[1.0,1.0,1.0]"
+      }
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "ObjectModel": {
+    "_comment": "SW Saddler no transformado 3F00",
+    "PathKey": "enemiesmodels",
+    "Type": "UHD",
+    "PackPathKey": "enemiesimagepack",
+    "PackFolder": "",
+    "UhdModelList": [
+      {
+        "UhdBinFile": "em3f/em3f_004.BIN",
+        "UhdTplFile": "em3f/em3f_001.TPL"
+      },
+      {
+        "UhdBinFile": "em3f/em3f_005.BIN",
+        "UhdTplFile": "em3f/em3f_001.TPL"
+      },
+      {
+        "UhdBinFile": "em3f/em3f_006.BIN",
+        "UhdTplFile": "em3f/em3f_001.TPL"
+      },
+      {
+        "UhdBinFile": "em3f/em3f_007.BIN",
+        "UhdTplFile": "em3f/em3f_001.TPL"
+      }
+    ]
+  }
+}

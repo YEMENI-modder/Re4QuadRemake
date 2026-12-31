@@ -1,0 +1,27 @@
+{
+  "ObjectModel": {
+    "_comment": "Don Manuel Chaqueta de Leon (Especial) 441A",
+    "PathKey": "enemiesmodels",
+    "Type": "UHD",
+    "PackPathKey": "enemiesimagepack",
+    "PackFolder": "",
+    "UhdModelList": [
+      {
+        "UhdBinFile": "em44/em44_444.BIN",
+        "UhdTplFile": "em44/em44_469.TPL"
+      },
+      {
+        "UhdBinFile": "em44/em44_449.BIN",
+        "UhdTplFile": "em44/em44_469.TPL"
+      },
+      {
+        "UhdBinFile": "em44/em44_468.BIN",
+        "UhdTplFile": "em44/em44_469.TPL"
+      },
+      {
+        "UhdBinFile": "em44/em44_470.BIN",
+        "UhdTplFile": "em44/em44_698.TPL"
+      }
+    ]
+  }
+}

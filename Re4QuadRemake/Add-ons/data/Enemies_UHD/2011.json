@@ -1,0 +1,27 @@
+{
+  "ObjectModel": {
+    "_comment": "Soldier (Soldado) 2011",
+    "PathKey": "enemiesmodels",
+    "Type": "UHD",
+    "PackPathKey": "enemiesimagepack",
+    "PackFolder": "",
+    "UhdModelList": [
+      {
+        "UhdBinFile": "em20/em20_555.BIN",
+        "UhdTplFile": "em20/em20_556.TPL"
+      },
+      {
+        "UhdBinFile": "em20/em20_560.BIN",
+        "UhdTplFile": "em20/em20_556.TPL"
+      },
+      {
+        "UhdBinFile": "em20/em20_564.BIN",
+        "UhdTplFile": "em20/em20_556.TPL"
+      },
+      {
+        "UhdBinFile": "em20/em20_585.BIN",
+        "UhdTplFile": "em20/em20_586.TPL"
+      }
+    ]
+  }
+}

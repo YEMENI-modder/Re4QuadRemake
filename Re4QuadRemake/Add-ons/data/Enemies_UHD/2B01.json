@@ -1,0 +1,19 @@
+{
+  "ObjectModel": {
+    "_comment": "Gigante con mascara 2B01",
+    "PathKey": "enemiesmodels",
+    "Type": "UHD",
+    "PackPathKey": "enemiesimagepack",
+    "PackFolder": "",
+    "UhdModelList": [
+      {
+        "UhdBinFile": "em2b/em2b_004.BIN",
+        "UhdTplFile": "em2b/em2b_006.TPL"
+      },
+      {
+        "UhdBinFile": "em2b/em2b_005.BIN",
+        "UhdTplFile": "em2b/em2b_006.TPL"
+      }
+    ]
+  }
+}

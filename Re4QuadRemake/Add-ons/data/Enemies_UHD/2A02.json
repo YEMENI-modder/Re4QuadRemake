@@ -1,0 +1,15 @@
+{
+  "ObjectModel": {
+    "_comment": "Mina (Trampa) FLASHES 2A02",
+    "PathKey": "enemiesmodels",
+    "Type": "UHD",
+    "PackPathKey": "enemiesimagepack",
+    "PackFolder": "",
+    "UhdModelList": [
+      {
+        "UhdBinFile": "em2a/em2a_004.BIN",
+        "UhdTplFile": "em2a/em2a_005.TPL"
+      }
+    ]
+  }
+}

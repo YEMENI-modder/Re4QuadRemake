@@ -1,0 +1,38 @@
+{
+  "ModelJson": {
+    "Modelkey": "em1800",
+    "EnableBlend": false,
+    "EnableAlphaTest": false,
+    "AlphaValue": 0.0,
+    "PmdList": [
+      {
+        "Key": "em\\em18\\",
+        "Value": "em1800.pmd"
+      },
+      {
+        "Key": "em\\em18\\",
+        "Value": "em1801.pmd"
+      },
+      {
+        "Key": "em\\em18\\",
+        "Value": "em1802.pmd"
+      },
+      {
+        "Key": "em\\em18\\",
+        "Value": "em1803.pmd"
+      },
+      {
+        "Key": "em\\em18\\",
+        "Value": "em1804.pmd"
+      },
+      {
+        "Key": "em\\em18\\",
+        "Value": "em18lh00.pmd"
+      },
+      {
+        "Key": "em\\em18\\",
+        "Value": "em18rh00.pmd"
+      }
+    ]
+  }
+}

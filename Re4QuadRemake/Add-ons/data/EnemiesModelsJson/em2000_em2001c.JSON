@@ -1,0 +1,26 @@
+{
+  "ModelJson": {
+    "Modelkey": "em2000_em2001c",
+    "EnableBlend": false,
+    "EnableAlphaTest": false,
+    "AlphaValue": 0.0,
+    "PmdList": [
+      {
+        "Key": "em\\em20\\",
+        "Value": "em2000.pmd"
+      },
+      {
+        "Key": "em\\em20\\",
+        "Value": "em2001c.pmd"
+      },
+      {
+        "Key": "em\\em1e\\",
+        "Value": "em1elh00.pmd"
+      },
+      {
+        "Key": "em\\em1e\\",
+        "Value": "em1erh00.pmd"
+      }
+    ]
+  }
+}

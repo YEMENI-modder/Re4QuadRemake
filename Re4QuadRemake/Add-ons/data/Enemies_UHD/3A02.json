@@ -1,0 +1,15 @@
+{
+  "ObjectModel": {
+    "_comment": "Robot Mina",
+    "PathKey": "enemiesmodels",
+    "Type": "UHD",
+    "PackPathKey": "enemiesimagepack",
+    "PackFolder": "",
+    "UhdModelList": [
+      {
+        "UhdBinFile": "em3a/em3a_007.BIN",
+        "UhdTplFile": "em3a/em3a_008.TPL"
+      }
+    ]
+  }
+}

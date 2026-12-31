@@ -1,0 +1,23 @@
+{
+  "ObjectModel": {
+    "_comment": "Saddler 3100ALL",
+    "PathKey": "enemiesmodels",
+    "Type": "UHD",
+    "PackPathKey": "enemiesimagepack",
+    "PackFolder": "",
+    "UhdModelList": [
+      {
+        "UhdBinFile": "em31/em31_000.BIN",
+        "UhdTplFile": "em31/em31_003.TPL"
+      },
+      {
+        "UhdBinFile": "em31/em31_001.BIN",
+        "UhdTplFile": "em31/em31_003.TPL"
+      },
+      {
+        "UhdBinFile": "em31/em31_004.BIN",
+        "UhdTplFile": "em31/em31_003.TPL"
+      }
+    ]
+  }
+}

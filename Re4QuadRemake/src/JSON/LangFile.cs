@@ -86,10 +86,21 @@ namespace Re4QuadExtremeEditor.src.JSON
             entry["EtcModel"] = EtcModel;
             entry["Item"] = Item;
             entry["Room"] = Room;
+            entry["Strings"] = JObject.FromObject(Lang.Strings);
+            JObject Player7z = new JObject();
+            foreach (var item in Player7zHelp.Fields) Player7z[item.Key] = Player7zHelp.Text(item.Key);
+            entry["Player7z"] = Player7z;
 
             JObject o = new JObject();
             o["Lang"] = entry;
             try { File.WriteAllText(filename, o.ToString()); } catch (Exception) { }
+        }
+
+        private static void ReadTexts(JObject from, Dictionary<string, string> to)
+        {
+            to.Clear();
+            if (from == null) return;
+            foreach (var item in from) if (to != Lang.Strings || Lang.FitsPlaces(item.Key, item.Value.ToString())) to[item.Key] = item.Value.ToString();
         }
 
         public static void parseLang(string filename)
@@ -105,6 +116,9 @@ namespace Re4QuadExtremeEditor.src.JSON
                 {
                     JObject oLang = (JObject)o["Lang"];
                     
+                    ReadTexts(oLang["Strings"] as JObject, Lang.Strings);
+                    ReadTexts(oLang["Player7z"] as JObject, Lang.Player7z);
+
                     if (oLang["eLang"] != null)
                     {
                         JObject eLangJSON = (JObject)oLang["eLang"];
@@ -114,7 +128,8 @@ namespace Re4QuadExtremeEditor.src.JSON
                             try { e = (eLang)Enum.Parse((typeof(eLang)), item.Key); } catch (Exception) { }
                             if (e != eLang.Null)
                             {
-                                Lang.SetText(e, item.Value.ToString());
+                                string english;
+                                if (!Lang.Text.TryGetValue(e, out english) || Lang.FitsPlaces(english, item.Value.ToString())) Lang.SetText(e, item.Value.ToString());
                             }
                         }
                     }
@@ -128,7 +143,8 @@ namespace Re4QuadExtremeEditor.src.JSON
                             try { a = (aLang)Enum.Parse((typeof(aLang)), item.Key); } catch (Exception) { }
                             if (a != aLang.Null)
                             {
-                                Lang.SetAttributeText(a, item.Value.ToString());
+                                string english;
+                                if (!Lang.AttributeText.TryGetValue(a, out english) || Lang.FitsPlaces(english, item.Value.ToString())) Lang.SetAttributeText(a, item.Value.ToString());
                             }
                         }
                     }

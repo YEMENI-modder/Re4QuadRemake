@@ -12,6 +12,18 @@ using Re4QuadExtremeEditor.src.Class.SMX;
 namespace Re4QuadExtremeEditor.src.Class
 {
     /// <summary>
+    /// Placement of one SMD object as the game sees it (cObjScr: pos_94 / ang_A0 / scale_AC, set by SmdSetParam from the SMD line).
+    /// The game stores these objects in scrObjTbl[WorkNo], where WorkNo is the SMD line byte +0x27 (= SmxID here); a LIT light with
+    /// Parent 02 finds its parent with SmdGetGroupObjPtr(low 16 bits of ParentNo). Raw game units, not divided by 100.
+    /// </summary>
+    public sealed class SmdObjectPose
+    {
+        public float PosX, PosY, PosZ;
+        public float AngX, AngY, AngZ;
+        public float ScaleX = 1f, ScaleY = 1f, ScaleZ = 1f;
+    }
+
+    /// <summary>
     /// Loads a room's 3D model from a .SMD file (RE4 UHD "NewAge" format) and its matching
     /// ImagePackHD .pack texture pack, producing the same Room.MeshData layout used by the
     /// existing Xcar/PMD pipeline so it can be rendered with the same shader/GL code.
@@ -96,6 +108,12 @@ namespace Re4QuadExtremeEditor.src.Class
     /// </summary>
     public static class RoomSmdLoader
     {
+        /// <summary>
+        /// SMD object poses (key = SmxID / WorkNo, first line wins like scrObjTbl) of the last Load() call made on THIS thread.
+        /// Room copies it right after Load(). Lines with WorkNo 0xFF (none) or 0xFE (not registered) are skipped.
+        /// </summary>
+        [ThreadStatic] public static Dictionary<int, SmdObjectPose> LastObjectPoses;
+
         // NOTE: unlike Xcar/PMD (which multiplies by ExtraScale=10 in Room.LoadFromXcar,
         // compensated by an unknown-to-us PMD skeleton scale factor baked into the .PMD files),
         // AEV/ETS/EMI/etc. objects in this editor are drawn via "mPosition" shader uniforms with
@@ -152,20 +170,40 @@ namespace Re4QuadExtremeEditor.src.Class
                 return result;
             }
 
-            List<SmxRaw> rawEntries;
-            using (FileStream fs = File.OpenRead(smxPath))
+            List<byte[]> fileLines;
+            using (FileStream fs = new FileStream(smxPath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete))
             {
-                List<byte[]> lines = SmxRawExtract.Extract(fs);
-                rawEntries = SmxRawExtract.ToSmx(lines, isPs2);
+                fileLines = SmxRawExtract.Extract(fs);
             }
+            return BuildSmxEntries(fileLines, isPs2);
+        }
+
+        private static float SafeFloat(float v)
+        {
+            return (float.IsNaN(v) || float.IsInfinity(v)) ? 0f : v;
+        }
+
+        /// <summary>
+        /// Turns raw 144-byte SMX records into the SMX_ID-indexed entries the room uses. Public so the SMX editor can apply
+        /// edited records to the room that is already loaded (no reload needed).
+        /// </summary>
+        public static Dictionary<int, SmxEntry> BuildSmxEntries(List<byte[]> fileLines, bool isPs2 = false)
+        {
+            Dictionary<int, SmxEntry> result = new Dictionary<int, SmxEntry>();
+            List<SmxRaw> rawEntries = SmxRawExtract.ToSmx(fileLines, isPs2);
 
             for (int i = 0; i < rawEntries.Count; i++)
             {
                 SmxRaw raw = rawEntries[i];
 
+                // The game (smxInit) looks the record up by its ModelNo (byte 0 of the record = UseSMXID), taking the first match,
+                // not by the record's position in the file.
+                int key = raw.UseSMXID;
+                if (result.ContainsKey(key)) { continue; }
+
                 SmxEntry entry = new SmxEntry
                 {
-                    SMX_ID = i,
+                    SMX_ID = key,
                     OpacityHierarchy = raw.OpacityHierarchy,
                     AlphaHierarchy = raw.AlphaHierarchy
                 };
@@ -183,11 +221,45 @@ namespace Re4QuadExtremeEditor.src.Class
                     color = new Vector4(1f, 1f, 1f, 1f);
                 }
                 entry.SmxColor = color;
+                entry.LightSwitch = raw.LightSwitch;
+                entry.Flags = raw.Flags;
 
-                result[i] = entry;
+                // motion (View > SMX Options > Enable Swing And rot And Tex movement)
+                entry.Mode = raw.Mode;
+                entry.TexMoveU = SafeFloat(raw.TextureMovement_X);
+                entry.TexMoveV = SafeFloat(raw.TextureMovement_Y);
+                entry.RotationSpeed = new Vector3(SafeFloat(raw.RotationSpeed_X), SafeFloat(raw.RotationSpeed_Y), SafeFloat(raw.RotationSpeed_Z));
+                entry.Swing = raw.Mode == 2
+                    ? new float[] { SafeFloat(raw.Swing0), SafeFloat(raw.Swing1), SafeFloat(raw.Swing2), SafeFloat(raw.Swing3), SafeFloat(raw.Swing4),
+                                    SafeFloat(raw.Swing5), SafeFloat(raw.Swing6), SafeFloat(raw.Swing7), SafeFloat(raw.Swing8), SafeFloat(raw.Swing9),
+                                    SafeFloat(raw.SwingA), SafeFloat(raw.SwingB), SafeFloat(raw.SwingC) }
+                    : null;
+
+                result[key] = entry;
             }
 
             return result;
+        }
+
+        /// <summary>What the pack of the room does not have: images of another pack, or of the folders of the DLLs (PackFiles).</summary>
+        private static void LoadMissingTextures(UhdTPL tpl, string packPath, Dictionary<string, Bitmap> textures)
+        {
+            if (tpl == null || tpl.TplArray == null) return;
+            foreach (var pack in tpl.TplArray.Where(t => t != null).GroupBy(t => t.PackID))
+            {
+                foreach (string file in PackFiles.All(pack.Key))
+                {
+                    var missing = new HashSet<int>(pack.Select(t => (int)t.TextureID).Where(id => !textures.ContainsKey(pack.Key.ToString("X8") + "/" + id.ToString("D4"))));
+                    if (missing.Count == 0) break;
+                    if (string.Equals(file, packPath, StringComparison.OrdinalIgnoreCase)) continue;
+                    try
+                    {
+                        // the file name says which pack it is, the number inside can be another one
+                        foreach (var image in ImagePackHDLoader.LoadPack(file, missing)) textures[pack.Key.ToString("X8") + image.Key.Substring(8)] = image.Value;
+                    }
+                    catch (Exception) { }
+                }
+            }
         }
 
         /// <summary>
@@ -212,6 +284,7 @@ namespace Re4QuadExtremeEditor.src.Class
         {
             meshes = new List<Room.MeshData>();
             textures = new Dictionary<string, Bitmap>();
+            LastObjectPoses = null;
 
             if (string.IsNullOrEmpty(smdPath) || !File.Exists(smdPath))
             {
@@ -224,7 +297,7 @@ namespace Re4QuadExtremeEditor.src.Class
             int binAmount = 0;
             SMDLine[] smdLines;
 
-            using (FileStream fs = File.OpenRead(smdPath))
+            using (FileStream fs = new FileStream(smdPath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete))
             {
                 UhdSmdExtract extract = new UhdSmdExtract();
                 smdLines = extract.Extract(fs, out uhdBinDic, out uhdTpl, out smdMagic, ref binAmount, isPS4NS);
@@ -234,6 +307,23 @@ namespace Re4QuadExtremeEditor.src.Class
             {
                 return;
             }
+
+            // Poses of the SMD objects, for LIT lights with Parent 02 (see SmdObjectPose).
+            Dictionary<int, SmdObjectPose> objectPoses = new Dictionary<int, SmdObjectPose>();
+            foreach (SMDLine l in smdLines)
+            {
+                int workNo = l.SmxID;
+                if (workNo == 0xFF || workNo == 0xFE || objectPoses.ContainsKey(workNo)) { continue; }
+                objectPoses[workNo] = new SmdObjectPose
+                {
+                    PosX = l.positionX, PosY = l.positionY, PosZ = l.positionZ,
+                    AngX = l.angleX, AngY = l.angleY, AngZ = l.angleZ,
+                    ScaleX = l.scaleX == 0 ? 1f : l.scaleX,
+                    ScaleY = l.scaleY == 0 ? 1f : l.scaleY,
+                    ScaleZ = l.scaleZ == 0 ? 1f : l.scaleZ
+                };
+            }
+            LastObjectPoses = objectPoses;
 
             // SMX is optional: an empty dictionary here means every placement falls back to
             // DefaultSmxEntry() below, with no error and no change in program behavior otherwise.
@@ -262,6 +352,7 @@ namespace Re4QuadExtremeEditor.src.Class
                     textures[kv.Key] = kv.Value;
                 }
             }
+            LoadMissingTextures(uhdTpl, packPath, textures);
 
             // Step 1: decode every referenced BIN exactly once into local-space base meshes,
             // using NewAge's cumulative baseIndex scheme (LoadUhdBinModel.PopulateTreatedModel).
@@ -404,6 +495,17 @@ namespace Re4QuadExtremeEditor.src.Class
                         ? baseMesh.AlphaTexKey
                         : null;
                     mesh.faceCulling = smxEntry.FaceCulling;
+                    // Data for the "Show In game" LIT lighting (Re4Lit): which game object (SMD placement) this mesh
+                    // belongs to, where its origin is (game units), its SMX light select mask and material colour.
+                    mesh.smxId = line.SmxID;
+                    mesh.litObjectId = lineIndex;
+                    mesh.litHasObjectPos = true;
+                    mesh.litObjectPos = new Vector3(line.positionX, line.positionY, line.positionZ);
+                    mesh.litSelectMask = smxEntry.LightSwitch;
+                    mesh.litSmxFlags = smxEntry.Flags;
+                    mesh.litMaterial = new Vector3(smxEntry.SmxColor.X, smxEntry.SmxColor.Y, smxEntry.SmxColor.Z);
+                    mesh.litObjectAngle = new Vector3(line.angleX, line.angleY, line.angleZ); // initial rotation (radians), the animation starts from it
+                    Room.CopySmxMotion(mesh, smxEntry);
 
                     meshes.Add(mesh);
                     placementInfos.Add(new RoomRenderOrder.PlacementInfo

@@ -1,0 +1,15 @@
+{
+  "ObjectModel": {
+    "_comment": "Robot Volador",
+    "PathKey": "enemiesmodels",
+    "Type": "UHD",
+    "PackPathKey": "enemiesimagepack",
+    "PackFolder": "",
+    "UhdModelList": [
+      {
+        "UhdBinFile": "em3a/em3a_001.BIN",
+        "UhdTplFile": "em3a/em3a_002.TPL"
+      }
+    ]
+  }
+}

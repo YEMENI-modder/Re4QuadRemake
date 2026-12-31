@@ -1,0 +1,23 @@
+{
+  "ObjectModel": {
+    "_comment": "Project U3 3200",
+    "PathKey": "enemiesmodels",
+    "Type": "UHD",
+    "PackPathKey": "enemiesimagepack",
+    "PackFolder": "",
+    "UhdModelList": [
+      {
+        "UhdBinFile": "em32/em32_000.BIN",
+        "UhdTplFile": "em32/em32_001.TPL"
+      },
+      {
+        "UhdBinFile": "em32/em32_002.BIN",
+        "UhdTplFile": "em32/em32_001.TPL"
+      },
+      {
+        "UhdBinFile": "em32/em32_003.BIN",
+        "UhdTplFile": "em32/em32_001.TPL"
+      }
+    ]
+  }
+}

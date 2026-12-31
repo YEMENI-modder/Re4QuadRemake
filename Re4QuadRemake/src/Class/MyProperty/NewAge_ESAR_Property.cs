@@ -29,6 +29,7 @@ namespace Re4QuadExtremeEditor.src.Class.MyProperty
         private EsarFileFormat esarFileFormat = EsarFileFormat.NULL;
 
         private NewAge_ESAR_Methods Methods = null;
+        private LineBytes bytes = null;
 
         public override ushort GetInternalID()
         {
@@ -83,6 +84,7 @@ namespace Re4QuadExtremeEditor.src.Class.MyProperty
             this.InternalID = InternalID;
             this.updateMethods = updateMethods;
             this.Methods = Methods;
+            bytes = new LineBytes(() => Methods.ReturnLine(InternalID), line => Methods.SetLine(InternalID, line));
 
             esarFileFormat = Methods.GetEsarFileFormat();
 
@@ -104,26 +106,30 @@ namespace Re4QuadExtremeEditor.src.Class.MyProperty
             SetFloatType(Globals.PropertyGridUseHexFloat);
             SetTriggerZoneDescription(0x04);
             SetPropertyTexts();
+            ApplyVisibility();
+        }
+
+        private void ApplyVisibility()
+        {
+            bool sar = esarFileFormat == EsarFileFormat.SAR;
+            foreach (string name in new string[] { nameof(LeonLight), nameof(PartnerLight), nameof(EnemyLight), nameof(LightPower) })
+            {
+                ChangePropertyIsBrowsable(name, sar);
+            }
+            foreach (string name in new string[] { nameof(AreaNumber), nameof(LinkedEffects), nameof(Indoor) })
+            {
+                ChangePropertyIsBrowsable(name, !sar);
+            }
         }
 
 
         #region Category Ids
-        private const int CategoryID_UnderDevelopment = 0;
         private const int CategoryID_InternalLineID = 1;
         private const int CategoryID_LineArray = 2;
         private const int CategoryID_ESAR = 11;
         #endregion
 
         #region firt propertys
-
-        [CustomCategory(aLang.UnderDevelopment_Category)]
-        [CustomDisplayName(aLang.UnderDevelopment_DisplayName)]
-        [CustomDescription(aLang.UnderDevelopment_Description)]
-        [DefaultValue(null)]
-        [ReadOnly(true)]
-        [Browsable(true)]
-        [DynamicTypeDescriptor.Id(0, CategoryID_UnderDevelopment)]
-        public string UnderDevelopment { get => Lang.GetAttributeText(aLang.UnderDevelopment_Value); }
 
         [CustomCategory(aLang.NewAge_InternalLineIDCategory)]
         [CustomDisplayName(aLang.NewAge_InternalLineIDDisplayName)]
@@ -150,6 +156,8 @@ namespace Re4QuadExtremeEditor.src.Class.MyProperty
             get => Methods.ReturnLine(InternalID);
             set
             {
+                if (value == null) return;
+
                 //sar
                 byte[] _set = new byte[216];
                 byte[] insert = value.Take(216).ToArray();
@@ -160,13 +168,140 @@ namespace Re4QuadExtremeEditor.src.Class.MyProperty
                     insert = value.Take(152).ToArray();
                 }
 
-                Line.CopyTo(_set, 0);
+                byte[] current = Methods.ReturnLine(InternalID) ?? new byte[_set.Length];
+                current.CopyTo(_set, 0);
                 insert.CopyTo(_set, 0);
                 Methods.SetLine(InternalID, _set);
 
                 updateMethods.UpdateMoveObjSelection();
                 updateMethods.UpdateOrbitCamera();
                 updateMethods.UpdateGL();
+            }
+        }
+
+        #endregion
+
+        #region game fields (from bio4.exe 1.0.6)
+
+        [CustomCategory(aLang.SAR_Category)]
+        [CustomDisplayName(aLang.SAR_LeonLight_DisplayName)]
+        [CustomDescription(aLang.SAR_LeonLight_Description)]
+        [TypeConverter(typeof(DecNumberTypeConverter))]
+        [DecNumber()]
+        [DefaultValue(null)]
+        [ReadOnly(false)]
+        [Browsable(true)]
+        [AllowInMultiSelect()]
+        [DynamicTypeDescriptor.Id(3000, CategoryID_ESAR)]
+        public byte LeonLight
+        {
+            get => bytes.Byte(0x02);
+            set
+            {
+                bytes.Set(0x02, value);
+            }
+        }
+
+        [CustomCategory(aLang.SAR_Category)]
+        [CustomDisplayName(aLang.SAR_PartnerLight_DisplayName)]
+        [CustomDescription(aLang.SAR_PartnerLight_Description)]
+        [TypeConverter(typeof(DecNumberTypeConverter))]
+        [DecNumber()]
+        [DefaultValue(null)]
+        [ReadOnly(false)]
+        [Browsable(true)]
+        [AllowInMultiSelect()]
+        [DynamicTypeDescriptor.Id(3010, CategoryID_ESAR)]
+        public byte PartnerLight
+        {
+            get => bytes.Byte(0x39);
+            set
+            {
+                bytes.Set(0x39, value);
+            }
+        }
+
+        [CustomCategory(aLang.SAR_Category)]
+        [CustomDisplayName(aLang.SAR_EnemyLight_DisplayName)]
+        [CustomDescription(aLang.SAR_EnemyLight_Description)]
+        [TypeConverter(typeof(DecNumberTypeConverter))]
+        [DecNumber()]
+        [DefaultValue(null)]
+        [ReadOnly(false)]
+        [Browsable(true)]
+        [AllowInMultiSelect()]
+        [DynamicTypeDescriptor.Id(3020, CategoryID_ESAR)]
+        public byte EnemyLight
+        {
+            get => bytes.Byte(0x03);
+            set
+            {
+                bytes.Set(0x03, value);
+            }
+        }
+
+        [CustomCategory(aLang.SAR_Category)]
+        [CustomDisplayName(aLang.SAR_LightPower_DisplayName)]
+        [CustomDescription(aLang.SAR_LightPower_Description)]
+        [TypeConverter(typeof(DecNumberTypeConverter))]
+        [DecNegativeNumber()]
+        [DefaultValue(null)]
+        [ReadOnly(false)]
+        [Browsable(true)]
+        [AllowInMultiSelect()]
+        [DynamicTypeDescriptor.Id(3030, CategoryID_ESAR)]
+        public sbyte LightPower
+        {
+            get => bytes.Sbyte(0x38);
+            set
+            {
+                bytes.Set(0x38, value);
+            }
+        }
+
+        [CustomCategory(aLang.EAR_Category)]
+        [CustomDisplayName(aLang.EAR_AreaNumber_DisplayName)]
+        [CustomDescription(aLang.EAR_AreaNumber_Description)]
+        [TypeConverter(typeof(DecNumberTypeConverter))]
+        [DecNumber()]
+        [DefaultValue(null)]
+        [ReadOnly(false)]
+        [Browsable(true)]
+        [AllowInMultiSelect()]
+        [DynamicTypeDescriptor.Id(4000, CategoryID_ESAR)]
+        public byte AreaNumber
+        {
+            get => bytes.Byte(0x02);
+            set
+            {
+                bytes.Set(0x02, value);
+            }
+        }
+
+        [CustomCategory(aLang.EAR_Category)]
+        [CustomDisplayName(aLang.EAR_Linked_DisplayName)]
+        [CustomDescription(aLang.EAR_Linked_Description)]
+        [DefaultValue(null)]
+        [ReadOnly(true)]
+        [Browsable(true)]
+        [DynamicTypeDescriptor.Id(4005, CategoryID_ESAR)]
+        public string LinkedEffects { get => EarLinks.GroupsOf(AreaNumber); }
+
+        [CustomCategory(aLang.EAR_Category)]
+        [CustomDisplayName(aLang.EAR_Indoor_DisplayName)]
+        [CustomDescription(aLang.EAR_Indoor_Description)]
+        [TypeConverter(typeof(AreaOnOffGridComboBox))]
+        [DefaultValue(null)]
+        [ReadOnly(false)]
+        [Browsable(true)]
+        [DynamicTypeDescriptor.Id(4010, CategoryID_ESAR)]
+        public ByteObjForListBox Indoor
+        {
+            get => SldByteGridComboBox.Get(AreaOnOffGridComboBox.Items, bytes.Bit(0x34, 0));
+            set
+            {
+                if (value == null) return;
+                bytes.SetBit(0x34, 0, value.ID);
             }
         }
 

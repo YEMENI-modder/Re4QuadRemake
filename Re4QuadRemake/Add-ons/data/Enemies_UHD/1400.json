@@ -1,0 +1,27 @@
+{
+  "ObjectModel": {
+    "_comment": "Black Zealot 1400",
+    "PathKey": "enemiesmodels",
+    "Type": "UHD",
+    "PackPathKey": "enemiesimagepack",
+    "PackFolder": "",
+    "UhdModelList": [
+      {
+        "UhdBinFile": "em14/em14_512.BIN",
+        "UhdTplFile": "em14/em14_505.TPL"
+      },
+      {
+        "UhdBinFile": "em14/em14_516.BIN",
+        "UhdTplFile": "em14/em14_505.TPL"
+      },
+      {
+        "UhdBinFile": "em14/em14_504.BIN",
+        "UhdTplFile": "em14/em14_505.TPL"
+      },
+      {
+        "UhdBinFile": "em14/em14_506.BIN",
+        "UhdTplFile": "em14/em14_509.TPL"
+      }
+    ]
+  }
+}

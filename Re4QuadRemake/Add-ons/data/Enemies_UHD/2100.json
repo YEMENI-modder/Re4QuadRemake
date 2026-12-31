@@ -1,0 +1,15 @@
+{
+  "ObjectModel": {
+    "_comment": "Perro Asustadizo 2100",
+    "PathKey": "enemiesmodels",
+    "Type": "UHD",
+    "PackPathKey": "enemiesimagepack",
+    "PackFolder": "",
+    "UhdModelList": [
+      {
+        "UhdBinFile": "em21/em21_000.BIN",
+        "UhdTplFile": "em21/em21_001.TPL"
+      }
+    ]
+  }
+}

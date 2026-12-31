@@ -167,7 +167,7 @@ namespace Re4QuadExtremeEditor.src.Class.Files
                 }
             }
 
-            return "LIT LightGroup Error Internal Line ID " + ID;
+            return Lang.T("LIT LightGroup Error Internal Line ID {0}", ID);
         }
 
         public Color GetNodeColor(ushort ID)
@@ -180,7 +180,7 @@ namespace Re4QuadExtremeEditor.src.Class.Files
             {
                 return Globals.NodeColorHided;
             }
-            return Globals.NodeColorEntry;
+            return Globals.NodeColorLIT;
         }
         #endregion
 
@@ -337,8 +337,8 @@ namespace Re4QuadExtremeEditor.src.Class.Files
             MoveMethods.GetObjAngleY_ToCamera = Utils.GetObjAngleY_ToCamera_Null;
             MoveMethods.GetObjPostion_ToMove_General = GetObjPostion_ToMove_General;
             MoveMethods.SetObjPostion_ToMove_General = SetObjPostion_ToMove_General;
-            MoveMethods.GetObjRotationAngles_ToMove = Utils.GetObjRotationAngles_ToMove_Null;
-            MoveMethods.SetObjRotationAngles_ToMove = Utils.SetObjRotationAngles_ToMove_Null;
+            MoveMethods.GetObjRotationAngles_ToMove = GetObjRotationAngles_ToMove;
+            MoveMethods.SetObjRotationAngles_ToMove = SetObjRotationAngles_ToMove;
             MoveMethods.GetObjScale_ToMove = Utils.GetObjScale_ToMove_Null;
             MoveMethods.SetObjScale_ToMove = Utils.SetObjScale_ToMove_Null;
             MoveMethods.GetTriggerZoneCategory = Utils.GetTriggerZoneCategory_Null;
@@ -455,13 +455,13 @@ namespace Re4QuadExtremeEditor.src.Class.Files
                         + "  [" + BitConverter.ToString(Lines[ID].Take(4).ToArray()) + "]";
                     if (!GetExistGroupID(ID))
                     {
-                        r += "  This group does not exist!";
+                        r += "  " + Lang.T("This group does not exist!");
                     }
                     return r;
                 }
             }
 
-            return "LIT LightEntry Error Internal Line ID " + ID;
+            return Lang.T("LIT LightEntry Error Internal Line ID {0}", ID);
         }
 
         public Color GetNodeColor(ushort ID)
@@ -474,7 +474,7 @@ namespace Re4QuadExtremeEditor.src.Class.Files
             {
                 return Globals.NodeColorHided;
             }
-            return Globals.NodeColorEntry;
+            return Globals.NodeColorLIT;
         }
         #endregion
 
@@ -940,6 +940,63 @@ namespace Re4QuadExtremeEditor.src.Class.Files
                 SetPositionY(ID, value[0].Y);
                 SetPositionZ(ID, value[0].Z);
             }
+        }
+
+        // Rotation of a light = rotation of its direction vector (UHD bytes 0x2C..0x37, used by Light Type 3 Spotlight,
+        // 4 Custom and 6 Spot Quad, e.g. the flashlight). Used by the Gizmo and by ObjectMoveControl (both call these).
+        // Angles are radians and follow the Gizmo order (X, then Y, then Z) applied to the base direction (0,0,1):
+        //   X = pitch (positive = down), Y = yaw (0 = +Z, positive turns toward +X), Z = roll (turns the direction around Z).
+        // A direction has only 2 degrees of freedom, so Get always returns Z = 0.
+        private bool LightHasDirection(ushort ID)
+        {
+            byte[] line;
+            return GetRe4Version == Re4Version.UHD
+                && Lines.TryGetValue(ID, out line)
+                && line != null && line.Length >= 0x38
+                && (line[1] == 3 || line[1] == 4 || line[1] == 6);
+        }
+
+        private Vector3[] GetObjRotationAngles_ToMove(ushort ID)
+        {
+            Vector3[] v = new Vector3[1];
+            if (LightHasDirection(ID))
+            {
+                byte[] line = Lines[ID];
+                double x = BitConverter.ToSingle(line, 0x2C);
+                double y = BitConverter.ToSingle(line, 0x30);
+                double z = BitConverter.ToSingle(line, 0x34);
+                double len = Math.Sqrt(x * x + y * y + z * z);
+                if (len > 1e-9)
+                {
+                    double s = y / len;
+                    if (s > 1) { s = 1; }
+                    if (s < -1) { s = -1; }
+                    v[0] = new Vector3((float)(-Math.Asin(s)), (float)Math.Atan2(x, z), 0f);
+                }
+            }
+            Utils.ToMoveCheckLimits(ref v);
+            return v;
+        }
+
+        private void SetObjRotationAngles_ToMove(ushort ID, Vector3[] value)
+        {
+            if (value == null || value.Length < 1 || !LightHasDirection(ID)) { return; }
+
+            byte[] line = Lines[ID];
+            double x = BitConverter.ToSingle(line, 0x2C);
+            double y = BitConverter.ToSingle(line, 0x30);
+            double z = BitConverter.ToSingle(line, 0x34);
+            float len = (float)Math.Sqrt(x * x + y * y + z * z);
+            if (len < 1e-6f) { len = 1f; } // keep the current length of the vector (the game files are not always exactly 1)
+
+            Vector3 d = new Vector3(0f, 0f, 1f);
+            d = Vector3.Transform(d, Quaternion.FromAxisAngle(Vector3.UnitX, value[0].X));
+            d = Vector3.Transform(d, Quaternion.FromAxisAngle(Vector3.UnitY, value[0].Y));
+            d = Vector3.Transform(d, Quaternion.FromAxisAngle(Vector3.UnitZ, value[0].Z));
+
+            Array.Copy(BitConverter.GetBytes(d.X * len), 0, line, 0x2C, 4);
+            Array.Copy(BitConverter.GetBytes(d.Y * len), 0, line, 0x30, 4);
+            Array.Copy(BitConverter.GetBytes(d.Z * len), 0, line, 0x34, 4);
         }
 
         #endregion

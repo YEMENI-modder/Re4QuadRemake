@@ -136,18 +136,26 @@ namespace Re4QuadExtremeEditor.src.Class.MyProperty
         [CustomCategory(aLang.EFF_EffectEntry_Category)]
         [CustomDisplayName(aLang.EFF_EffectEntry_GroupOrderID_DisplayName)]
         [DefaultValue(null)]
-        [ReadOnly(true)]
+        [ReadOnly(false)]
         [Browsable(true)]
         [DynamicTypeDescriptor.Id(2, CategoryID_InternalLineID)]
-        public ushort PROP_GroupOrderID { get => Methods.GetGroupOrderID(InternalID); }
+        public ushort PROP_GroupOrderID
+        {
+            get => Methods.GetGroupOrderID(InternalID);
+            set => Methods.SetGroupOrderID(InternalID, value);
+        }
 
         [CustomCategory(aLang.EFF_EffectEntry_Category)]
         [CustomDisplayName(aLang.EFF_EffectEntry_TableID_DisplayName)]
         [DefaultValue(null)]
-        [ReadOnly(true)]
+        [ReadOnly(false)]
         [Browsable(true)]
         [DynamicTypeDescriptor.Id(3, CategoryID_InternalLineID)]
-        public byte PROP_TableID { get => Methods.GetTableID(InternalID); }
+        public byte PROP_TableID
+        {
+            get => Methods.GetTableID(InternalID);
+            set => Methods.SetTableID(InternalID, value);
+        }
 
         [CustomCategory(aLang.NewAge_LineArrayCategory)]
         [CustomDisplayName(aLang.NewAge_LineArrayDisplayName)]
@@ -164,7 +172,9 @@ namespace Re4QuadExtremeEditor.src.Class.MyProperty
             get => Methods.ReturnLine(InternalID);
             set
             {
-                byte[] current = Methods.ReturnLine(InternalID);
+                if (value == null) return;
+
+                byte[] current = Methods.ReturnLine(InternalID) ?? new byte[value?.Length ?? 0];
                 byte[] _set = new byte[current.Length];
                 byte[] insert = value.Take(current.Length).ToArray();
                 current.CopyTo(_set, 0);
@@ -1015,56 +1025,25 @@ namespace Re4QuadExtremeEditor.src.Class.MyProperty
             }
         }
 
+        // R, G and B in ONE property (color dialog, same as the LIT "Color RGB"); the alpha stays in PROP_ColorA below.
         [CustomCategory(aLang.EFF_EffectEntry_Color_Category)]
         [CustomDisplayName(aLang.EFF_EffectEntry_ColorR_DisplayName)]
-        [TypeConverter(typeof(HexNumberTypeConverter))]
+        [TypeConverter(typeof(ByteArrayTypeConverter))]
+        [Editor(typeof(SelectColorUITypeEditor), typeof(UITypeEditor))]
         [HexNumber()]
         [DefaultValue(null)]
         [ReadOnly(false)]
         [Browsable(true)]
         [DynamicTypeDescriptor.Id(3370, CategoryID_EFF_Color)]
-        public byte PROP_ColorR
+        public byte[] PROP_ColorRGB
         {
-            get => Methods.ReturnColorR(InternalID);
+            get => new byte[] { Methods.ReturnColorR(InternalID), Methods.ReturnColorG(InternalID), Methods.ReturnColorB(InternalID) };
             set
             {
-                Methods.SetColorR(InternalID, value);
-                updateMethods.UpdateGL();
-            }
-        }
-
-        [CustomCategory(aLang.EFF_EffectEntry_Color_Category)]
-        [CustomDisplayName(aLang.EFF_EffectEntry_ColorG_DisplayName)]
-        [TypeConverter(typeof(HexNumberTypeConverter))]
-        [HexNumber()]
-        [DefaultValue(null)]
-        [ReadOnly(false)]
-        [Browsable(true)]
-        [DynamicTypeDescriptor.Id(3380, CategoryID_EFF_Color)]
-        public byte PROP_ColorG
-        {
-            get => Methods.ReturnColorG(InternalID);
-            set
-            {
-                Methods.SetColorG(InternalID, value);
-                updateMethods.UpdateGL();
-            }
-        }
-
-        [CustomCategory(aLang.EFF_EffectEntry_Color_Category)]
-        [CustomDisplayName(aLang.EFF_EffectEntry_ColorB_DisplayName)]
-        [TypeConverter(typeof(HexNumberTypeConverter))]
-        [HexNumber()]
-        [DefaultValue(null)]
-        [ReadOnly(false)]
-        [Browsable(true)]
-        [DynamicTypeDescriptor.Id(3390, CategoryID_EFF_Color)]
-        public byte PROP_ColorB
-        {
-            get => Methods.ReturnColorB(InternalID);
-            set
-            {
-                Methods.SetColorB(InternalID, value);
+                if (value == null || value.Length < 3) return;
+                Methods.SetColorR(InternalID, value[0]);
+                Methods.SetColorG(InternalID, value[1]);
+                Methods.SetColorB(InternalID, value[2]);
                 updateMethods.UpdateGL();
             }
         }

@@ -1,0 +1,15 @@
+{
+  "ObjectModel": {
+    "_comment": "Garrador Regular 1C0A",
+    "PathKey": "enemiesmodels",
+    "Type": "UHD",
+    "PackPathKey": "enemiesimagepack",
+    "PackFolder": "",
+    "UhdModelList": [
+      {
+        "UhdBinFile": "em1c/em1c_541.BIN",
+        "UhdTplFile": "em1c/em1c_542.TPL"
+      }
+    ]
+  }
+}

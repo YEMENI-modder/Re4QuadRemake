@@ -1,0 +1,15 @@
+{
+  "ObjectModel": {
+    "_comment": "Verdugo 2C00",
+    "PathKey": "enemiesmodels",
+    "Type": "UHD",
+    "PackPathKey": "enemiesimagepack",
+    "PackFolder": "",
+    "UhdModelList": [
+      {
+        "UhdBinFile": "em2c/em2c_001.BIN",
+        "UhdTplFile": "em2c/em2c_002.TPL"
+      }
+    ]
+  }
+}

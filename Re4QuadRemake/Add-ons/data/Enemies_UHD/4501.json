@@ -1,0 +1,27 @@
+{
+  "ObjectModel": {
+    "_comment": "Don Manuel 4501",
+    "PathKey": "enemiesmodels",
+    "Type": "UHD",
+    "PackPathKey": "enemiesimagepack",
+    "PackFolder": "",
+    "UhdModelList": [
+      {
+        "UhdBinFile": "em45/em45_444.BIN",
+        "UhdTplFile": "em45/em45_469.TPL"
+      },
+      {
+        "UhdBinFile": "em45/em45_449.BIN",
+        "UhdTplFile": "em45/em45_469.TPL"
+      },
+      {
+        "UhdBinFile": "em45/em45_470.BIN",
+        "UhdTplFile": "em45/em45_469.TPL"
+      },
+      {
+        "UhdBinFile": "em45/em45_468.BIN",
+        "UhdTplFile": "em45/em45_469.TPL"
+      }
+    ]
+  }
+}

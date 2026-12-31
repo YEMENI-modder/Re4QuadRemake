@@ -1,0 +1,68 @@
+{
+  "RoomJson": {
+    "JsonName": "r20a.Json",
+    "RoomFolder": "r20a\\",
+    "PmdList": [
+      "r20a_000.pmd",
+      "r20a_030.pmd",
+      "r20a_029.pmd",
+      "r20a_028.pmd",
+      "r20a_027.pmd",
+      "r20a_026.pmd",
+      "r20a_025.pmd",
+      "r20a_024.pmd",
+      "r20a_023.pmd",
+      "r20a_022.pmd",
+      "r20a_021.pmd",
+      "r20a_020.pmd",
+      "r20a_019.pmd",
+      "r20a_018.pmd",
+      "r20a_017.pmd",
+      "r20a_016.pmd",
+      "r20a_015.pmd",
+      "r20a_014.pmd",
+      "r20a_013.pmd",
+      "r20a_012.pmd",
+      "r20a_011.pmd",
+      "r20a_010.pmd",
+      "r20a_009.pmd",
+      "r20a_008.pmd",
+      "r20a_007.pmd",
+      "r20a_006.pmd",
+      "r20a_005.pmd",
+      "r20a_004.pmd",
+      "r20a_001.pmd",
+      "r20a_002.pmd"
+    ],
+    "BlackListTextures": [
+      "kuro.tga",
+      "archi_kage.tga"
+    ],
+    "FixPmds": [
+      {
+        "Key": "r20a_024.pmd",
+        "Rotation": "[0.0,-0.87266463,0.0]",
+        "Position": "[0.0,0.0,0.0]",
+        "Scale": "[1.0,1.0,1.0]"
+      },
+      {
+        "Key": "r20a_025.pmd",
+        "Rotation": "[0.0,-0.87266463,0.0]",
+        "Position": "[0.0,0.0,0.0]",
+        "Scale": "[1.0,1.0,1.0]"
+      },
+      {
+        "Key": "r20a_028.pmd",
+        "Rotation": "[0.0,3.14159274,0.0]",
+        "Position": "[0.0,0.0,0.0]",
+        "Scale": "[1.0,1.0,1.0]"
+      },
+      {
+        "Key": "r20a_029.pmd",
+        "Rotation": "[0.0,3.14159274,0.0]",
+        "Position": "[0.0,0.0,0.0]",
+        "Scale": "[1.0,1.0,1.0]"
+      }
+    ]
+  }
+}

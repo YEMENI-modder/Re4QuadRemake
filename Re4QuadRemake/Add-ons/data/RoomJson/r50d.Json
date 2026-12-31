@@ -1,0 +1,62 @@
+{
+  "RoomJson": {
+    "JsonName": "r50d.Json",
+    "RoomFolder": "r50d\\",
+    "PmdList": [
+      "r50d_029.pmd",
+      "r50d_028.pmd",
+      "r50d_027.pmd",
+      "r50d_026.pmd",
+      "r50d_025.pmd",
+      "r50d_024.pmd",
+      "r50d_023.pmd",
+      "r50d_022.pmd",
+      "r50d_021.pmd",
+      "r50d_020.pmd",
+      "r50d_019.pmd",
+      "r50d_018.pmd",
+      "r50d_017.pmd",
+      "r50d_016.pmd",
+      "r50d_015.pmd",
+      "r50d_014.pmd",
+      "r50d_013.pmd",
+      "r50d_012.pmd",
+      "r50d_011.pmd",
+      "r50d_010.pmd",
+      "r50d_009.pmd",
+      "r50d_008.pmd",
+      "r50d_007.pmd",
+      "r50d_006.pmd",
+      "r50d_005.pmd",
+      "r50d_004.pmd",
+      "r50d_000.pmd"
+    ],
+    "BlackListTextures": [],
+    "FixPmds": [
+      {
+        "Key": "r50d_023.pmd",
+        "Rotation": "[0.0,-0.87266463,0.0]",
+        "Position": "[0.0,0.0,0.0]",
+        "Scale": "[1.0,1.0,1.0]"
+      },
+      {
+        "Key": "r50d_024.pmd",
+        "Rotation": "[0.0,-0.87266463,0.0]",
+        "Position": "[0.0,0.0,0.0]",
+        "Scale": "[1.0,1.0,1.0]"
+      },
+      {
+        "Key": "r50d_027.pmd",
+        "Rotation": "[0.0,3.14159274,0.0]",
+        "Position": "[0.0,0.0,0.0]",
+        "Scale": "[1.0,1.0,1.0]"
+      },
+      {
+        "Key": "r50d_028.pmd",
+        "Rotation": "[0.0,3.14159274,0.0]",
+        "Position": "[0.0,0.0,0.0]",
+        "Scale": "[1.0,1.0,1.0]"
+      }
+    ]
+  }
+}

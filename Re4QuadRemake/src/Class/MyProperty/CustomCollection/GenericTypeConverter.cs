@@ -34,7 +34,7 @@ namespace Re4QuadExtremeEditor.src.Class.MyProperty.CustomCollection //from http
 		{
 			if (destType == typeof(string) && value is GenericCollection generic)
 			{
-				return Lang.GetAttributeText(aLang.MultiSelectAmountSelected) +": " + generic.Count.ToString();
+				return generic.Count.ToString();
 			}
 			return base.ConvertTo(context, culture, value, destType);
 		}

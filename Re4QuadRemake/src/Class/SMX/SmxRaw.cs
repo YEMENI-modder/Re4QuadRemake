@@ -19,6 +19,7 @@ namespace Re4QuadExtremeEditor.src.Class.SMX
         public byte OpacityHierarchy;
         public byte FaceCulling;
         public uint LightSwitch;
+        public uint Flags;          // +0x08 SMX_FLAGS (the game's cSmxWork.Flag_8)
         public byte AlphaHierarchy;
         public byte UnknownX09;
         public byte UnknownX0A;
@@ -136,6 +137,7 @@ namespace Re4QuadExtremeEditor.src.Class.SMX
                 smx.OpacityHierarchy = lines[i][0x02];
                 smx.FaceCulling = lines[i][0x03];
                 smx.LightSwitch = BitConverter.ToUInt32(lines[i], 0x04);
+                smx.Flags = BitConverter.ToUInt32(lines[i], 0x08);
                 smx.AlphaHierarchy = lines[i][0x08];
                 smx.UnknownX09 = lines[i][0x09];
                 smx.UnknownX0A = lines[i][0x0A];

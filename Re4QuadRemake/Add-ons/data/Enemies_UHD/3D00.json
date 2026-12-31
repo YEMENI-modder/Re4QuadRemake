@@ -1,0 +1,15 @@
+{
+  "ObjectModel": {
+    "_comment": "Mike's Helicopter",
+    "PathKey": "enemiesmodels",
+    "Type": "UHD",
+    "PackPathKey": "enemiesimagepack",
+    "PackFolder": "",
+    "UhdModelList": [
+      {
+        "UhdBinFile": "em3d/em3d_001.BIN",
+        "UhdTplFile": "em3d/em3d_002.TPL"
+      }
+    ]
+  }
+}

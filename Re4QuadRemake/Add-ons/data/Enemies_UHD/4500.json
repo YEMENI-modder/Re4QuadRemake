@@ -1,0 +1,27 @@
+{
+  "ObjectModel": {
+    "_comment": "Don Jose 4500",
+    "PathKey": "enemiesmodels",
+    "Type": "UHD",
+    "PackPathKey": "enemiesimagepack",
+    "PackFolder": "",
+    "UhdModelList": [
+      {
+        "UhdBinFile": "em45/em45_444.BIN",
+        "UhdTplFile": "em45/em45_441.TPL"
+      },
+      {
+        "UhdBinFile": "em45/em45_449.BIN",
+        "UhdTplFile": "em45/em45_441.TPL"
+      },
+      {
+        "UhdBinFile": "em45/em45_440.BIN",
+        "UhdTplFile": "em45/em45_441.TPL"
+      },
+      {
+        "UhdBinFile": "em45/em45_442.BIN",
+        "UhdTplFile": "em45/em45_441.TPL"
+      }
+    ]
+  }
+}

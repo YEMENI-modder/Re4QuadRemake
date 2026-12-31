@@ -1,0 +1,15 @@
+{
+  "ObjectModel": {
+    "_comment": "Ametralladora manipulable",
+    "PathKey": "enemiesmodels",
+    "Type": "UHD",
+    "PackPathKey": "enemiesimagepack",
+    "PackFolder": "",
+    "UhdModelList": [
+      {
+        "UhdBinFile": "em4e/em4e_000.BIN",
+        "UhdTplFile": "em4e/em4e_001.TPL"
+      }
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "ObjectModel": {
+    "_comment": "Isabel 160B",
+    "PathKey": "enemiesmodels",
+    "Type": "UHD",
+    "PackPathKey": "enemiesimagepack",
+    "PackFolder": "",
+    "UhdModelList": [
+      {
+        "UhdBinFile": "em16/em16_444.BIN",
+        "UhdTplFile": "em16/em16_454.TPL"
+      },
+      {
+        "UhdBinFile": "em16/em16_449.BIN",
+        "UhdTplFile": "em16/em16_454.TPL"
+      },
+      {
+        "UhdBinFile": "em16/em16_455.BIN",
+        "UhdTplFile": "em16/em16_454.TPL"
+      },
+      {
+        "UhdBinFile": "em16/em16_453.BIN",
+        "UhdTplFile": "em16/em16_454.TPL"
+      }
+    ]
+  }
+}

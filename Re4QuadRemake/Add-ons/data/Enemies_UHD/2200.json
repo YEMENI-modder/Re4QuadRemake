@@ -1,0 +1,15 @@
+{
+  "ObjectModel": {
+    "_comment": "Colmillo malo 2200",
+    "PathKey": "enemiesmodels",
+    "Type": "UHD",
+    "PackPathKey": "enemiesimagepack",
+    "PackFolder": "",
+    "UhdModelList": [
+      {
+        "UhdBinFile": "em22/em22_000.BIN",
+        "UhdTplFile": "em22/em22_001.TPL"
+      }
+    ]
+  }
+}

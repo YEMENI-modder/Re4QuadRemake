@@ -1,0 +1,38 @@
+{
+  "RoomJson": {
+    "JsonName": "r50f.Json",
+    "RoomFolder": "r50f\\",
+    "PmdList": [
+      "r50f_021.pmd",
+      "r50f_020.pmd",
+      "r50f_019.pmd",
+      "r50f_018.pmd",
+      "r50f_017.pmd",
+      "r50f_016.pmd",
+      "r50f_015.pmd",
+      "r50f_014.pmd",
+      "r50f_013.pmd",
+      "r50f_012.pmd",
+      "r50f_011.pmd",
+      "r50f_010.pmd",
+      "r50f_008.pmd",
+      "r50f_007.pmd",
+      "r50f_006.pmd",
+      "r50f_005.pmd",
+      "r50f_004.pmd",
+      "r50f_003.pmd",
+      "r50f_002.pmd",
+      "r50f_001.pmd",
+      "r50f_000.pmd"
+    ],
+    "BlackListTextures": [],
+    "FixPmds": [
+      {
+        "Key": "r50f_015.pmd",
+        "Rotation": "[0.0,3.14159274,0.0]",
+        "Position": "[0.0,0.0,0.0]",
+        "Scale": "[1.0,1.0,1.0]"
+      }
+    ]
+  }
+}

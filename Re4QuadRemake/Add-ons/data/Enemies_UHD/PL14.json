@@ -1,0 +1,35 @@
+{
+  "ObjectModel": {
+    "_comment": "Luis Sera PL14",
+    "PathKey": "enemiesmodels",
+    "Type": "UHD",
+    "PackPathKey": "enemiesimagepack",
+    "PackFolder": "",
+    "UhdModelList": [
+      {
+        "UhdBinFile": "pl14/pl14_004.BIN",
+        "UhdTplFile": "pl14/pl14_003.TPL"
+      },
+      {
+        "UhdBinFile": "pl14/pl14_002.BIN",
+        "UhdTplFile": "pl14/pl14_003.TPL"
+      },
+      {
+        "UhdBinFile": "pl14/pl14_000.BIN",
+        "UhdTplFile": "pl14/pl14_001.TPL"
+      },
+      {
+        "UhdBinFile": "pl14/pl14_005.BIN",
+        "UhdTplFile": "pl14/pl14_001.TPL"
+      },
+      {
+        "UhdBinFile": "pl14/pl14_006.BIN",
+        "UhdTplFile": "pl14/pl14_001.TPL"
+      },
+      {
+        "UhdBinFile": "pl14/pl14_007.BIN",
+        "UhdTplFile": "pl14/pl14_001.TPL"
+      }
+    ]
+  }
+}

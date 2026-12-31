@@ -8,6 +8,14 @@ on:
   pull_request:
   workflow_dispatch:
 
+permissions:
+  contents: read
+
+# The source code and the solution are in the folder Re4QuadRemake of the repository
+defaults:
+  run:
+    working-directory: Re4QuadRemake
+
 jobs:
   build:
     runs-on: windows-latest
@@ -16,9 +24,15 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Install .NET Framework 4.8 Dev Pack
-        run: choco install netfx-4.8-devpack -y --no-progress
+      - name: Verify .NET Framework 4.8 Targeting Pack
         shell: powershell
+        run: |
+          $targetingPack = "C:\Program Files (x86)\Reference Assemblies\Microsoft\Framework\.NETFramework\v4.8"
+
+          if (-not (Test-Path $targetingPack)) {
+            Write-Error ".NET Framework 4.8 Targeting Pack was not found."
+            exit 1
+          }
 
       - name: Setup MSBuild
         uses: microsoft/setup-msbuild@v2
@@ -27,17 +41,45 @@ jobs:
         uses: NuGet/setup-nuget@v2
 
       - name: Restore NuGet Packages
-        run: nuget restore Re4QuadRemake/Re4QuadRemake.sln
+        run: nuget restore Re4QuadRemake.sln
 
       - name: Build Solution
         run: >
-          msbuild Re4QuadRemake/Re4QuadRemake.sln
+          msbuild Re4QuadRemake.sln
           /p:Configuration=Release
           /p:Platform="Any CPU"
           /m
 
+      - name: Prepare Files
+        shell: powershell
+        run: |
+          $buildDir = Join-Path $PWD "bin\Release"
+          $stage = Join-Path $PWD "release"
+          $releaseDir = Join-Path $stage "Re4QuadRemake"
+
+          if (-not (Test-Path (Join-Path $buildDir "Re4QuadRemake.exe"))) {
+            Write-Error "Re4QuadRemake.exe was not found in bin\Release."
+            exit 1
+          }
+
+          New-Item -ItemType Directory -Force -Path $releaseDir | Out-Null
+          Copy-Item -Path "$buildDir\*" -Destination $releaseDir -Recurse -Force
+
+          # The DLLs go in "DLLS New": the update of version 1.0.1 stops when the zip has a DLL that the program is using.
+          # The new .exe puts them in place when it starts, see src/Class/UpdateFiles.cs
+          $dllDir = Join-Path $releaseDir "DLLS New"
+          New-Item -ItemType Directory -Force -Path $dllDir | Out-Null
+          Move-Item -Path "$releaseDir\*.dll" -Destination $dllDir
+
+          if (-not (Test-Path (Join-Path $dllDir "OpenTK.dll"))) {
+            Write-Error "OpenTK.dll is missing in DLLS New."
+            exit 1
+          }
+
+      # Download it from the page of the run, under Artifacts. The file is Re4QuadRemake.zip, ready to be put in a release.
       - name: Upload Build
         uses: actions/upload-artifact@v4
         with:
           name: Re4QuadRemake
-          path: Re4QuadRemake/bin/Release/**
+          path: Re4QuadRemake/release
+          if-no-files-found: error

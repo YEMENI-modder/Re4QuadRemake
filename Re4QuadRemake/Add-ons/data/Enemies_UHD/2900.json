@@ -1,0 +1,15 @@
+{
+  "ObjectModel": {
+    "_comment": "Murcielago 2900",
+    "PathKey": "enemiesmodels",
+    "Type": "UHD",
+    "PackPathKey": "enemiesimagepack",
+    "PackFolder": "",
+    "UhdModelList": [
+      {
+        "UhdBinFile": "em29/em29_000.BIN",
+        "UhdTplFile": "em29/em29_001.TPL"
+      }
+    ]
+  }
+}

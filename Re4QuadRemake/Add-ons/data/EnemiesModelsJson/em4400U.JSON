@@ -1,0 +1,26 @@
+{
+  "ModelJson": {
+    "Modelkey": "em4400",
+    "EnableBlend": false,
+    "EnableAlphaTest": false,
+    "AlphaValue": 0.0,
+    "PmdList": [
+      {
+        "Key": "em\\em44\\",
+        "Value": "em4400.pmd"
+      },
+      {
+        "Key": "em\\em44\\",
+        "Value": "em4401.pmd"
+      },
+      {
+        "Key": "em\\em13\\",
+        "Value": "em13lh00.pmd"
+      },
+      {
+        "Key": "em\\em13\\",
+        "Value": "em13rh00.pmd"
+      }
+    ]
+  }
+}

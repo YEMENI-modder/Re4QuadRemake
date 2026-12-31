@@ -1,0 +1,15 @@
+{
+  "ObjectModel": {
+    "_comment": "Ammo wagon",
+    "PathKey": "enemiesmodels",
+    "Type": "UHD",
+    "PackPathKey": "enemiesimagepack",
+    "PackFolder": "",
+    "UhdModelList": [
+      {
+        "UhdBinFile": "em3b/em3b_007.BIN",
+        "UhdTplFile": "em3b/em3b_008.TPL"
+      }
+    ]
+  }
+}

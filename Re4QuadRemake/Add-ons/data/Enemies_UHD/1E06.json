@@ -1,0 +1,43 @@
+{
+  "ObjectModel": {
+    "_comment": "Merchant (Buhonero) 1E06",
+    "PathKey": "enemiesmodels",
+    "Type": "UHD",
+    "PackPathKey": "enemiesimagepack",
+    "PackFolder": "",
+    "UhdModelList": [
+      {
+        "UhdBinFile": "em1e/em1e_483.BIN",
+        "UhdTplFile": "em1e/em1e_484.TPL"
+      },
+      {
+        "UhdBinFile": "em1e/em1e_485.BIN",
+        "UhdTplFile": "em1e/em1e_486.TPL"
+      },
+      {
+        "UhdBinFile": "em1e/em1e_491.BIN",
+        "UhdTplFile": "em1e/em1e_484.TPL"
+      },
+      {
+        "UhdBinFile": "em1e/em1e_489.BIN",
+        "UhdTplFile": "em1e/em1e_493.TPL"
+      },
+      {
+        "UhdBinFile": "em1e/em1e_490.BIN",
+        "UhdTplFile": "em1e/em1e_493.TPL"
+      },
+      {
+        "UhdBinFile": "em1e/em1e_492.BIN",
+        "UhdTplFile": "em1e/em1e_493.TPL"
+      },
+      {
+        "UhdBinFile": "em1e/em1e_496.BIN",
+        "UhdTplFile": "em1e/em1e_484.TPL"
+      },
+      {
+        "UhdBinFile": "em1e/em1e_500.BIN",
+        "UhdTplFile": "em1e/em1e_484.TPL"
+      }
+    ]
+  }
+}

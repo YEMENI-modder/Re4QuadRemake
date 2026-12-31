@@ -1,0 +1,14 @@
+{
+  "ModelJson": {
+    "Modelkey": "em2200",
+    "EnableBlend": false,
+    "EnableAlphaTest": false,
+    "AlphaValue": 0.0,
+    "PmdList": [
+      {
+        "Key": "em\\em22\\",
+        "Value": "em2200.pmd"
+      }
+    ]
+  }
+}

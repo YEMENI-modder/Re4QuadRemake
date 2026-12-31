@@ -1,0 +1,15 @@
+{
+  "ObjectModel": {
+    "_comment": "Monstruo Del Lago 2F00",
+    "PathKey": "enemiesmodels",
+    "Type": "UHD",
+    "PackPathKey": "enemiesimagepack",
+    "PackFolder": "",
+    "UhdModelList": [
+      {
+        "UhdBinFile": "em2f/em2f_000.BIN",
+        "UhdTplFile": "em2f/em2f_001.TPL"
+      }
+    ]
+  }
+}

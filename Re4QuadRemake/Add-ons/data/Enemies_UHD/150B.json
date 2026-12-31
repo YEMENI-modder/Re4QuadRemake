@@ -1,0 +1,27 @@
+{
+  "ObjectModel": {
+    "_comment": "Isabel 150B",
+    "PathKey": "enemiesmodels",
+    "Type": "UHD",
+    "PackPathKey": "enemiesimagepack",
+    "PackFolder": "",
+    "UhdModelList": [
+      {
+        "UhdBinFile": "em15/em15_444.BIN",
+        "UhdTplFile": "em15/em15_454.TPL"
+      },
+      {
+        "UhdBinFile": "em15/em15_449.BIN",
+        "UhdTplFile": "em15/em15_454.TPL"
+      },
+      {
+        "UhdBinFile": "em15/em15_455.BIN",
+        "UhdTplFile": "em15/em15_454.TPL"
+      },
+      {
+        "UhdBinFile": "em15/em15_453.BIN",
+        "UhdTplFile": "em15/em15_454.TPL"
+      }
+    ]
+  }
+}

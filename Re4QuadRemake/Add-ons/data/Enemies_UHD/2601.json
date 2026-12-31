@@ -1,0 +1,15 @@
+{
+  "ObjectModel": {
+    "_comment": "Vaca Marron 2601",
+    "PathKey": "enemiesmodels",
+    "Type": "UHD",
+    "PackPathKey": "enemiesimagepack",
+    "PackFolder": "",
+    "UhdModelList": [
+      {
+        "UhdBinFile": "em26/em26_000.BIN",
+        "UhdTplFile": "em26/em26_002.TPL"
+      }
+    ]
+  }
+}

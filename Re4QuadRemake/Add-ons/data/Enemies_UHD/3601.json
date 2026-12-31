@@ -1,0 +1,43 @@
+{
+  "ObjectModel": {
+    "_comment": "Regenerador 3601",
+    "PathKey": "enemiesmodels",
+    "Type": "UHD",
+    "PackPathKey": "enemiesimagepack",
+    "PackFolder": "",
+    "UhdModelList": [
+      {
+        "UhdBinFile": "em36/em36_000.BIN",
+        "UhdTplFile": "em36/em36_016.TPL"
+      },
+      {
+        "UhdBinFile": "em36/em36_001.BIN",
+        "UhdTplFile": "em36/em36_016.TPL"
+      },
+      {
+        "UhdBinFile": "em36/em36_003.BIN",
+        "UhdTplFile": "em36/em36_016.TPL"
+      },
+      {
+        "UhdBinFile": "em36/em36_005.BIN",
+        "UhdTplFile": "em36/em36_016.TPL"
+      },
+      {
+        "UhdBinFile": "em36/em36_007.BIN",
+        "UhdTplFile": "em36/em36_016.TPL"
+      },
+      {
+        "UhdBinFile": "em36/em36_009.BIN",
+        "UhdTplFile": "em36/em36_016.TPL"
+      },
+      {
+        "UhdBinFile": "em36/em36_011.BIN",
+        "UhdTplFile": "em36/em36_016.TPL"
+      },
+      {
+        "UhdBinFile": "em36/em36_013.BIN",
+        "UhdTplFile": "em36/em36_016.TPL"
+      }
+    ]
+  }
+}

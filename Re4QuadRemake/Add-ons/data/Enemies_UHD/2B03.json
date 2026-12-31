@@ -1,0 +1,19 @@
+{
+  "ObjectModel": {
+    "_comment": "Gigante con cadenas 2B03",
+    "PathKey": "enemiesmodels",
+    "Type": "UHD",
+    "PackPathKey": "enemiesimagepack",
+    "PackFolder": "",
+    "UhdModelList": [
+      {
+        "UhdBinFile": "em2b/em2b_010.BIN",
+        "UhdTplFile": "em2b/em2b_012.TPL"
+      },
+      {
+        "UhdBinFile": "em2b/em2b_011.BIN",
+        "UhdTplFile": "em2b/em2b_012.TPL"
+      }
+    ]
+  }
+}

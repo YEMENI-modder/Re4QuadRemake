@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <Project ToolsVersion="15.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
   <Import Project="$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props" Condition="Exists('$(MSBuildExtensionsPath)\$(MSBuildToolsVersion)\Microsoft.Common.props')" />
   <PropertyGroup>
@@ -43,14 +43,25 @@
   </PropertyGroup>
   <ItemGroup>
     <Reference Include="Newtonsoft.Json, Version=13.0.0.0, Culture=neutral, PublicKeyToken=30ad4fe6b2a6aeed, processorArchitecture=MSIL">
-      <HintPath>packages\Newtonsoft.Json.13.0.1\lib\net45\Newtonsoft.Json.dll</HintPath>
-    </Reference>
-    <Reference Include="OpenTK, Version=3.3.2.0, Culture=neutral, PublicKeyToken=bad199fe84eb3df4, processorArchitecture=MSIL">
-      <HintPath>packages\OpenTK.3.3.2\lib\net20\OpenTK.dll</HintPath>
-    </Reference>
-    <Reference Include="OpenTK.GLControl, Version=3.1.0.0, Culture=neutral, PublicKeyToken=bad199fe84eb3df4, processorArchitecture=MSIL">
-      <HintPath>packages\OpenTK.GLControl.3.1.0\lib\net20\OpenTK.GLControl.dll</HintPath>
-    </Reference>
+      <HintPath>packages\Newtonsoft.Json.13.0.4\lib\net45\Newtonsoft.Json.dll</HintPath>
+      </Reference>
+<Reference Include="OpenTK, Version=3.3.3.0, Culture=neutral, PublicKeyToken=bad199fe84eb3df4, processorArchitecture=MSIL">
+  <HintPath>packages\OpenTK.3.3.3\lib\net20\OpenTK.dll</HintPath>
+</Reference>
+<Reference Include="OpenTK.GLControl, Version=3.3.3.0, Culture=neutral, PublicKeyToken=bad199fe84eb3df4, processorArchitecture=MSIL">
+  <HintPath>packages\OpenTK.GLControl.3.3.3\lib\net20\OpenTK.GLControl.dll</HintPath>
+</Reference>
+<Reference Include="RealTaiizor, Version=3.8.2.1, Culture=neutral, processorArchitecture=MSIL">
+  <HintPath>packages\RealTaiizor.3.8.2.1\lib\net48\RealTaiizor.dll</HintPath>
+</Reference>
+<Reference Include="PowerLib">
+  <HintPath>packages\PowerLib.1.0.10\lib\net45\PowerLib.dll</HintPath>
+  <Private>True</Private>
+</Reference>
+<Reference Include="PowerLib.WinForms">
+  <HintPath>packages\PowerLib.WinForms.1.0.10\lib\net45\PowerLib.WinForms.dll</HintPath>
+  <Private>True</Private>
+</Reference>
     <Reference Include="System" />
     <Reference Include="System.Core" />
     <Reference Include="System.Xml.Linq" />
@@ -66,34 +77,90 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="src\Player7zHelp.cs" />
+    <Compile Include="src\Class\BadLock.cs" />
+    <Compile Include="src\Class\MerchantFile.cs" />
     <Compile Include="src\Class\BoundingBox.cs" />
     <Compile Include="src\Class\Camera.cs" />
+    <Compile Include="src\Class\CamModel.cs" />
+    <Compile Include="src\Class\Gizmo.cs" />
+    <Compile Include="src\Class\GizmoRotation.cs" />
+    <Compile Include="src\Class\GizmoTool.cs" />
+    <Compile Include="src\Class\SubSelection.cs" />
+    <Compile Include="src\Class\PackFiles.cs" />
+    <Compile Include="src\Class\MyProperty\EarLinks.cs" />
+    <Compile Include="src\Class\GameFile.cs" />
+    <Compile Include="src\Class\ModelLoadBudget.cs" />
+    <Compile Include="src\Class\DdsTexture.cs" />
+    <Compile Include="src\Class\StateMemento.cs" />
     <Compile Include="src\Class\Enums\aLang.cs" />
+    <Compile Include="src\Class\Enums\AppMode.cs" />
     <Compile Include="src\Class\Enums\ConfigFrationalSymbol.cs" />
     <Compile Include="src\Class\Enums\eLang.cs" />
     <Compile Include="src\Class\Enums\GroupType.cs" />
     <Compile Include="src\Class\Enums\LoadRoomDllVersion.cs" />
     <Compile Include="src\Class\Enums\RoomModelLoadSource.cs" />
     <Compile Include="src\Class\RoomModelPaths.cs" />
+    <Compile Include="src\Class\EmModels.cs" />
+    <Compile Include="src\Class\EmWeapons.cs" />
+    <Compile Include="src\Class\EmHelmet.cs" />
+    <Compile Include="src\Class\EmEquip.cs" />
+    <Compile Include="src\Class\EmSetStand.cs" />
+    <Compile Include="src\Class\EmWeaponTables.cs" />
+    <Compile Include="src\Class\EmArchive.cs" />
+    <Compile Include="src\Class\Em34Motions.cs" />
+    <Compile Include="src\Controls\PropertyGridScroll.cs" />
+    <Compile Include="src\Controls\PropertyGridCamButton.cs" />
+    <Compile Include="src\Forms\MainForm.CamLink.cs">
+      <SubType>Form</SubType>
+      <DependentUpon>MainForm.cs</DependentUpon>
+    </Compile>
+    <Compile Include="src\Class\Anim\FcvFile.cs" />
+    <Compile Include="src\Class\Anim\SmdAnimator.cs" />
+    <Compile Include="src\Class\SmdMotion.cs" />
+    <Compile Include="src\Class\Anim\EnemyPose.cs" />
+    <Compile Include="src\Class\Anim\EmAnimator.cs" />
     <Compile Include="src\Class\Re4LfsConverter.cs" />
+    <Compile Include="src\Class\UdasConverter.cs" />
+    <Compile Include="src\Class\UdasBatchProcessor.cs" />
+    <Compile Include="src\Class\ModelReloader.cs" />
+    <Compile Include="src\MessageBox.cs" />
+    <Compile Include="src\Class\ModExpansionIni.cs" />
+    <Compile Include="src\Class\Files\LeonSpawnGroup.cs" />
+    <Compile Include="src\Class\TreeNodeObj\LeonSpawnNodeGroup.cs" />
+    <Compile Include="src\Class\MyProperty\LeonSpawnProperty.cs" />
     <Compile Include="src\Class\ImagePackHDLoader.cs" />
     <Compile Include="src\Class\RoomSmdLoader.cs" />
     <Compile Include="src\Class\SmxEntry.cs" />
+    <Compile Include="src\Class\RoomBank.cs" />
+    <Compile Include="src\Forms\MainForm.RoomBanks.cs" />
     <Compile Include="src\Class\RoomRenderOrder.cs" />
     <Compile Include="src\Class\SMX\SmxRaw.cs" />
-    <Compile Include="UHD_BIN_TPL\CONSTs.cs" />
-    <Compile Include="UHD_BIN_TPL\HeaderExtension.cs" />
-    <Compile Include="UHD_BIN_TPL\MaterialPart.cs" />
-    <Compile Include="UHD_BIN_TPL\UhdBIN.cs" />
-    <Compile Include="UHD_BIN_TPL\UhdBinDecoder.cs" />
-    <Compile Include="UHD_BIN_TPL\UhdTPL.cs" />
-    <Compile Include="UHD_BIN_TPL\UhdTplDecoder.cs" />
-    <Compile Include="UhdScenarioSMD\UhdSmdExtract.cs" />
-    <Compile Include="src\DDS\DDSReaderSharp.cs" />
+    <Compile Include="third_party\UHD_BIN_TPL\CONSTs.cs" />
+    <Compile Include="third_party\UHD_BIN_TPL\HeaderExtension.cs" />
+    <Compile Include="third_party\UHD_BIN_TPL\MaterialPart.cs" />
+    <Compile Include="third_party\DATUDAS_TOOL\Dat.cs" />
+    <Compile Include="third_party\DATUDAS_TOOL\Udas.cs" />
+    <Compile Include="third_party\DATUDAS_TOOL\Extract.cs" />
+    <Compile Include="third_party\DATUDAS_TOOL\FileFormat.cs" />
+    <Compile Include="third_party\DATUDAS_TOOL\Repack\Dat.cs" />
+    <Compile Include="third_party\DATUDAS_TOOL\Repack\Udas.cs" />
+    <Compile Include="third_party\DATUDAS_TOOL\Repack\RepackJ.cs" />
+    <Compile Include="third_party\RE4LFS\Lfs.cs" />
+    <Compile Include="third_party\RE4LFS\LfsStream.cs" />
+    <Compile Include="third_party\RE4LFS\Lzx.cs" />
+    <Compile Include="third_party\RE4LFS\LzxEncoder.cs" />
+    <Compile Include="third_party\UHD_BIN_TPL\UhdBIN.cs" />
+    <Compile Include="third_party\UHD_BIN_TPL\UhdBinDecoder.cs" />
+    <Compile Include="third_party\UHD_BIN_TPL\UhdTPL.cs" />
+    <Compile Include="third_party\UHD_BIN_TPL\UhdTplDecoder.cs" />
+    <Compile Include="third_party\UhdScenarioSMD\UhdSmdExtract.cs" />
+    <Compile Include="third_party\DDS\DDSReaderSharp.cs" />
     <Compile Include="src\Class\Enums\ItemAuraType.cs" />
     <Compile Include="src\Class\Enums\EsarFileFormat.cs" />
     <Compile Include="src\Class\Enums\EffectEntryTableID.cs" />
     <Compile Include="src\Class\Enums\ObjRotationOrder.cs" />
+    <Compile Include="src\Class\Enums\LoadModelItaMode.cs" />
     <Compile Include="src\Class\Enums\Re4Version.cs" />
     <Compile Include="src\Class\Enums\ExitDialogResult.cs" />
     <Compile Include="src\Class\Enums\MoveObjCombos.cs" />
@@ -108,6 +175,7 @@
     <Compile Include="src\Class\FileManager.cs" />
     <Compile Include="src\Class\ProjectManager.cs" />
     <Compile Include="src\Class\UpdateChecker.cs" />
+    <Compile Include="src\Class\UpdateFiles.cs" />
     <Compile Include="src\Class\Files\ExtraGroup.cs" />
     <Compile Include="src\Class\Files\FileEnemyEslGroup.cs" />
     <Compile Include="src\Class\Files\FileEtcModelEtsGroup.cs" />
@@ -117,6 +185,23 @@
     <Compile Include="src\Class\Files\File_ESAR_Group.cs" />
     <Compile Include="src\Class\Files\File_ESE_Group.cs" />
     <Compile Include="src\Class\Files\File_EMI_Group.cs" />
+    <Compile Include="src\Class\Files\File_SHD_Group.cs" />
+    <Compile Include="src\Class\Files\File_Collision_Group.cs" />
+    <Compile Include="src\Class\Files\CollisionPacker.cs" />
+    <Compile Include="src\Class\TreeNodeObj\NewAge_Collision_NodeGroup.cs" />
+    <Compile Include="src\Class\MyProperty\NewAge_Collision_Property.cs" />
+    <Compile Include="src\Class\MyProperty\CustomUITypeEditor\ForGridComboBox\CollisionGridComboBoxes.cs" />
+    <Compile Include="src\CollisionRender.cs" />
+    <Compile Include="src\Class\Files\File_BLK_Group.cs" />
+    <Compile Include="src\Class\TreeNodeObj\NewAge_SHD_NodeGroup.cs" />
+    <Compile Include="src\Class\TreeNodeObj\NewAge_BLK_NodeGroup.cs" />
+    <Compile Include="src\Class\MyProperty\NewFormatPropertyBase.cs" />
+    <Compile Include="src\Class\MyProperty\NewAge_SHD_Property.cs" />
+    <Compile Include="src\Class\MyProperty\NewAge_BLK_Property.cs" />
+    <Compile Include="src\Class\Files\File_AVL_Group.cs" />
+    <Compile Include="src\Class\Files\File_CAM_Group.cs" />
+    <Compile Include="src\Class\Files\File_CAM_Check.cs" />
+    <Compile Include="src\Class\Files\File_RTP_Group.cs" />
     <Compile Include="src\Class\Files\File_LIT_Group.cs" />
     <Compile Include="src\Class\Files\File_EFFBLOB_Group.cs" />
     <Compile Include="src\Class\Interfaces\IDisplay.cs" />
@@ -125,7 +210,9 @@
     <Compile Include="src\Class\Interfaces\IInternalID.cs" />
     <Compile Include="src\Class\KeysCheck.cs" />
     <Compile Include="src\Class\MoveObj.cs" />
+    <Compile Include="src\Class\SceneRay.cs" />
     <Compile Include="src\Class\UndoManager.cs" />
+    <Compile Include="src\Class\RoomChangeReview.cs" />
     <Compile Include="src\Class\MultiSelectionObjects.cs" />
     <Compile Include="src\Class\MyProperty\CustomAttribute\AllowInMultiSelectAttribute.cs" />
     <Compile Include="src\Class\MyProperty\CustomAttribute\DecNegativeNumberAttribute.cs" />
@@ -139,7 +226,12 @@
     <Compile Include="src\Class\MyProperty\CustomTypeConverter\ByteArrayTypeConverter.cs" />
     <Compile Include="src\Class\MyProperty\CustomTypeConverter\DecNumberTypeConverter.cs" />
     <Compile Include="src\Class\MyProperty\CustomTypeConverter\NoneTypeConverter.cs" />
+    <Compile Include="src\Class\MyProperty\CustomTypeConverter\RTP_TypeConverters.cs" />
+    <Compile Include="src\Class\MyProperty\CustomTypeConverter\AVL_TypeConverters.cs" />
+    <Compile Include="src\Class\MyProperty\CustomTypeConverter\CAM_TypeConverters.cs" />
+    <Compile Include="src\Class\MyProperty\CustomTypeConverter\RTP_SharedTypeConverters.cs" />
     <Compile Include="src\Class\MyProperty\CustomUITypeEditor\ForGridComboBox\EnemyEnableGridComboBox.cs" />
+    <Compile Include="src\Class\MyProperty\CustomUITypeEditor\ForGridComboBox\EnemyEquipGridComboBox.cs" />
     <Compile Include="src\Class\MyProperty\CustomUITypeEditor\ForGridComboBox\EnemyIDGridComboBox.cs" />
     <Compile Include="src\Class\MyProperty\CustomTypeConverter\FloatNumberTypeConverter.cs" />
     <Compile Include="src\Class\MyProperty\CustomUITypeEditor\ForGridComboBox\EtcModelIDGridComboBox.cs" />
@@ -149,11 +241,16 @@
     <Compile Include="src\Class\MyProperty\CustomTypeConverter\HexNumberTypeConverter.cs" />
     <Compile Include="src\Class\MyProperty\CustomUITypeEditor\ForGridComboBox\HexFloatEnableGridComboBox.cs" />
     <Compile Include="src\Class\MyProperty\CustomUITypeEditor\ForGridComboBox\ItemAuraTypeGridComboBox.cs" />
+    <Compile Include="src\Class\MyProperty\CustomUITypeEditor\ForGridComboBox\LitGridComboBoxes.cs" />
+    <Compile Include="src\Class\MyProperty\CustomUITypeEditor\ForGridComboBox\AVLKeyIdGridComboBox.cs" />
     <Compile Include="src\Class\MyProperty\CustomUITypeEditor\ForGridComboBox\ItemIDGridComboBox.cs" />
     <Compile Include="src\Class\MyProperty\CustomUITypeEditor\MultiSelectUITypeEditor.cs" />
     <Compile Include="src\Class\MyProperty\CustomUITypeEditor\NoneUITypeEditor.cs" />
+    <Compile Include="src\Class\MyProperty\CustomUITypeEditor\ForGridComboBox\IndexGridComboBoxes.cs" />
+    <Compile Include="src\Class\MyProperty\CustomUITypeEditor\SimpleTypeDescriptorContext.cs" />
     <Compile Include="src\Class\MyProperty\CustomUITypeEditor\SelectColorUITypeEditor.cs" />
     <Compile Include="src\Class\MyProperty\CustomUITypeEditor\ForGridComboBox\SpecialTypeGridComboBox.cs" />
+    <Compile Include="src\Class\MyProperty\CustomUITypeEditor\ForGridComboBox\ActionTypeGridComboBox.cs" />
     <Compile Include="src\Class\MyProperty\CustomUITypeEditor\ForGridComboBox\SpecialZoneCategoryGridComboBox.cs" />
     <Compile Include="src\Class\MyProperty\DynamicTypeDescriptor\CustomComponentModel.cs" />
     <Compile Include="src\Class\MyProperty\DynamicTypeDescriptor\DynamicTypeDescriptor.cs" />
@@ -173,10 +270,18 @@
     <Compile Include="src\Class\MyProperty\NewAge_FSE_Property.cs" />
     <Compile Include="src\Class\MyProperty\NewAge_ESAR_Property.cs" />
     <Compile Include="src\Class\MyProperty\NewAge_ESE_Property.cs" />
+    <Compile Include="src\Class\MyProperty\LineBytes.cs" />
     <Compile Include="src\Class\MyProperty\NewAge_EMI_Property.cs" />
+    <Compile Include="src\Class\MyProperty\NewAge_AVL_Property.cs" />
+    <Compile Include="src\Class\MyProperty\NewAge_CAM_Property.cs" />
+    <Compile Include="src\Class\MyProperty\NewAge_CAM_Zone_Property.cs" />
+    <Compile Include="src\Class\MyProperty\NewAge_RTP_Property.cs" />
     <Compile Include="src\Class\MyProperty\NewAge_LIT_Entry_Property.cs" />
     <Compile Include="src\Class\MyProperty\NewAge_LIT_Group_Property.cs" />
     <Compile Include="src\Class\ObjForListBox.cs" />
+    <Compile Include="src\Class\EffTable4LinkedModels.cs" />
+    <Compile Include="src\Class\ItmModels.cs" />
+    <Compile Include="src\Class\EtmModels.cs" />
     <Compile Include="src\Class\Model3D.cs" />
     <Compile Include="src\Class\ModelGroup.cs" />
     <Compile Include="src\Class\ObjMethods\EnemyMethods.cs" />
@@ -201,6 +306,7 @@
     <Compile Include="src\Class\MyProperty\EtcModelProperty.cs" />
     <Compile Include="src\Class\MyProperty\GenericProperty.cs" />
     <Compile Include="src\Class\MyProperty\MultiSelectProperty.cs" />
+    <Compile Include="src\Class\MyProperty\PropertyFactory.cs" />
     <Compile Include="src\Class\MyProperty\SpecialProperty.cs" />
     <Compile Include="src\Class\ObjMethods\UpdateMethods.cs" />
     <Compile Include="src\Class\ObjMethods\NewAge_DSE_Methods.cs" />
@@ -212,6 +318,12 @@
     <Compile Include="src\Class\ObjMethods\NewAge_ESE_MethodsForGL.cs" />
     <Compile Include="src\Class\ObjMethods\NewAge_EMI_Methods.cs" />
     <Compile Include="src\Class\ObjMethods\NewAge_EMI_MethodsForGL.cs" />
+    <Compile Include="src\Class\ObjMethods\NewAge_AVL_Methods.cs" />
+    <Compile Include="src\Class\ObjMethods\NewAge_CAM_Methods.cs" />
+    <Compile Include="src\Class\ObjMethods\NewAge_CAM_MethodsForGL.cs" />
+    <Compile Include="src\Class\ObjMethods\NewAge_CAM_Zone_Methods.cs" />
+    <Compile Include="src\Class\ObjMethods\NewAge_RTP_Methods.cs" />
+    <Compile Include="src\Class\ObjMethods\NewAge_RTP_MethodsForGL.cs" />
     <Compile Include="src\Class\ObjMethods\NewAge_EFF_Methods.cs" />
     <Compile Include="src\Class\ObjMethods\NewAge_LIT_Entry_Methods.cs" />
     <Compile Include="src\Class\ObjMethods\NewAge_LIT_Entry_MethodsForGL.cs" />
@@ -219,6 +331,27 @@
     <Compile Include="src\Class\ObjMethods\NewAge_LIT_Group_MethodsForGL.cs" />
     <Compile Include="src\Class\Shaders\IShader.cs" />
     <Compile Include="src\Class\Room.cs" />
+    <Compile Include="src\Class\Re4Eff\EffInGame.cs" />
+    <Compile Include="src\Class\Re4Eff\EffInGameExtra.cs" />
+    <Compile Include="src\Class\Re4Eff\EffInGameDraw.cs" />
+    <Compile Include="src\Class\Re4Eff\ItemAura.cs" />
+    <Compile Include="src\Class\Re4Eff\EnemyEffects.cs" />
+    <Compile Include="src\Class\Re4Eff\EffModelObj.cs" />
+    <Compile Include="src\Class\Re4Lit\Re4LitLighting.cs" />
+    <Compile Include="src\Class\Re4Lit\LitSceneBuilder.cs" />
+    <Compile Include="src\Class\Re4Lit\LitAnimation.cs" />
+    <Compile Include="src\Class\Re4Lit\LitEnemyTarget.cs" />
+    <Compile Include="src\Class\Re4Lit\LitPaths.cs" />
+    <Compile Include="src\Class\Re4Lit\LitScreenFilter.cs" />
+    <Compile Include="src\Class\Re4Lit\LitGizmoRenderer.cs" />
+    <Compile Include="src\Class\Re4Lit\LitObjectLighting.cs" />
+    <Compile Include="src\Class\SMX\SmxEditableEntry.cs" />
+    <Compile Include="src\Class\SMX\SmxFileIO.cs" />
+    <Compile Include="src\Class\Files\File_SMX_Group.cs" />
+    <Compile Include="src\Class\ObjMethods\NewAge_SMX_Methods.cs" />
+    <Compile Include="src\Class\TreeNodeObj\NewAge_SMX_NodeGroup.cs" />
+    <Compile Include="src\Class\SMX\SmxLightSwitchUITypeEditor.cs" />
+    <Compile Include="src\Class\RoomCache.cs" />
     <Compile Include="src\Class\Shaders\NoShader.cs" />
     <Compile Include="src\Class\Shaders\OldRotation.cs" />
     <Compile Include="src\Class\Shaders\Shader.cs" />
@@ -234,24 +367,142 @@
     <Compile Include="src\Class\TreeNodeObj\NewAge_ESAR_NodeGroup.cs" />
     <Compile Include="src\Class\TreeNodeObj\NewAge_ESE_NodeGroup.cs" />
     <Compile Include="src\Class\TreeNodeObj\NewAge_EMI_NodeGroup.cs" />
+    <Compile Include="src\Class\TreeNodeObj\NewAge_AVL_NodeGroup.cs" />
+    <Compile Include="src\Class\TreeNodeObj\NewAge_RTP_NodeGroup.cs" />
     <Compile Include="src\Class\TreeNodeObj\NewAge_EFF_NodeGroup.cs" />
-    <Compile Include="src\Class\TreeNodeObj\CAM_NodeGroup.cs" />
-    <Compile Include="src\Class\CAM\CamFile.cs" />
+    <Compile Include="src\Class\TreeNodeObj\NewAge_CAM_NodeGroup.cs" />
     <Compile Include="src\Class\TreeNodeObj\NewAge_LIT_Entrys_NodeGroup.cs" />
     <Compile Include="src\Class\TreeNodeObj\NewAge_LIT_Groups_NodeGroup.cs" />
     <Compile Include="src\Consts.cs" />
+    <Compile Include="src\AppFonts.cs" />
+    <Compile Include="src\ArabicFont.cs" />
     <Compile Include="src\DarkMode.cs" />
-  <Compile Include="src\Controls\Advertising2Control.cs">
+    <Compile Include="src\Controls\PropertySearchBar.cs" />
+    <Compile Include="src\Controls\AlwaysVisibleLabel.cs" />
+    <Compile Include="src\SldPreview.cs" />
+    <Compile Include="src\Class\DevLog.cs" />
+    <Compile Include="src\SmdEditor.cs" />
+    <Compile Include="src\Forms\MainForm.DragDrop.cs">
+      <SubType>Form</SubType>
+      <DependentUpon>MainForm.cs</DependentUpon>
+    </Compile>
+    <Compile Include="src\Forms\MainForm.AnmTimeline.cs" />
+    <Compile Include="src\Forms\MainForm.Mdt.cs">
+      <SubType>Form</SubType>
+      <DependentUpon>MainForm.cs</DependentUpon>
+    </Compile>
+    <Compile Include="src\Forms\MainForm.Anm.cs">
+      <SubType>Form</SubType>
+      <DependentUpon>MainForm.cs</DependentUpon>
+    </Compile>
+    <Compile Include="src\Forms\MainForm.Session.cs">
+      <DependentUpon>MainForm.cs</DependentUpon>
+    </Compile>
+    <Compile Include="src\Forms\EditorSessionForm.cs" />
+    <Compile Include="src\Forms\MainForm.Cam.cs">
+      <SubType>Form</SubType>
+      <DependentUpon>MainForm.cs</DependentUpon>
+    </Compile>
+    <Compile Include="src\Forms\MainForm.EditStatus.cs">
+      <DependentUpon>MainForm.cs</DependentUpon>
+    </Compile>
+    <Compile Include="src\Forms\MainForm.LineClipboard.cs">
+      <DependentUpon>MainForm.cs</DependentUpon>
+    </Compile>
+    <Compile Include="src\Forms\MainForm.Recovery.cs"><DependentUpon>MainForm.cs</DependentUpon></Compile>
+    <Compile Include="src\Forms\RoomChoiceDialog.cs" />
+    <Compile Include="src\Forms\RoomToolsDialog.cs" />
+    <Compile Include="src\Forms\MainForm.RoomTools.cs"><DependentUpon>MainForm.cs</DependentUpon></Compile>
+    <Compile Include="src\Forms\MainForm.EntryLinks.cs">
+      <DependentUpon>MainForm.cs</DependentUpon>
+    </Compile>
+    <Compile Include="src\Forms\MainForm.Selection.cs">
+      <DependentUpon>MainForm.cs</DependentUpon>
+    </Compile>
+    <Compile Include="src\Forms\MainForm.Parts.cs">
+      <SubType>Form</SubType>
+      <DependentUpon>MainForm.cs</DependentUpon>
+    </Compile>
+    <Compile Include="src\Forms\MainForm.RoomTabs.cs">
+      <SubType>Form</SubType>
+      <DependentUpon>MainForm.cs</DependentUpon>
+    </Compile>
+    <Compile Include="src\Forms\MainForm.Maps.cs">
+      <SubType>Form</SubType>
+      <DependentUpon>MainForm.cs</DependentUpon>
+    </Compile>
+    <Compile Include="src\Forms\MainForm.Collision.cs">
+      <SubType>Form</SubType>
+      <DependentUpon>MainForm.cs</DependentUpon>
+    </Compile>
+    <Compile Include="src\Forms\MainForm.Map.cs">
+      <SubType>Form</SubType>
+      <DependentUpon>MainForm.cs</DependentUpon>
+    </Compile>
+    <Compile Include="src\Forms\MainForm.Menus.cs">
+      <SubType>Form</SubType>
+      <DependentUpon>MainForm.cs</DependentUpon>
+    </Compile>
+    <Compile Include="src\Forms\MainForm.Language.cs">
+      <SubType>Form</SubType>
+      <DependentUpon>MainForm.cs</DependentUpon>
+    </Compile>
+    <Compile Include="src\Forms\MainForm.RunGame.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="src\Forms\MainForm.EditMap.cs">
+      <SubType>Form</SubType>
+      <DependentUpon>MainForm.cs</DependentUpon>
+    </Compile>
+    <Compile Include="src\Class\Files\File_SMD_Group.cs" />
+    <Compile Include="src\Class\TreeNodeObj\NewAge_SMD_NodeGroup.cs" />
+    <Compile Include="src\Class\MyProperty\NewAge_SMD_Property.cs" />
+    <Compile Include="src\Class\Files\File_MDT_Group.cs" />
+    <Compile Include="src\Class\Files\MdtText.cs" />
+    <Compile Include="src\Class\TreeNodeObj\NewAge_MDT_NodeGroup.cs" />
+    <Compile Include="src\Class\MyProperty\NewAge_MDT_Property.cs" />
+    <Compile Include="src\Class\MyProperty\CustomTypeConverter\MdtMessageConverter.cs" />
+    <Compile Include="src\Class\MyProperty\CustomTypeConverter\SnakeAevConverter.cs" />
+    <Compile Include="src\Class\Files\File_ANM_Group.cs" />
+    <Compile Include="src\Class\AnmPlayer.cs" />
+    <Compile Include="src\Class\CamPlayer.cs" />
+    <Compile Include="src\Class\Files\File_SMD_Models.cs" />
+    <Compile Include="src\Class\Map\SmdMesh.cs" />
+    <Compile Include="src\Class\Map\SmdParts.cs" />
+    <Compile Include="src\Class\Map\TexturePack.cs" />
+    <Compile Include="src\Class\Map\DxtEncoder.cs" />
+    <Compile Include="src\Class\Map\MapTextures.cs" />
+    <Compile Include="src\Class\Map\MapShapes.cs" />
+    <Compile Include="src\Class\Map\MapTools.cs" />
+    <Compile Include="src\Class\CollisionCorners.cs" />
+    <Compile Include="src\Class\Map\OpenMaps.cs" />
+    <Compile Include="src\Class\Map\MapCheck.cs" />
+    <Compile Include="src\Class\Map\MapObj.cs" />
+    <Compile Include="src\Class\Map\UvTools.cs" />
+    <Compile Include="src\Class\SteamGameFinder.cs" />
+    <Compile Include="src\Class\TreeNodeObj\NewAge_ANM_NodeGroup.cs" />
+    <Compile Include="src\Class\MyProperty\NewAge_ANM_Property.cs" />
+    <Compile Include="src\Class\MyProperty\CustomTypeConverter\ANM_TypeConverters.cs" />
+    <Compile Include="src\Class\Files\File_OSD_Group.cs" />
+    <Compile Include="src\Class\TreeNodeObj\NewAge_OSD_NodeGroup.cs" />
+    <Compile Include="src\Class\MyProperty\NewAge_OSD_Property.cs" />
+    <Compile Include="src\Class\Files\AvlV8.cs" />
+    <Compile Include="src\Class\MyProperty\NewAge_AVL8_Property.cs" />
+    <Compile Include="src\Class\MyProperty\CustomUITypeEditor\ForGridComboBox\SldGridComboBoxes.cs" />
+    <Compile Include="src\Class\MyProperty\CustomUITypeEditor\ForGridComboBox\SoundAreaGridComboBoxes.cs" />
+    <Compile Include="src\Class\Files\File_SLD_Group.cs" />
+    <Compile Include="src\Class\TreeNodeObj\NewAge_SLD_NodeGroup.cs" />
+    <Compile Include="src\Class\MyProperty\NewAge_SLD_Property.cs" />
+    <Compile Include="src\Controls\SaveAllExcludeMenuItem.cs" />
+    <Compile Include="src\Controls\XToggle.cs" />
+    <Compile Include="src\Controls\UvCanvas.cs">
+      <SubType>Component</SubType>
+    </Compile>
+  <Compile Include="src\Controls\OrientationControl.cs">
       <SubType>UserControl</SubType>
     </Compile>
-    <Compile Include="src\Controls\Advertising2Control.Designer.cs">
-      <DependentUpon>Advertising2Control.cs</DependentUpon>
-    </Compile>
-    <Compile Include="src\Controls\Advertising1Control.cs">
-      <SubType>UserControl</SubType>
-    </Compile>
-    <Compile Include="src\Controls\Advertising1Control.Designer.cs">
-      <DependentUpon>Advertising1Control.cs</DependentUpon>
+    <Compile Include="src\Controls\OrientationControl.Designer.cs">
+      <DependentUpon>OrientationControl.cs</DependentUpon>
     </Compile>
     <Compile Include="src\Controls\CameraMoveControl.cs">
       <SubType>UserControl</SubType>
@@ -281,9 +532,6 @@
     <Compile Include="src\Forms\CreditsForm.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="src\Forms\CreditsForm.Designer.cs">
-      <DependentUpon>CreditsForm.cs</DependentUpon>
-    </Compile>
     <Compile Include="src\Forms\UpdateAvailableForm.cs">
       <SubType>Form</SubType>
     </Compile>
@@ -299,11 +547,50 @@
     <Compile Include="src\Forms\MultiSelectEditorForm.cs">
       <SubType>Form</SubType>
     </Compile>
-    <Compile Include="src\Forms\MultiSelectEditorForm.Designer.cs">
-      <DependentUpon>MultiSelectEditorForm.cs</DependentUpon>
-    </Compile>
     <Compile Include="src\Forms\MultiselectTree\IAltNode.cs" />
     <Compile Include="src\Forms\MultiselectTree\IFastNode.cs" />
+    <Compile Include="src\Controls\PerformanceLabelTracker.cs" />
+    <Compile Include="src\Forms\WelcomeWizardForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="src\Forms\EnemyAnimationsForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="src\Forms\MdtEditorForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="src\Forms\LitCameraLightsForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="src\Forms\ShortcutsForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="src\Forms\ShortcutCaptureForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="src\Class\ShortcutManager.cs" />
+    <Compile Include="src\Class\SafeFileWriter.cs" />
+    <Compile Include="src\Forms\PresetManagerForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="src\Forms\PresetEditForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="src\Forms\PresetUi.cs" />
+    <Compile Include="src\Forms\MapDialog.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="src\Forms\MapTextureForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="src\Forms\ModelEditorForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="src\Class\Preset\EffTransfer.cs" />
+    <Compile Include="src\Class\Preset\PresetEntry.cs" />
+    <Compile Include="src\Class\Preset\PresetService.cs" />
+    <Compile Include="src\Class\Preset\PresetServiceLinkedTypes.cs" />
+    <Compile Include="src\JSON\PresetFile.cs" />
     <Compile Include="src\Forms\OptionsForm.cs">
       <SubType>Form</SubType>
     </Compile>
@@ -321,6 +608,16 @@
     </Compile>
     <Compile Include="src\Forms\SelectRoomForm.Designer.cs">
       <DependentUpon>SelectRoomForm.cs</DependentUpon>
+    </Compile>
+    <Compile Include="src\Forms\LoadingForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="src\SplashScreen.cs" />
+    <Compile Include="src\Forms\SplashScreenForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="src\Forms\SplashScreenForm.Designer.cs">
+      <DependentUpon>SplashScreenForm.cs</DependentUpon>
     </Compile>
     <Compile Include="src\Globals.cs" />
     <Compile Include="src\JSON\Configs.cs" />
@@ -343,20 +640,28 @@
     </Compile>
     <Compile Include="src\Lang.cs" />
     <Compile Include="src\ListBoxProperty.cs" />
-    <Compile Include="src\PMD\PMD.cs" />
-    <Compile Include="src\PMD\PmdDecoder.cs" />
+    <Compile Include="third_party\PMD\PMD.cs" />
+    <Compile Include="third_party\PMD\PmdDecoder.cs" />
     <Compile Include="src\Program.cs" />
+    <Compile Include="src\CrashLog.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="src\TheRender.cs" />
-    <Compile Include="src\TGA\TGASharpLib.cs" />
+    <Compile Include="src\CamZoneRender.cs" />
+    <Compile Include="third_party\TGA\TGASharpLib.cs" />
     <Compile Include="src\Utils.cs" />
-    <Compile Include="SimpleEndianBinaryIO\Endianness.cs" />
-    <Compile Include="SimpleEndianBinaryIO\EndianBinaryReader.cs" />
-    <Compile Include="SimpleEndianBinaryIO\EndianBinaryWriter.cs" />
-    <Compile Include="SimpleEndianBinaryIO\EndianBitConverter.cs" />
-    <Compile Include="EFF_FILE\Extract.cs" />
-    <Compile Include="EFF_FILE\Join.cs" />
-    <Compile Include="EFF_FILE\Separate.cs" />
+    <Compile Include="third_party\SimpleEndianBinaryIO\Endianness.cs" />
+    <Compile Include="third_party\SimpleEndianBinaryIO\EndianBinaryReader.cs" />
+    <Compile Include="third_party\SimpleEndianBinaryIO\EndianBinaryWriter.cs" />
+    <Compile Include="third_party\SimpleEndianBinaryIO\EndianBitConverter.cs" />
+    <Compile Include="third_party\EFF_FILE\Extract.cs" />
+    <Compile Include="third_party\EFF_FILE\Join.cs" />
+    <Compile Include="third_party\EFF_FILE\Repack.cs" />
+    <Compile Include="third_party\EFF_FILE\Separate.cs" />
+    <Compile Include="third_party\EFF_FILE\UhdExtract.cs" />
+    <Compile Include="third_party\EFF_FILE\FileContent.cs" />
+    <Compile Include="third_party\ITM_ETM_Tool\UHDITMExtract.cs" />
+    <Compile Include="third_party\ITM_ETM_Tool\UhdETMExtract.cs" />
+    <Compile Include="third_party\ITM_ETM_Tool\UHDETMUtils.cs" />
     <EmbeddedResource Include="Properties\Resources.resx">
       <Generator>ResXFileCodeGenerator</Generator>
       <LastGenOutput>Resources.Designer.cs</LastGenOutput>
@@ -367,14 +672,14 @@
       <DependentUpon>Resources.resx</DependentUpon>
       <DesignTime>True</DesignTime>
     </Compile>
-    <EmbeddedResource Include="src\Controls\Advertising2Control.resx">
-      <DependentUpon>Advertising2Control.cs</DependentUpon>
-    </EmbeddedResource>
-    <EmbeddedResource Include="src\Controls\Advertising1Control.resx">
-      <DependentUpon>Advertising1Control.cs</DependentUpon>
+    <EmbeddedResource Include="src\Controls\OrientationControl.resx">
+      <DependentUpon>OrientationControl.cs</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="src\Controls\CameraMoveControl.resx">
       <DependentUpon>CameraMoveControl.cs</DependentUpon>
+    </EmbeddedResource>
+    <EmbeddedResource Include="src\Forms\SplashScreenForm.resx">
+      <DependentUpon>SplashScreenForm.cs</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="src\Controls\ObjectMoveControl.resx">
       <DependentUpon>ObjectMoveControl.cs</DependentUpon>
@@ -382,14 +687,8 @@
     <EmbeddedResource Include="src\Forms\AddNewObjForm.resx">
       <DependentUpon>AddNewObjForm.cs</DependentUpon>
     </EmbeddedResource>
-    <EmbeddedResource Include="src\Forms\CreditsForm.resx">
-      <DependentUpon>CreditsForm.cs</DependentUpon>
-    </EmbeddedResource>
     <EmbeddedResource Include="src\Forms\MainForm.resx">
       <DependentUpon>MainForm.cs</DependentUpon>
-    </EmbeddedResource>
-    <EmbeddedResource Include="src\Forms\MultiSelectEditorForm.resx">
-      <DependentUpon>MultiSelectEditorForm.cs</DependentUpon>
     </EmbeddedResource>
     <EmbeddedResource Include="src\Forms\OptionsForm.resx">
       <DependentUpon>OptionsForm.cs</DependentUpon>
@@ -400,6 +699,11 @@
     <EmbeddedResource Include="src\Forms\SelectRoomForm.resx">
       <DependentUpon>SelectRoomForm.cs</DependentUpon>
     </EmbeddedResource>
+    <EmbeddedResource Include="third_party\IBM Plex Sans Arabic\IBMPlexSansArabic-Bold.ttf" />
+    <EmbeddedResource Include="third_party\Inter\Inter-Bold.ttf" />
+    <EmbeddedResource Include="third_party\Inter\Tajawal-Bold.ttf" />
+    <EmbeddedResource Include="third_party\JetBrains Mono\JetBrainsMonoNL-SemiBold.ttf" />
+    <EmbeddedResource Include="third_party\JetBrains Mono\KawkabMono-Bold.ttf" />
     <None Include="OpenTK.dll.config" />
     <None Include="packages.config" />
     <None Include="Properties\Settings.settings">
@@ -413,6 +717,7 @@
     </Compile>
     <None Include="Resources\BoundingBoxShaderFrag.frag" />
     <None Include="Resources\BoundingBoxShaderVert.vert" />
+    <None Include="Resources\CamModel.obj" />
     <None Include="Resources\ObjShaderFrag.frag" />
     <None Include="Resources\ObjShaderVert.vert" />
     <None Include="Resources\RoomShaderFrag.frag" />
@@ -439,6 +744,26 @@
   <ItemGroup>
     <None Include="Resources\Transparent.png" />
   </ItemGroup>
-  <ItemGroup />
+  <!-- ============================================================= -->
+  <!-- نسخ المجلدات مع كل Build (Debug و Release) إلى مجلد الإخراج -->
+  <!-- - من Add-ons: فقط المجلدان data و lang -->
+  <!-- - Licenses: المجلد كامل بكل ما بداخله -->
+  <!-- ============================================================= -->
+  <ItemGroup>
+  <Content Include="Add-ons\data\**\*.*">
+    <Link>data\%(RecursiveDir)%(Filename)%(Extension)</Link>
+    <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+  </Content>
+  <Content Include="Add-ons\lang\**\*.*">
+    <Link>lang\%(RecursiveDir)%(Filename)%(Extension)</Link>
+    <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+  </Content>
+  <Content Include="Licenses\**\*.*">
+    <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+  </Content>
+  </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
+<ItemGroup><Compile Include="src\Class\MyProperty\CustomUITypeEditor\HexDecimalEditor.cs" />
+    <Compile Include="src\Class\MyProperty\AevFieldChoices.cs" />
+    <Compile Include="src\Controls\PropertyGridHexDecimal.cs" /></ItemGroup>
 </Project>

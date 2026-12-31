@@ -1,269 +1,216 @@
 ﻿using System;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using System.Collections;
 using System.ComponentModel;
-using System.Drawing.Design;
-using System.Drawing;
-using System.Windows.Forms;
-using System.Windows.Forms.Design;
-using Re4QuadExtremeEditor.src;
+using System.Globalization;
+using System.Linq;
 
-// baseado em https://www.codeproject.com/Articles/23242/Property-Grid-Dynamic-List-ComboBox-Validation-and
-// CustomControls.ComboBox.GridComboBox.cs
+// A TypeConverter (not a UITypeEditor) exposing DataList via GetStandardValues, so dropdown
+// properties built on this class use PropertyGrid's own built-in dropdown UI - same approach as
+// CAM_TypeConverters.cs.
+//
+// The abstract contract (RetrieveDataList/GetDataObjectSelected/onStart) matches every existing
+// subclass under ForGridComboBox/ (EnemyIDGridComboBox, ItemIDGridComboBox, AVLKeyIdGridComboBox,
+// etc.), so none of them need any changes - only this base class differs. Every property that
+// references a subclass must use [TypeConverter(typeof(XGridComboBox))], not
+// [Editor(typeof(XGridComboBox), typeof(UITypeEditor))] - TypeConverter and UITypeEditor are
+// different ComponentModel mechanisms, and PropertyGrid only picks up GetStandardValues through
+// the TypeConverter attribute.
+//
+// DataList holds the original objects (ByteObjForListBox, UshortObjForListBox, etc. - see
+// ObjForListBox.cs), matched by Equals/GetHashCode (which those wrapper classes already implement
+// by ID) rather than by index, since GetStandardValues/ConvertFrom/ConvertTo are stateless calls
+// PropertyGrid can make in any order.
 namespace Re4QuadExtremeEditor.src.Class.MyProperty.CustomUITypeEditor
 {
-    public abstract class GridComboBox : UITypeEditor
+    public abstract class GridComboBox : TypeConverter
     {
-
-		#region Data Members
-
-		private IList _dataList;
-		private readonly ListBox _listBox;
-		private bool _escKeyPressed;
-		private IWindowsFormsEditorService _editorService;
-
-		#endregion
-
-		#region Constructors
-
-		/// <summary>
-		/// Constructor
-		/// </summary>
-		public GridComboBox()
-		{
-			_listBox = new ListBox();
-
-			// Properties
-			_listBox.BorderStyle = BorderStyle.None;
-			_listBox.BackColor = Globals.DarkMode ? Color.FromArgb(0x2D, 0x2D, 0x30) : System.Drawing.SystemColors.Control;
-			_listBox.Font = new System.Drawing.Font("Courier New", 8.25f);
-			_listBox.DrawMode = DrawMode.OwnerDrawFixed;
-			_listBox.HorizontalScrollbar = true;
-
-            // Events
-            _listBox.DrawItem += myListBox_DrawItem;
-			_listBox.Click += myListBox_Click;
-			_listBox.PreviewKeyDown += myListBox_PreviewKeyDown;
-
-			onStart();
-		}
-
-        #endregion
-
-        #region Properties
+        private IList _dataList;
+        private int _dataLanguage;
 
         /// <summary>
-        /// Get/Set for ListBox
+        /// Get/Set for DataList - same name/visibility as before so every subclass's
+        /// RetrieveDataList (DataList = ...) compiles unchanged.
         /// </summary>
-        protected ListBox ListBox
-		{
-			get { return (_listBox); }
-		}
-
-		/// <summary>
-		/// Get/Set for DataList
-		/// </summary>
-		protected IList DataList
-		{
-			get { return (_dataList); }
-			set { _dataList = value; }
-		}
-
-
-		#endregion
-
-		#region Methods - Public
-
-		/// <summary>
-		/// Close DropDown window to finish editing
-		/// </summary>
-		public void CloseDropDownWindow()
-		{
-			if (_editorService != null)
-			  { _editorService.CloseDropDown(); }
-		}
-
-		#endregion
-
-		#region Methods - Private
-
-		/// <summary>
-		/// Populate the ListBox with data items
-		/// </summary>
-		/// <param name="context"></param>
-		/// <param name="currentValue"></param>
-		private void PopulateListBox(ITypeDescriptorContext context, object currentValue)
-		{
-			// Clear List
-			_listBox.Items.Clear();
-
-			// Retrieve the reference to the items to be displayed in the list
-			if (_dataList == null)
-			  { RetrieveDataList(context); }
-
-			if (_dataList != null)
-			{
-				int hzSize = 0;
-				Graphics g = _listBox.CreateGraphics();
-
-				// Add Items to the ListBox
-				foreach (object obj in _dataList)
-				{
-					_listBox.Items.Add(obj);
-					int temphzSize = (int)g.MeasureString(obj.ToString(), _listBox.Font).Width;
-					if (temphzSize > hzSize)
-					{
-						hzSize = temphzSize;
-					}
-				}
-
-				_listBox.HorizontalExtent = hzSize;
-
-				// Select current item 
-				if (currentValue != null)
-				  { _listBox.SelectedItem = currentValue; }
-			}
-
-			// Set the height based on the Items in the ListBox
-			_listBox.Height = _listBox.PreferredHeight;
-			_listBox.Width = 150;
-
-			if (_listBox.PreferredHeight > (35 * _listBox.ItemHeight))
-			{
-				_listBox.Height = (35 * _listBox.ItemHeight) - 7;
-			}
-
-		}
-
-
-        #endregion
-
-        #region Methods - Protected
+        protected IList DataList
+        {
+            get { return _dataList; }
+            set { _dataList = value; }
+        }
 
         /// <summary>
-        /// Get the object selected in the ComboBox
+        /// Called once per TypeConverter instance (PropertyGrid creates one converter instance
+        /// per property type and reuses it) - kept for subclasses that override it, though every
+        /// current subclass leaves it empty.
         /// </summary>
-        /// <returns>Selected Object</returns>
+        protected abstract void onStart();
+
+        /// <summary>
+        /// Populates DataList with the objects to offer (an enum's ByteObjForListBox values, an
+        /// item lookup table, etc.) - same contract as the old UITypeEditor version.
+        /// </summary>
+        protected abstract void RetrieveDataList(ITypeDescriptorContext context);
+
+        /// <summary>
+        /// Returns the actual value to store on the property for whichever DataList entry was
+        /// just matched in ConvertFrom - read it via SelectedDataObject below. Same signature as
+        /// the old UITypeEditor version so every existing subclass (which all just
+        /// "return SelectedDataObject;") compiles completely unchanged.
+        /// </summary>
         protected abstract object GetDataObjectSelected(ITypeDescriptorContext context);
 
-		/// <summary>
-		/// Find the list of data items to populate the ListBox
-		/// </summary>
-		/// <param name="context"></param>
-		protected abstract void RetrieveDataList(ITypeDescriptorContext context);
+        /// <summary>
+        /// The DataList entry ConvertFrom most recently matched the typed-in/picked text against -
+        /// what subclasses' GetDataObjectSelected reads, mirroring the old UITypeEditor version's
+        /// field of the same name (which mapped a ListBox's SelectedIndex back to the original
+        /// object). Safe as instance state here for the same reason it was safe before: PropertyGrid
+        /// calls ConvertFrom and then immediately GetDataObjectSelected for one single edit, never
+        /// interleaved with another property's edit on the same converter instance.
+        /// </summary>
+        protected object SelectedDataObject { get; private set; }
 
-		/// <summary>
-		/// ao iniciar a classe;
-		/// </summary>
-		protected abstract void onStart();
+        private bool _started;
 
-		#endregion
+        private void EnsureStarted()
+        {
+            if (!_started)
+            {
+                _started = true;
+                onStart();
+            }
+        }
 
-		#region Event Handlers
+        /// <summary>True for lists that change while the editor runs (e.g. the ETS objects that are open): rebuilt every time.</summary>
+        protected virtual bool RefreshDataListEveryTime { get { return false; } }
 
-		/// <summary>
-		/// Preview Key Pressed
-		/// </summary>
-		/// <param name="sender"></param>
-		/// <param name="e"></param>
-		private void myListBox_PreviewKeyDown(object sender, PreviewKeyDownEventArgs e)
-		{
+        private void EnsureDataList(ITypeDescriptorContext context)
+        {
+            EnsureStarted();
+            if (_dataList == null || RefreshDataListEveryTime || _dataLanguage != Lang.Version)
+            {
+                _dataLanguage = Lang.Version;
+                RetrieveDataList(context);
+            }
+        }
 
-			if (e.KeyCode == Keys.Escape)
-			{ _escKeyPressed = true; }
-		}
+        public override bool GetStandardValuesSupported(ITypeDescriptorContext context)
+        {
+            return true;
+        }
 
-		/// <summary>
-		/// ListBox Click Event
-		/// </summary>
-		/// <param name="sender"></param>
-		/// <param name="e"></param>
-		private void myListBox_Click(object sender, EventArgs e)
-		{
-			//when user clicks on an item, the edit process is done.
-			this.CloseDropDownWindow();
-		}
+        public override bool GetStandardValuesExclusive(ITypeDescriptorContext context)
+        {
+            // Not exclusive: lets CanConvertFrom/ConvertFrom still accept a typed-in value for
+            // subclasses whose property also allows manual entry, same as CAM's converters do via
+            // AVL_HexDecTypeConverter. Subclasses that want a strict picker-only dropdown aren't
+            // affected either way, since none of the current ones expose manual parsing.
+            return false;
+        }
 
-		private void myListBox_DrawItem(object sender, DrawItemEventArgs e)
-		{
-			if (e.Index > -1)
-			{
-				e.DrawBackground();
-				bool isSelected = e.State.HasFlag(DrawItemState.Selected);
-				if (isSelected)
-				{
-				   e.Graphics.FillRectangle(new SolidBrush(Color.FromArgb(0x70, 0xBB, 0xDB)), e.Bounds);
-				}
-				Color textColor = isSelected ? Color.Black : (Globals.DarkMode ? Color.White : Color.Black);
-				e.Graphics.DrawString(_listBox.Items[e.Index].ToString(), e.Font, new SolidBrush(textColor), e.Bounds.Left, e.Bounds.Top);
-			}
-		}
+        public override StandardValuesCollection GetStandardValues(ITypeDescriptorContext context)
+        {
+            EnsureDataList(context);
 
-		#endregion
+            if (_dataList == null)
+            {
+                return new StandardValuesCollection(new object[0]);
+            }
 
-		#region Overrides
+            return new StandardValuesCollection(_dataList.Cast<object>().ToArray());
+        }
 
-		/// <summary>
-		/// 
-		/// </summary>
-		/// <param name="context"></param>
-		/// <param name="provider"></param>
-		/// <param name="value"></param>
-		/// <returns></returns>
-		public override object EditValue(ITypeDescriptorContext context, IServiceProvider provider, object value)
-		{
-			if ((context != null) && (provider != null))
-			{
-				//Uses the IWindowsFormsEditorService to display a 
-				// drop-down UI in the Properties window:
-				_editorService = provider.GetService(
-									 typeof(IWindowsFormsEditorService))
-								 as IWindowsFormsEditorService;
+        public override bool CanConvertFrom(ITypeDescriptorContext context, Type sourceType)
+        {
+            if (sourceType == typeof(string))
+            {
+                return true;
+            }
+            return base.CanConvertFrom(context, sourceType);
+        }
 
-				if (_editorService != null)
-				{
-					// Add Values to the ListBox
-					PopulateListBox(context, value);
+        public override bool CanConvertTo(ITypeDescriptorContext context, Type destinationType)
+        {
+            if (destinationType == typeof(string))
+            {
+                return true;
+            }
+            return base.CanConvertTo(context, destinationType);
+        }
 
-					// Set to false before showing the control
-					_escKeyPressed = false;
+        /// <summary>
+        /// PropertyGrid calls this both when the user picks a dropdown entry (value is that
+        /// entry's own ToString()) and when they type free text (manual entry, if the property
+        /// allows it) - either way it arrives here as a string, so the match is by matching
+        /// DataList entries' ToString() against it.
+        /// </summary>
+        public override object ConvertFrom(ITypeDescriptorContext context, CultureInfo culture, object value)
+        {
+            if (value is string text)
+            {
+                EnsureDataList(context);
 
-					// Attach the ListBox to the DropDown Control
-					_editorService.DropDownControl(_listBox);
+                if (_dataList != null)
+                {
+                    foreach (object entry in _dataList)
+                    {
+                        if (entry != null && entry.ToString() == text)
+                        {
+                            SelectedDataObject = entry;
+                            return GetDataObjectSelected(context);
+                        }
+                    }
+                }
+            }
+            return base.ConvertFrom(context, culture, value);
+        }
 
-					// User pressed the ESC key --> Return the Old Value
-					if (!_escKeyPressed)
-					{
-						// Get the Selected Object
-						object obj = GetDataObjectSelected(context);
+        /// <summary>
+        /// Displays the property's current raw value as whichever DataList entry's underlying
+        /// value equals it (matched via each wrapper's own Equals, e.g. ByteObjForListBox.Equals
+        /// comparing by ID) - falls back to the base conversion (the raw value's own ToString())
+        /// if nothing in DataList matches, so an out-of-range/unknown value still displays
+        /// something instead of showing blank.
+        /// </summary>
+        public override object ConvertTo(ITypeDescriptorContext context, CultureInfo culture, object value, Type destinationType)
+        {
+            if (destinationType == typeof(string))
+            {
+                EnsureDataList(context);
 
-						// If an Object is Selected --> Return it
-						if (obj != null)
-						  { return obj; }
-					}
-				}
-			}
+                if (_dataList != null && value != null)
+                {
+                    foreach (object entry in _dataList)
+                    {
+                        if (ValueMatchesEntry(entry, value))
+                        {
+                            return entry.ToString();
+                        }
+                    }
+                }
+            }
+            return base.ConvertTo(context, culture, value, destinationType);
+        }
 
-			return value;
-		}
+        /// <summary>
+        /// Compares the property's raw current value (a byte/ushort/etc, not a wrapper) against
+        /// one DataList entry (a ByteObjForListBox/UshortObjForListBox/etc wrapping that same raw
+        /// value under its own ID field). Tries direct Equals first (covers the case where the
+        /// property itself already stores wrapper objects), then falls back to comparing against
+        /// each wrapper's own ID property via reflection, since the wrapper classes don't share a
+        /// common interface for it.
+        /// </summary>
+        private static bool ValueMatchesEntry(object entry, object value)
+        {
+            if (entry == null) return false;
+            if (entry.Equals(value)) return true;
 
-		/// <summary>
-		/// 
-		/// </summary>
-		/// <param name="context"></param>
-		/// <returns></returns>
-		public override UITypeEditorEditStyle GetEditStyle(ITypeDescriptorContext context)
-		{
-			return (UITypeEditorEditStyle.DropDown);
-		}
+            System.Reflection.PropertyInfo idProp = entry.GetType().GetProperty("ID");
+            if (idProp != null)
+            {
+                object id = idProp.GetValue(entry, null);
+                if (id != null && id.Equals(value)) return true;
+            }
 
-		#endregion
-
-
-
-
-
-	}
+            return false;
+        }
+    }
 }

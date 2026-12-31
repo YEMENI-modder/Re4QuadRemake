@@ -1,0 +1,27 @@
+{
+  "ObjectModel": {
+    "_comment": "Soldier (Soldado) 4300",
+    "PathKey": "enemiesmodels",
+    "Type": "UHD",
+    "PackPathKey": "enemiesimagepack",
+    "PackFolder": "",
+    "UhdModelList": [
+      {
+        "UhdBinFile": "em43/em43_555.BIN",
+        "UhdTplFile": "em43/em43_556.TPL"
+      },
+      {
+        "UhdBinFile": "em43/em43_560.BIN",
+        "UhdTplFile": "em43/em43_556.TPL"
+      },
+      {
+        "UhdBinFile": "em43/em43_564.BIN",
+        "UhdTplFile": "em43/em43_556.TPL"
+      },
+      {
+        "UhdBinFile": "em43/em43_557.BIN",
+        "UhdTplFile": "em43/em43_558.TPL"
+      }
+    ]
+  }
+}

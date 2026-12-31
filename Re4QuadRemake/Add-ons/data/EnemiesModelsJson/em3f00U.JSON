@@ -1,0 +1,34 @@
+{
+  "ModelJson": {
+    "Modelkey": "em3f00",
+    "EnableBlend": false,
+    "EnableAlphaTest": false,
+    "AlphaValue": 0.0,
+    "PmdList": [
+      {
+        "Key": "em\\em3f\\",
+        "Value": "em3f00.pmd"
+      },
+      {
+        "Key": "em\\em3f\\",
+        "Value": "em3f01.pmd"
+      },
+      {
+        "Key": "em\\em3f\\",
+        "Value": "em3f02.pmd"
+      },
+      {
+        "Key": "em\\em3f\\",
+        "Value": "em3f03.pmd"
+      },
+      {
+        "Key": "em\\em3f\\",
+        "Value": "em3flh00.pmd"
+      },
+      {
+        "Key": "em\\em3f\\",
+        "Value": "em3frh00.pmd"
+      }
+    ]
+  }
+}

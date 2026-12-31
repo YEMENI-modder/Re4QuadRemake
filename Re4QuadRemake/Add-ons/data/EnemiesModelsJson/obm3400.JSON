@@ -1,0 +1,14 @@
+{
+  "ModelJson": {
+    "Modelkey": "obm3400",
+    "EnableBlend": false,
+    "EnableAlphaTest": false,
+    "AlphaValue": 0.0,
+    "PmdList": [
+      {
+        "Key": "obj\\obm\\",
+        "Value": "obm3400.pmd"
+      }
+    ]
+  }
+}

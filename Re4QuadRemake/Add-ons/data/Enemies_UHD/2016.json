@@ -1,0 +1,15 @@
+{
+  "ObjectModel": {
+    "_comment": "Mega Dr. Salvador 2016",
+    "PathKey": "enemiesmodels",
+    "Type": "UHD",
+    "PackPathKey": "enemiesimagepack",
+    "PackFolder": "",
+    "UhdModelList": [
+      {
+        "UhdBinFile": "em20/em20_476.BIN",
+        "UhdTplFile": "em20/em20_477.TPL"
+      }
+    ]
+  }
+}

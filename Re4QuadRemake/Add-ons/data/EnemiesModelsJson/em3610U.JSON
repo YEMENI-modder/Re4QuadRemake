@@ -1,0 +1,42 @@
+{
+  "ModelJson": {
+    "Modelkey": "em3610",
+    "EnableBlend": false,
+    "EnableAlphaTest": false,
+    "AlphaValue": 0.0,
+    "PmdList": [
+      {
+        "Key": "em\\em36\\",
+        "Value": "em3610.pmd"
+      },
+      {
+        "Key": "em\\em36\\",
+        "Value": "em3611.pmd"
+      },
+      {
+        "Key": "em\\em36\\",
+        "Value": "em3612.pmd"
+      },
+      {
+        "Key": "em\\em36\\",
+        "Value": "em3613.pmd"
+      },
+      {
+        "Key": "em\\em36\\",
+        "Value": "em3614.pmd"
+      },
+      {
+        "Key": "em\\em36\\",
+        "Value": "em3615.pmd"
+      },
+      {
+        "Key": "em\\em36\\",
+        "Value": "em3616.pmd"
+      },
+      {
+        "Key": "em\\em36\\",
+        "Value": "em3617.pmd"
+      }
+    ]
+  }
+}

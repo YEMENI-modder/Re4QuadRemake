@@ -1,0 +1,43 @@
+{
+  "ObjectModel": {
+    "_comment": "Merchant (Buhonero) 1800",
+    "PathKey": "enemiesmodels",
+    "Type": "UHD",
+    "PackPathKey": "enemiesimagepack",
+    "PackFolder": "",
+    "UhdModelList": [
+      {
+        "UhdBinFile": "em18/em18_001.BIN",
+        "UhdTplFile": "em18/em18_002.TPL"
+      },
+      {
+        "UhdBinFile": "em18/em18_009.BIN",
+        "UhdTplFile": "em18/em18_002.TPL"
+      },
+      {
+        "UhdBinFile": "em18/em18_014.BIN",
+        "UhdTplFile": "em18/em18_002.TPL"
+      },
+      {
+        "UhdBinFile": "em18/em18_015.BIN",
+        "UhdTplFile": "em18/em18_002.TPL"
+      },
+      {
+        "UhdBinFile": "em18/em18_003.BIN",
+        "UhdTplFile": "em18/em18_004.TPL"
+      },
+      {
+        "UhdBinFile": "em18/em18_007.BIN",
+        "UhdTplFile": "em18/em18_011.TPL"
+      },
+      {
+        "UhdBinFile": "em18/em18_008.BIN",
+        "UhdTplFile": "em18/em18_011.TPL"
+      },
+      {
+        "UhdBinFile": "em18/em18_010.BIN",
+        "UhdTplFile": "em18/em18_011.TPL"
+      }
+    ]
+  }
+}

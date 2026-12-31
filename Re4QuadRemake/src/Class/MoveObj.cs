@@ -21,7 +21,7 @@ namespace Re4QuadExtremeEditor.src.Class
         public static bool LockMoveSquareVertical = false;
         public static bool LockMoveSquareHorisontal = false;
 
-        public static bool MoveRelativeCamera = false;
+        public static bool MoveRelativeCamera = true;
         public static bool KeepOnGround = false;
 
 
@@ -62,7 +62,7 @@ namespace Re4QuadExtremeEditor.src.Class
             {
                 if (item is Object3D obj && item.Parent is TreeNodeGroup)
                 {
-                    r.Add(new ObjKey(obj.ObjLineRef, obj.Group), obj.GetObjPostion_ToMove_General());
+                    r.Add(new ObjKey(obj.ObjLineRef, obj.Group), SubSelection.GetMovePosition(obj));
                 }
             }
             return r;
@@ -94,8 +94,32 @@ namespace Re4QuadExtremeEditor.src.Class
             return r;
         }
 
+        /// <summary>The way the mouse went on a pad, in game units.</summary>
+        public static Vector3 MouseWay(MouseEventArgs e, Point oldMouseXY, Camera camera, MoveDirection direction, bool invert)
+        {
+            int x = e.X - oldMouseXY.X, y = oldMouseXY.Y - e.Y;
+            if (invert) { x = -x; y = -y; }
+            if (direction == MoveDirection.Y) return new Vector3(0f, y * 10f * objSpeedMultiplier, 0f);
+            Vector3 way = MoveZonePosition(Vector3.Zero, x, y, camera, direction);
+            way.Y = 0f;
+            return way;
+        }
+
+        /// <summary>The pads move only the corners of a trigger zone that are chosen in the 3D view, like the gizmo. False when the whole object is meant.</summary>
+        private static bool MoveCorners(Object3D obj, MouseEventArgs e, Point oldMouseXY, Vector3[] savedPos, Camera camera, MoveDirection direction, bool invert)
+        {
+            int corners = CollisionCorners.IsFace(obj) ? 0 : SubSelection.CornersOf(obj);
+            if (corners == 0 || direction == MoveDirection.Y || savedPos == null || savedPos.Length < 6) return false;
+            Vector3 way = MouseWay(e, oldMouseXY, camera, direction, invert);
+            Vector3[] now = (Vector3[])savedPos.Clone();
+            for (int i = 0; i < 4; i++) if ((corners & 1 << i) != 0) now[i + 1] += way;
+            SubSelection.SetMovePosition(obj, now);
+            return true;
+        }
+
         public static void MoveObjPositionXYZ(Object3D obj, MouseEventArgs e, Point oldMouseXY, Vector3[] savedPos, Camera camera, MoveDirection moveDirection, bool invert)
         {
+            if (MoveCorners(obj, e, oldMouseXY, savedPos, camera, moveDirection, invert)) return;
             if (savedPos != null && savedPos.Length >= 1)
             {
                 int MousePosX = e.X - oldMouseXY.X;
@@ -193,12 +217,40 @@ namespace Re4QuadExtremeEditor.src.Class
                     }
                 }
 
-                if (KeepOnGround && !(moveDirection == MoveDirection.Y) && DataBase.SelectedRoom != null)
+                if (KeepOnGround && !(moveDirection == MoveDirection.Y) && SmdEditor.HasGround)
                 {
-                    PosArr[0].Y = DataBase.SelectedRoom.DropToGround(PosArr[0]);
+                    // Trigger-only objects (AEV without an attached item, EAR/SAR, FSE, and
+                    // non-T03_Items entries in FileSpecialGroup) never read PosArr[0] back in
+                    // SetObjPostion_ToMove_General - see BaseTriggerZoneGroup.SetTriggerZonePos_ToMove_General,
+                    // which only consumes value[1]-value[4] (corners) and value[5] (radius/TrueY/moreHeight).
+                    // Writing the dropped height into PosArr[0].Y therefore saved a value nothing
+                    // ever reads back, which is why Drop to Ground looked like it didn't work for
+                    // AEV/EAR/SAR/FSE. The real saved ground height for these types is TrueY, i.e.
+                    // PosArr[5].Y.
+                    bool isTriggerOnly = obj.Parent is SpecialNodeGroup sg
+                        ? sg.PropertyMethods.GetSpecialType(obj.ObjLineRef) != SpecialType.T03_Items
+                        : (obj.Group == GroupType.EAR || obj.Group == GroupType.SAR || obj.Group == GroupType.FSE);
+
+                    if (isTriggerOnly && PosArr.Length >= 6)
+                    {
+                        // PosArr[1]-[4] (the zone corners) are already in the same raw scale that
+                        // DropToGround expects/returns (its mesh comparison multiplies vertices by
+                        // 100f - see Room.DropToGround), so use their center for the ground lookup
+                        // instead of the always-zero PosArr[0].
+                        Vector3 zoneCenter = (PosArr[1] + PosArr[2] + PosArr[3] + PosArr[4]) / 4f;
+                        Vector3 groundPos = new Vector3(zoneCenter.X, PosArr[0].Y, zoneCenter.Z);
+
+                        Vector3 trueY = PosArr[5];
+                        trueY.Y = SmdEditor.DropToGround(groundPos, obj);
+                        PosArr[5] = trueY;
+                    }
+                    else
+                    {
+                        PosArr[0].Y = SmdEditor.DropToGround(PosArr[0], obj);
+                    }
                 }
 
-                obj.SetObjPostion_ToMove_General(PosArr);
+                SubSelection.SetMovePosition(obj, PosArr);
 
             }
 
@@ -282,6 +334,8 @@ namespace Re4QuadExtremeEditor.src.Class
         // triggerZone
         public static void MoveTriggerZonePositionXZ(Object3D obj, MouseEventArgs e, Point oldMouseXY, Vector3[] savedPos, Camera camera, MoveDirection moveDirection, bool invert, MoveObjType MoveObjTypeSelected, SpecialZoneCategory category)
         {
+            if (!MoveObjTypeSelected.HasFlag(MoveObjType.__WallPoint01and12XZ) && !MoveObjTypeSelected.HasFlag(MoveObjType.__WallPoint12and23XZ)
+                && MoveCorners(obj, e, oldMouseXY, savedPos, camera, moveDirection, invert)) return;
             if (savedPos != null && savedPos.Length >= 5)
             {
                 int MousePosX = e.X - oldMouseXY.X;
@@ -630,7 +684,65 @@ namespace Re4QuadExtremeEditor.src.Class
                 return;
             }
 
-            Vector3 cameraPos = camera.Position;
+            // Target 50 render units in front of the camera (along its look direction)
+            // instead of the camera's own position - same distance/approach as NewAge's
+            // "Get" (G shortcut). Landing objects exactly on the camera puts them behind
+            // your view/inside the near clip; 50 units out lands them roughly where
+            // you're actually looking.
+            Vector3 front = camera.Front;
+            if (front.LengthSquared < 0.0001f) front = -Vector3.UnitZ;
+            front = Vector3.Normalize(front);
+            Vector3 cameraPos;
+            // on the floor or wall in the middle of the view; the fixed distance is only for a view of the sky
+            if (!SceneRay.Hit(camera.Position, front, DataBase.SelectedNodes.Values, out cameraPos)) cameraPos = camera.Position + front * 50.0f;
+
+            MoveSelectedObjectsToRenderPosition(cameraPos);
+        }
+
+        /// <summary>
+        /// "Move to 0 Pos": moves every selected object to the coordinates 0, 0, 0 (any file type). Same logic as
+        /// MoveSelectedObjectsToCamera with the target at the origin, so the objects keep their shape/size and one
+        /// undo entry covers the whole operation.
+        /// </summary>
+        public static void MoveSelectedObjectsToZero()
+        {
+            if (DataBase.SelectedNodes == null || DataBase.SelectedNodes.Count == 0)
+            {
+                return;
+            }
+
+            MoveSelectedObjectsToRenderPosition(Vector3.Zero);
+        }
+
+        /// <summary>Sets the rotation of every selected object to 0 (one undo entry). Objects without rotation are skipped.</summary>
+        public static void SetSelectedObjectsRotationToZero()
+        {
+            if (DataBase.SelectedNodes == null || DataBase.SelectedNodes.Count == 0) return;
+
+            UndoManager.BeginTransaction();
+            foreach (var item in DataBase.SelectedNodes.Values)
+            {
+                if (!(item is Object3D obj) || !(item.Parent is TreeNodeGroup)) continue;
+                try
+                {
+                    Vector3[] rot = obj.GetObjRotarionAngles_ToMove();
+                    if (rot == null || rot.Length == 0) continue;
+                    Vector3[] newRot = (Vector3[])rot.Clone();
+                    newRot[0] = Vector3.Zero;
+                    obj.SetObjRotarionAngles_ToMove(newRot);
+                }
+                catch (Exception) { }
+            }
+            UndoManager.CommitTransaction();
+        }
+
+        /// <summary>Moves the selected objects to a point given in the ToCamera (render) scale; see MoveSelectedObjectsToCamera.</summary>
+        private static void MoveSelectedObjectsToRenderPosition(Vector3 cameraPos)
+        {
+            if (DataBase.SelectedNodes == null || DataBase.SelectedNodes.Count == 0)
+            {
+                return;
+            }
 
             UndoManager.BeginTransaction();
 
@@ -639,13 +751,13 @@ namespace Re4QuadExtremeEditor.src.Class
                 if (!(item is Object3D obj) || !(item.Parent is TreeNodeGroup)) continue;
 
                 Vector3[] currentPos;
-                try { currentPos = obj.GetObjPostion_ToMove_General(); }
+                try { currentPos = SubSelection.GetMovePosition(obj); }
                 catch (Exception) { continue; }
 
                 if (currentPos == null || currentPos.Length == 0) continue;
 
                 Vector3 cameraSpacePos;
-                try { cameraSpacePos = obj.GetObjPosition_ToCamera(); }
+                try { cameraSpacePos = SubSelection.GetViewPosition(obj); }
                 catch (Exception) { continue; }
 
                 Vector3 delta;
@@ -681,11 +793,8 @@ namespace Re4QuadExtremeEditor.src.Class
                 else
                 {
                     // per-axis scale factor between this object's own ToMove_General[0] and its
-                    // ToCamera position (e.g. 10x for ESL, 1x for AEV/ITA...). Falls back to 1 (no
-                    // conversion) on any axis where the ToCamera value is ~0, since a ratio can't be
-                    // derived from a division by zero there; this only matters for objects that
-                    // legitimately sit exactly on that axis's origin, an edge case not worth the risk
-                    // of introducing a NaN/Infinity into the object's saved position.
+                    // ToCamera position (e.g. 10x for ESL, 1x for AEV/ITA...). 100 on any axis where
+                    // the ToCamera value is ~0 (a new object, or a cleared enemy).
                     float scaleX = SafeRatio(currentPos[0].X, cameraSpacePos.X);
                     float scaleY = SafeRatio(currentPos[0].Y, cameraSpacePos.Y);
                     float scaleZ = SafeRatio(currentPos[0].Z, cameraSpacePos.Z);
@@ -719,7 +828,7 @@ namespace Re4QuadExtremeEditor.src.Class
                     newPos[i] = currentPos[i] + delta;
                 }
 
-                try { obj.SetObjPostion_ToMove_General(newPos); } catch (Exception) { }
+                try { SubSelection.SetMovePosition(obj, newPos); } catch (Exception) { }
             }
 
             UndoManager.CommitTransaction();
@@ -727,18 +836,145 @@ namespace Re4QuadExtremeEditor.src.Class
 
         /// <summary>
         /// Returns moveScaleValue / cameraScaleValue, i.e. the multiplier that converts a
-        /// ToCamera-scale coordinate into ToMove_General scale for one axis. Returns 1 (treat as
-        /// already-matching scales) if cameraScaleValue is too close to zero to divide by safely.
+        /// ToCamera-scale coordinate into ToMove_General scale for one axis. For an object at 0 the
+        /// two values say nothing: 100, the scale of every format.
         /// </summary>
         private static float SafeRatio(float moveScaleValue, float cameraScaleValue)
         {
             const float epsilon = 0.0001f;
             if (Math.Abs(cameraScaleValue) < epsilon)
             {
-                return 1f;
+                return 100f;
             }
             return moveScaleValue / cameraScaleValue;
         }
+
+        /// <summary>
+        /// Public per-axis version of the scale-ratio calculation MoveSelectedObjectsToCamera
+        /// uses internally (see SafeRatio) - the same "which multiplier converts a ToCamera-scale
+        /// delta into ToMove_General scale" logic, exposed so other features (the Blender Mode
+        /// gizmo) that need to apply a camera-space drag delta to an object's ToMove_General[0]
+        /// position don't have to re-derive or guess it per object type.
+        /// </summary>
+        public static Vector3 GetToCameraToMoveScale(Vector3 toMovePos, Vector3 toCameraPos)
+        {
+            return new Vector3(
+                SafeRatio(toMovePos.X, toCameraPos.X),
+                SafeRatio(toMovePos.Y, toCameraPos.Y),
+                SafeRatio(toMovePos.Z, toCameraPos.Z));
+        }
+
+        #region Move With the Camera
+
+        // "Move With the Camera": the selected objects are attached to the camera. Each one
+        // keeps the offset it had (expressed in the camera's own right/up/front axes, in render
+        // space) when the mode was switched on, so it follows every camera move/turn as if it
+        // were being dragged along.
+        private class CameraFollowItem
+        {
+            public Object3D Obj;
+            public Vector3 LocalOffset;   // render-space offset in camera axes (right, up, front)
+            public Vector3 ToMoveScale;   // ToCamera -> ToMove_General per-axis multiplier
+            public bool TriggerOnly;
+        }
+
+        private static readonly List<CameraFollowItem> cameraFollowItems = new List<CameraFollowItem>();
+
+        public static bool MoveWithCameraActive { get { return cameraFollowItems.Count > 0; } }
+
+        /// <summary>
+        /// Attaches every currently selected object to the camera. Returns false when nothing
+        /// usable is selected. One undo entry covers the whole attached session (committed by
+        /// EndMoveWithCamera).
+        /// </summary>
+        public static bool BeginMoveWithCamera(Camera camera)
+        {
+            cameraFollowItems.Clear();
+            if (camera == null || DataBase.SelectedNodes == null || DataBase.SelectedNodes.Count == 0)
+            {
+                return false;
+            }
+
+            Vector3 camPos = camera.Position;
+            Vector3 right = camera.Right, up = camera.Up, front = camera.Front;
+
+            foreach (var item in DataBase.SelectedNodes.Values)
+            {
+                if (!(item is Object3D obj) || !(item.Parent is TreeNodeGroup)) continue;
+
+                try
+                {
+                    Vector3[] toMove = SubSelection.GetMovePosition(obj);
+                    Vector3 toCam = SubSelection.GetViewPosition(obj);
+                    if (toMove == null || toMove.Length == 0) continue;
+
+                    bool triggerOnly = toMove.Length > 6 && toMove[0] == Vector3.Zero;
+                    Vector3 rel = toCam - camPos;
+
+                    cameraFollowItems.Add(new CameraFollowItem
+                    {
+                        Obj = obj,
+                        TriggerOnly = triggerOnly,
+                        ToMoveScale = triggerOnly ? new Vector3(100f) : GetToCameraToMoveScale(toMove[0], toCam),
+                        LocalOffset = new Vector3(Vector3.Dot(rel, right), Vector3.Dot(rel, up), Vector3.Dot(rel, front))
+                    });
+                }
+                catch (Exception) { }
+            }
+
+            if (cameraFollowItems.Count == 0) return false;
+
+            UndoManager.BeginTransaction();
+            return true;
+        }
+
+        /// <summary>Call once per frame (before rendering) while the mode is active.</summary>
+        public static void UpdateMoveWithCamera(Camera camera)
+        {
+            if (camera == null || cameraFollowItems.Count == 0) return;
+
+            Vector3 camPos = camera.Position;
+            Vector3 right = camera.Right, up = camera.Up, front = camera.Front;
+
+            foreach (CameraFollowItem f in cameraFollowItems)
+            {
+                try
+                {
+                    Vector3 desired = camPos + right * f.LocalOffset.X + up * f.LocalOffset.Y + front * f.LocalOffset.Z;
+                    Vector3 current = SubSelection.GetViewPosition(f.Obj);
+                    Vector3 d = desired - current;
+                    if (d.LengthSquared < 1e-8f) continue;
+
+                    Vector3 delta = new Vector3(d.X * f.ToMoveScale.X, d.Y * f.ToMoveScale.Y, d.Z * f.ToMoveScale.Z);
+
+                    Vector3[] pos = SubSelection.GetMovePosition(f.Obj);
+                    if (pos == null) continue;
+                    Vector3[] np = (Vector3[])pos.Clone();
+                    for (int i = 0; i < np.Length; i++)
+                    {
+                        if (i == 5)
+                        {
+                            // packed scalars (radius, TrueY, moreHeight): only TrueY follows Y
+                            if (f.TriggerOnly) np[5] = new Vector3(pos[5].X, pos[5].Y + delta.Y, pos[5].Z);
+                            continue;
+                        }
+                        np[i] = pos[i] + delta;
+                    }
+                    SubSelection.SetMovePosition(f.Obj, np);
+                }
+                catch (Exception) { }
+            }
+        }
+
+        /// <summary>Detaches the objects and commits the single undo entry for the session.</summary>
+        public static void EndMoveWithCamera()
+        {
+            if (cameraFollowItems.Count == 0) return;
+            cameraFollowItems.Clear();
+            UndoManager.CommitTransaction();
+        }
+
+        #endregion
 
     }
 }

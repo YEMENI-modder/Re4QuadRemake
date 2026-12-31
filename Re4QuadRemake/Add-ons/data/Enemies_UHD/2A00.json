@@ -1,0 +1,15 @@
+{
+  "ObjectModel": {
+    "_comment": "Trampa de oso 2A00",
+    "PathKey": "enemiesmodels",
+    "Type": "UHD",
+    "PackPathKey": "enemiesimagepack",
+    "PackFolder": "",
+    "UhdModelList": [
+      {
+        "UhdBinFile": "em2a/em2a_000.BIN",
+        "UhdTplFile": "em2a/em2a_001.TPL"
+      }
+    ]
+  }
+}

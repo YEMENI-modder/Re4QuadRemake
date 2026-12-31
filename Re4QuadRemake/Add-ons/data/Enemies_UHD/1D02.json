@@ -1,0 +1,15 @@
+{
+  "ObjectModel": {
+    "_comment": "Captain J.J. 1D02",
+    "PathKey": "enemiesmodels",
+    "Type": "UHD",
+    "PackPathKey": "enemiesimagepack",
+    "PackFolder": "",
+    "UhdModelList": [
+      {
+        "UhdBinFile": "em1d/em1d_551.BIN",
+        "UhdTplFile": "em1d/em1d_552.TPL"
+      }
+    ]
+  }
+}

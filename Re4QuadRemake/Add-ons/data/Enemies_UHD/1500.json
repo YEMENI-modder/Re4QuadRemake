@@ -1,0 +1,27 @@
+{
+  "ObjectModel": {
+    "_comment": "Don Jose 1500",
+    "PathKey": "enemiesmodels",
+    "Type": "UHD",
+    "PackPathKey": "enemiesimagepack",
+    "PackFolder": "",
+    "UhdModelList": [
+      {
+        "UhdBinFile": "em15/em15_444.BIN",
+        "UhdTplFile": "em15/em15_441.TPL"
+      },
+      {
+        "UhdBinFile": "em15/em15_449.BIN",
+        "UhdTplFile": "em15/em15_441.TPL"
+      },
+      {
+        "UhdBinFile": "em15/em15_440.BIN",
+        "UhdTplFile": "em15/em15_441.TPL"
+      },
+      {
+        "UhdBinFile": "em15/em15_442.BIN",
+        "UhdTplFile": "em15/em15_441.TPL"
+      }
+    ]
+  }
+}

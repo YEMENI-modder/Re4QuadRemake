@@ -537,8 +537,14 @@ namespace Re4QuadExtremeEditor.src.Class.Files
             MoveMethods.SetObjPostion_ToMove_General = SetObjPostion_ToMove_General;
             MoveMethods.GetObjRotationAngles_ToMove = GetObjRotationAngles_ToMove;
             MoveMethods.SetObjRotationAngles_ToMove = SetObjRotationAngles_ToMove;
-            MoveMethods.GetObjScale_ToMove = Utils.GetObjScale_ToMove_Null;
-            MoveMethods.SetObjScale_ToMove = Utils.SetObjScale_ToMove_Null;
+            MoveMethods.GetObjScale_ToMove = GetObjScale_ToMove;
+            MoveMethods.SetObjScale_ToMove = SetObjScale_ToMove;
+            MoveMethods.GetTriggerZoneCategory = ID =>
+            {
+                SpecialZoneCategory category = GetSpecialZoneCategory(ID);
+                return category == SpecialZoneCategory.Category01 ? TriggerZoneCategory.Category01
+                    : category == SpecialZoneCategory.Category02 ? TriggerZoneCategory.Category02 : TriggerZoneCategory.Disable;
+            };
 
             MethodsForGL = new SpecialMethodsForGL();
             MethodsForGL.GetSpecialType = GetSpecialType;
@@ -550,6 +556,16 @@ namespace Re4QuadExtremeEditor.src.Class.Files
             MethodsForGL.GetItemAltRotation = GetItemAltRotation;
             MethodsForGL.GetItemModelID = ReturnItemNumber;
             MethodsForGL.GetItemTrigggerRadius = GetItemTriggerRadiusToRender;
+            MethodsForGL.GetSnakeEnemyModelID = GetSnakeEnemyModelIDToRender;
+            MethodsForGL.GetSnakeEnemyScale = GetSnakeEnemyScale;
+            MethodsForGL.GetSnakeEnemySet = ID => ReturnUnknown_PO(ID)[2];
+            MethodsForGL.GetSnakeEnemyFlags = ID =>
+            {
+                byte[] pu = ReturnUnknown_PU(ID); // Linked to Action, Equip 1; then Equip 2 and Weapons
+                return pu[0] | (uint)pu[1] << 8 | (uint)ReturnUnknown_PK(ID) << 16 | (uint)ReturnMessageColor(ID) << 24;
+            };
+            MethodsForGL.GetIsEnabled = ID => (Lines[ID][0x34] & 1) != 0;
+            MethodsForGL.GetSnakeEnemyRotation = GetSnakeEnemyRotationToRender;
 
             ExtrasMethodsForGL = new ExtrasMethodsForGL();
             ExtrasMethodsForGL.GetSpecialType = GetSpecialType;
@@ -732,7 +748,15 @@ namespace Re4QuadExtremeEditor.src.Class.Files
                         r += "[" + ReturnSecundIndex(ID).ToString("X4") + "] 0x";
                         ushort itemId = ReturnItemNumber(ID);
                         r += itemId.ToString("X4") + ": ";
-                        if (DataBase.ItemsIDs.ContainsKey(itemId))
+                        // "Change Name in the tree": for the snake item (0x1000), show the name
+                        // of the enemy currently set in Snake_EnemyId instead of the snake's own
+                        // "Snake in the box" name - display-only, doesn't touch saved data.
+                        ushort snakeEnemyIdForName = itemId == 0x1000 ? GetSnakeEnemyModelIDToRender(ID) : (ushort)0;
+                        if (itemId == 0x1000 && Globals.RenderSnakeNameInTree && snakeEnemyIdForName != 0x0000 && DataBase.EnemiesIDs.ContainsKey(snakeEnemyIdForName))
+                        {
+                            r += DataBase.EnemiesIDs[snakeEnemyIdForName].Name;
+                        }
+                        else if (DataBase.ItemsIDs.ContainsKey(itemId))
                         {
                             r += DataBase.ItemsIDs[itemId].Name;
                         }
@@ -742,18 +766,18 @@ namespace Re4QuadExtremeEditor.src.Class.Files
                         }
                         ushort amount = ReturnItemAmount(ID);
 
-                        r += " (Amount: ";
+                        r += " (" + Lang.T("Amount") + ": ";
 
                         if (amount == 0)
                         {
-                            r += "Default";
+                            r += Lang.T("Default");
                         }
                         else 
                         {
                             r += amount;
                         }
 
-                        r += ") {Aura Type: 0x";
+                        r += ") {" + Lang.T("Aura Type") + ": 0x";
 
                         ushort aura = ReturnItemAuraType(ID);
                         r += aura.ToString("X2") + "}";
@@ -768,15 +792,15 @@ namespace Re4QuadExtremeEditor.src.Class.Files
                         byte lockedDoorType = ReturnLockedDoorType(ID);
                         if (lockedDoorType == 0x01)
                         {
-                            r += " {Is Locked Door (0x" + ReturnLockedDoorIndex(ID).ToString("X2") + ")}";
+                            r += " {" + Lang.T("Is Locked Door") + " (0x" + ReturnLockedDoorIndex(ID).ToString("X2") + ")}";
                         }
                         else if (lockedDoorType == 0x02)
                         {
-                            r += " {Is UnLocked Door (0x" + ReturnLockedDoorIndex(ID).ToString("X2") + ")}";
+                            r += " {" + Lang.T("Is UnLocked Door") + " (0x" + ReturnLockedDoorIndex(ID).ToString("X2") + ")}";
                         }
                         break;
                     case SpecialType.T02_CutSceneEvents:
-                        r += "0x" + Lang.GetAttributeText(aLang.SpecialType02_CutSceneEvents);
+                        r += "0x" + Player7zHelp.TreeName02(ReturnUnknown_TM(ID), ReturnUnknown_HH(ID), ReturnUnknown_HK(ID), Lang.GetAttributeText(aLang.SpecialType02_CutSceneEvents));
                         break;
                     case SpecialType.T04_GroupedEnemyTrigger:
                         r += "0x" + Lang.GetAttributeText(aLang.SpecialType04_GroupedEnemyTrigger) + " [" + ReturnUnknown_HK_Ushort(ID).ToString("X4") + "]";
@@ -792,24 +816,24 @@ namespace Re4QuadExtremeEditor.src.Class.Files
                         break;
                     case SpecialType.T0A_DamagesThePlayer:
                         r += "0x" + Lang.GetAttributeText(aLang.SpecialType0A_DamagesThePlayer) +
-                          "; Activation Type: 0x" + ReturnActivationType(ID).ToString("X2") +
-                          " Damage Type: 0x" + ReturnDamageType(ID).ToString("X2") +
-                          " Blocking Type: 0x" +ReturnBlockingType(ID).ToString("X2") +
-                          " Damage Amount: " + ReturnDamageAmount(ID);
+                          "; " + Lang.T("Activation Type") + ": 0x" + ReturnActivationType(ID).ToString("X2") +
+                          " " + Lang.T("Damage Type") + ": 0x" + ReturnDamageType(ID).ToString("X2") +
+                          " " + Lang.T("Blocking Type") + ": 0x" +ReturnBlockingType(ID).ToString("X2") +
+                          " " + Lang.T("Damage Amount") + ": " + ReturnDamageAmount(ID);
                         break;
                     case SpecialType.T0B_FalseCollision:
                         r += "0x" + Lang.GetAttributeText(aLang.SpecialType0B_FalseCollision);
                         break;
                     case SpecialType.T0D_Unknown:
-                        r += "0x" + Lang.GetAttributeText(aLang.SpecialType0D_Unknown);
+                        r += "0x" + Player7zHelp.TreeName0D(ReturnUnknown_TM(ID), Lang.GetAttributeText(aLang.SpecialType0D_Unknown));
                         break;
                     case SpecialType.T0E_Crouch:
                         r += "0x" + Lang.GetAttributeText(aLang.SpecialType0E_Crouch);
                         break;
                     case SpecialType.T10_FixedLadderClimbUp:
                         r += "0x" + Lang.GetAttributeText(aLang.SpecialType10_FixedLadderClimbUp) +
-                            " (Step Count: " + ReturnLadderStepCount(ID)
-                            + ") Parameters: [" + ReturnLadderParameter0(ID).ToString("X2") + "] [" +
+                            " (" + Lang.T("Step Count") + ": " + ReturnLadderStepCount(ID)
+                            + ") " + Lang.T("Parameters") + ": [" + ReturnLadderParameter0(ID).ToString("X2") + "] [" +
                             ReturnLadderParameter1(ID).ToString("X2") + "] [" +
                             ReturnLadderParameter2(ID).ToString("X2") + "] [" +
                             ReturnLadderParameter3(ID).ToString("X2") + "]";
@@ -838,7 +862,7 @@ namespace Re4QuadExtremeEditor.src.Class.Files
                         break;
                     case SpecialType.T15_AdaGrappleGun:
                         r += "0x" + Lang.GetAttributeText(aLang.SpecialType15_AdaGrappleGun)
-                             + "; Parameters: [" + ReturnGrappleGunParameter0(ID).ToString("X2") + "] [" +
+                             + "; " + Lang.T("Parameters") + ": [" + ReturnGrappleGunParameter0(ID).ToString("X2") + "] [" +
                             ReturnGrappleGunParameter1(ID).ToString("X2") + "] [" +
                             ReturnGrappleGunParameter2(ID).ToString("X2") + "] [" +
                             ReturnGrappleGunParameter3(ID).ToString("X2") + "]"; ;
@@ -847,9 +871,17 @@ namespace Re4QuadExtremeEditor.src.Class.Files
                         r += "0x" + Lang.GetAttributeText(aLang.SpecialType06_MulitTriggerZone);
                         break;
                     case SpecialType.T07_Unused:
+                        r += "0x07: " + Player7zHelp.TypeName(0x07, Lang.GetAttributeText(aLang.SpecialTypeUnspecifiedType));
+                        break;
                     case SpecialType.T09_Unused:
-                    case SpecialType.T0C_Unused:
+                        r += "0x09: " + Player7zHelp.TreeName09(ReturnUnknown_TM(ID), Lang.GetAttributeText(aLang.SpecialTypeUnspecifiedType));
+                        break;
                     case SpecialType.T0F_Unused:
+                        r += "0x0F: " + (GetRe4Version == Re4Version.UHD ? Player7zHelp.TreeName0F(Lines[ID], Lang.GetAttributeText(aLang.SpecialTypeUnspecifiedType)) : Lang.GetAttributeText(aLang.SpecialTypeUnspecifiedType));
+                        break;
+                    case SpecialType.T0C_Unused:
+                        r += "0x0C: " + (GetRe4Version == Re4Version.UHD ? Player7zHelp.TreeName0C(Lines[ID], Lang.GetAttributeText(aLang.SpecialTypeUnspecifiedType)) : Lang.GetAttributeText(aLang.SpecialTypeUnspecifiedType));
+                        break;
                     case SpecialType.UnspecifiedType:
                     default:
                         r += "0x" + ReturnSpecialType(ID).ToString("X2") + ": " + Lang.GetAttributeText(aLang.SpecialTypeUnspecifiedType);
@@ -858,15 +890,17 @@ namespace Re4QuadExtremeEditor.src.Class.Files
 
                 if (GetRefInteractionType(ID) == RefInteractionType.Enemy)
                 {
-                    r += " - Associated Enemy ID: 0x" + ReturnRefInteractionIndex(ID).ToString("X2");
+                    r += " - " + Lang.T("Associated Enemy ID") + ": 0x" + ReturnRefInteractionIndex(ID).ToString("X2");
+                    int linkedRoom = LinkedRoom(Lines[ID]);
+                    if (GetSpecialFileFormat == SpecialFileFormat.AEV && linkedRoom != 0) r += " (R" + linkedRoom.ToString("X3") + ")";
                 }
                 else if (GetRefInteractionType(ID) == RefInteractionType.EtcModel)
                 {
-                    r += " - Associated Ets ID: 0x" + ReturnRefInteractionIndex(ID).ToString("X2");
+                    r += " - " + Lang.T("Associated Ets ID") + ": 0x" + ReturnRefInteractionIndex(ID).ToString("X2");
                 }
                 else if (GetRefInteractionType(ID) == RefInteractionType.TakeIdFromESL)
                 {
-                    r += " - Take Id from ESL: 0x" + ReturnRefInteractionIndex(ID).ToString("X2");
+                    r += " - " + Lang.T("Take Id from ESL") + ": 0x" + ReturnRefInteractionIndex(ID).ToString("X2");
                 }
 
                 return r;
@@ -948,6 +982,16 @@ namespace Re4QuadExtremeEditor.src.Class.Files
                     content[0x8A] = newSecundIndex_Bytes[0];
                     content[0x8B] = newSecundIndex_Bytes[1];
                     AddNewSecundIndexList(newID, newSecundIndex);
+
+                    // AngleZ = 1.0f (ItemFixOffset(0x94) = 0xA0 for Classic). Without this, a
+                    // new item's AngleZ stays 0 and GetItemRotation returns Identity by default
+                    // (Globals.ItemDisableRotationIfZisNotGreaterThanZero = true), so rotation
+                    // silently never applies until the user manually edits Z - even after they
+                    // set X/Y via the gizmo or PropertyGrid.
+                    content[0xA0] = 0x00;
+                    content[0xA1] = 0x00;
+                    content[0xA2] = 0x80;
+                    content[0xA3] = 0x3F;
                 }
             }
             else if (GetRe4Version == Re4Version.UHD)
@@ -961,6 +1005,13 @@ namespace Re4QuadExtremeEditor.src.Class.Files
                     content[0x7E] = newSecundIndex_Bytes[0];
                     content[0x7F] = newSecundIndex_Bytes[1];
                     AddNewSecundIndexList(newID, newSecundIndex);
+
+                    // AngleZ = 1.0f (0x94 directly for UHD - ItemFixOffset only adds the Classic
+                    // offset). Same reasoning as the Classic branch above.
+                    content[0x94] = 0x00;
+                    content[0x95] = 0x00;
+                    content[0x96] = 0x80;
+                    content[0x97] = 0x3F;
                 }
             }
 
@@ -1236,6 +1287,117 @@ namespace Re4QuadExtremeEditor.src.Class.Files
         
         }
 
+        /// <summary>
+        /// AEV-specific scale: only trigger-zone entries (not T03_Items, which are points with no
+        /// box) have anything to scale. Mirrors BaseTriggerZoneGroup.GetTriggerZoneScale_ToMove/
+        /// SetTriggerZoneScale_ToMove (same Category01 rectangle / Category02 circle + MoreHeight
+        /// model) since AEV keeps its own separate copy of the corner/category accessors instead
+        /// of inheriting that base class - see the SpecialZoneCategory checks throughout this
+        /// file's GetObjPostion_ToMove_General/SetObjPostion_ToMove_General above for the same
+        /// pattern already in use for position.
+        /// </summary>
+        private Vector3[] GetObjScale_ToMove(ushort ID)
+        {
+            Vector3[] v = new Vector3[1];
+
+            if (GetSpecialType(ID) == SpecialType.T03_Items)
+            {
+                v[0] = Vector3.Zero;
+                return v;
+            }
+
+            SpecialZoneCategory category = GetSpecialZoneCategory(ID);
+
+            if (category == SpecialZoneCategory.Category01)
+            {
+                float x0 = ReturnTriggerZoneCorner0_X(ID);
+                float x1 = ReturnTriggerZoneCorner1_X(ID);
+                float x2 = ReturnTriggerZoneCorner2_X(ID);
+                float x3 = ReturnTriggerZoneCorner3_X(ID);
+                float z0 = ReturnTriggerZoneCorner0_Z(ID);
+                float z1 = ReturnTriggerZoneCorner1_Z(ID);
+                float z2 = ReturnTriggerZoneCorner2_Z(ID);
+                float z3 = ReturnTriggerZoneCorner3_Z(ID);
+
+                float xMin = Math.Min(Math.Min(x0, x1), Math.Min(x2, x3));
+                float xMax = Math.Max(Math.Max(x0, x1), Math.Max(x2, x3));
+                float zMin = Math.Min(Math.Min(z0, z1), Math.Min(z2, z3));
+                float zMax = Math.Max(Math.Max(z0, z1), Math.Max(z2, z3));
+
+                v[0] = new Vector3(xMax - xMin, ReturnTriggerZoneMoreHeight(ID), zMax - zMin);
+            }
+            else if (category == SpecialZoneCategory.Category02)
+            {
+                float diameter = ReturnTriggerZoneCircleRadius(ID) * 2f;
+                v[0] = new Vector3(diameter, ReturnTriggerZoneMoreHeight(ID), diameter);
+            }
+            else
+            {
+                v[0] = Vector3.Zero;
+            }
+
+            return v;
+        }
+
+        private void SetObjScale_ToMove(ushort ID, Vector3[] value)
+        {
+            if (value == null || value.Length < 1)
+            {
+                return;
+            }
+
+            if (GetSpecialType(ID) == SpecialType.T03_Items)
+            {
+                return;
+            }
+
+            SpecialZoneCategory category = GetSpecialZoneCategory(ID);
+            Vector3 newSize = value[0];
+            const float minSize = 0.01f;
+            newSize.X = Math.Max(newSize.X, minSize);
+            newSize.Y = Math.Max(newSize.Y, minSize);
+            newSize.Z = Math.Max(newSize.Z, minSize);
+
+            if (category == SpecialZoneCategory.Category01)
+            {
+                float x0 = ReturnTriggerZoneCorner0_X(ID);
+                float x1 = ReturnTriggerZoneCorner1_X(ID);
+                float x2 = ReturnTriggerZoneCorner2_X(ID);
+                float x3 = ReturnTriggerZoneCorner3_X(ID);
+                float z0 = ReturnTriggerZoneCorner0_Z(ID);
+                float z1 = ReturnTriggerZoneCorner1_Z(ID);
+                float z2 = ReturnTriggerZoneCorner2_Z(ID);
+                float z3 = ReturnTriggerZoneCorner3_Z(ID);
+
+                float xMin = Math.Min(Math.Min(x0, x1), Math.Min(x2, x3));
+                float xMax = Math.Max(Math.Max(x0, x1), Math.Max(x2, x3));
+                float zMin = Math.Min(Math.Min(z0, z1), Math.Min(z2, z3));
+                float zMax = Math.Max(Math.Max(z0, z1), Math.Max(z2, z3));
+
+                float centerX = xMin + ((xMax - xMin) / 2f);
+                float centerZ = zMin + ((zMax - zMin) / 2f);
+                float halfX = newSize.X / 2f;
+                float halfZ = newSize.Z / 2f;
+
+                SetTriggerZoneCorner0_X(ID, centerX - halfX);
+                SetTriggerZoneCorner0_Z(ID, centerZ - halfZ);
+                SetTriggerZoneCorner1_X(ID, centerX + halfX);
+                SetTriggerZoneCorner1_Z(ID, centerZ - halfZ);
+                SetTriggerZoneCorner2_X(ID, centerX + halfX);
+                SetTriggerZoneCorner2_Z(ID, centerZ + halfZ);
+                SetTriggerZoneCorner3_X(ID, centerX - halfX);
+                SetTriggerZoneCorner3_Z(ID, centerZ + halfZ);
+
+                SetTriggerZoneMoreHeight(ID, newSize.Y);
+            }
+            else if (category == SpecialZoneCategory.Category02)
+            {
+                float newRadius = ((newSize.X / 2f) + (newSize.Z / 2f)) / 2f;
+                SetTriggerZoneCircleRadius(ID, newRadius);
+                SetTriggerZoneMoreHeight(ID, newSize.Y);
+            }
+        }
+
 
         private Vector3[] GetObjRotationAngles_ToMove(ushort ID) 
         {
@@ -1249,8 +1411,17 @@ namespace Re4QuadExtremeEditor.src.Class.Files
                 }
                 v[0] = new Vector3(ReturnItemAngleX(ID), ReturnItemAngleY(ID), AngleZ);
             }
+            else if (GetSpecialZoneCategory(ID) == SpecialZoneCategory.Category01)
+            {
+                // Category01 (rectangular trigger zone) has no stored angle field - its facing is
+                // only ever implicit in the corner layout (same corners MoveZoneRotate spins).
+                // Derive the current Y yaw from the pos[1]->pos[2] edge so the Gizmo's Rotate
+                // ring reflects the box's real orientation instead of always reading zero.
+                v[0] = new Vector3(0, GetZoneYawFromCorners(ID), 0);
+            }
             else
             {
+                // Category02 (circular zone) and anything else has no meaningful rotation.
                 v[0] = Vector3.Zero;
             }
             Utils.ToMoveCheckLimits(ref v);
@@ -1270,7 +1441,63 @@ namespace Re4QuadExtremeEditor.src.Class.Files
                         SetItemAngleZ(ID, value[0].Z);
                     }
                 }
+                else if (GetSpecialZoneCategory(ID) == SpecialZoneCategory.Category01)
+                {
+                    // Only Y is honored - the zone has no real X/Z rotation (same restriction
+                    // MoveZoneRotate already has, it only ever spins around Y).
+                    float currentYaw = GetZoneYawFromCorners(ID);
+                    float deltaYaw = value[0].Y - currentYaw;
+                    if (deltaYaw != 0)
+                    {
+                        RotateZoneCornersAroundCenter(ID, deltaYaw);
+                    }
+                }
             }
+        }
+
+        /// <summary>
+        /// Current Y yaw (radians) of a Category01 zone box, derived from the pos[1]->pos[2] edge
+        /// of GetObjPostion_ToMove_General - same corner pair MoveZoneRotate keeps adjacent while
+        /// rotating. Mirrors the convention the rest of the rotation pipeline uses elsewhere in
+        /// this project (atan2 of X,Z). Returns 0 for anything without that edge.
+        /// </summary>
+        private float GetZoneYawFromCorners(ushort ID)
+        {
+            Vector3 p1 = new Vector3(ReturnTriggerZoneCorner0_X(ID), 0, ReturnTriggerZoneCorner0_Z(ID));
+            Vector3 p2 = new Vector3(ReturnTriggerZoneCorner1_X(ID), 0, ReturnTriggerZoneCorner1_Z(ID));
+            Vector3 edge = p2 - p1;
+            if (edge.X == 0 && edge.Z == 0)
+            {
+                return 0f;
+            }
+            return (float)Math.Atan2(edge.X, edge.Z);
+        }
+
+        /// <summary>
+        /// Rotates a Category01 zone's four corners around its own center by deltaYaw (radians),
+        /// same Matrix4.CreateRotationY-around-center math as MoveObj.MoveZoneRotate, but driven
+        /// by an absolute Y-angle delta (Gizmo rotate) instead of raw mouse-X delta (the legacy
+        /// moveObjHorizontal2 drag). Writes back through SetObjPostion_ToMove_General so both
+        /// paths end up touching the exact same corner fields.
+        /// </summary>
+        private void RotateZoneCornersAroundCenter(ushort ID, float deltaYaw)
+        {
+            Vector3[] pos = GetObjPostion_ToMove_General(ID);
+            if (pos == null || pos.Length < 7)
+            {
+                return;
+            }
+
+            Matrix4 rotation = Matrix4.CreateRotationY(deltaYaw);
+            Vector3 center = pos[6];
+
+            Vector3[] newPos = (Vector3[])pos.Clone();
+            newPos[1] = (new Vector4(pos[1] - center, 1) * rotation).Xyz + center;
+            newPos[2] = (new Vector4(pos[2] - center, 1) * rotation).Xyz + center;
+            newPos[3] = (new Vector4(pos[3] - center, 1) * rotation).Xyz + center;
+            newPos[4] = (new Vector4(pos[4] - center, 1) * rotation).Xyz + center;
+
+            SetObjPostion_ToMove_General(ID, newPos);
         }
 
         #endregion
@@ -1352,6 +1579,8 @@ namespace Re4QuadExtremeEditor.src.Class.Files
         {
             byte oldType = Lines[ID][0x35];
             Lines[ID][0x35] = value;
+            if (oldType != value && GetRe4Version == Re4Version.UHD && GetSpecialFileFormat == SpecialFileFormat.AEV)
+                Player7zHelp.SetNewAevDefaults(Lines[ID], value);
 
             if (oldType == 0x03)
             {
@@ -1797,9 +2026,14 @@ namespace Re4QuadExtremeEditor.src.Class.Files
             return Lines[ID][0x38];
         }
 
+        private bool IsSfdEvent(ushort id) =>
+            GetRe4Version == Re4Version.UHD && GetSpecialFileFormat == SpecialFileFormat.AEV &&
+            Lines[id][0x35] == 0x02 && Player7zHelp.IsSfd(ReturnUnknown_TM(id));
+
         private void SetUnknown_LI(ushort ID, byte value)
         {
-            Lines[ID][0x38] = value;
+            if (IsSfdEvent(ID)) Player7zHelp.SetSfdTrigger(Lines[ID], value);
+            else Lines[ID][0x38] = value;
         }
 
         private byte ReturnUnknown_LO(ushort ID)
@@ -1842,8 +2076,8 @@ namespace Re4QuadExtremeEditor.src.Class.Files
 
         private void SetUnknown_MI(ushort ID, byte[] value)
         {
-            Lines[ID][0x3D] = value[0];
-            Lines[ID][0x3C] = value[1];
+            Lines[ID][0x3C] = value[0];
+            Lines[ID][0x3D] = value[1];
         }
 
 
@@ -1989,6 +2223,68 @@ namespace Re4QuadExtremeEditor.src.Class.Files
             Lines[ID][0x4B] = value;
         }
 
+
+        /// <summary>
+        /// Same byte packing as Snake_EnemyId_Hex / Snake_EnemyId in SpecialProperty.cs
+        /// (Unknown_PO bytes 0-1, big-endian). Used by the render side to fetch the
+        /// enemy model ID the "Change Snake Model" option should draw instead of the
+        /// snake item's own model.
+        /// </summary>
+        private ushort GetSnakeEnemyModelIDToRender(ushort ID)
+        {
+            byte[] po = ReturnUnknown_PO(ID);
+            return (ushort)((po[0] << 8) | po[1]);
+        }
+
+        /// <summary>Unknown QG is a percentage like Scale of the ESL, used only with Item Aura XXFE; 0 = 100%.</summary>
+        private Vector3 GetSnakeEnemyScale(ushort ID)
+        {
+            if (!Globals.ShowScaleEnemy || GetSpecialFileFormat != SpecialFileFormat.ITA || (ReturnItemAuraType(ID) & 0xFF) != 0xFE) { return Vector3.One; }
+            byte[] size = ReturnUnknown_QG(ID);
+            int percent = size[0] | size[1] << 8;
+            return new Vector3(percent == 0 ? 1f : percent / 100f);
+        }
+
+        /// <summary>
+        /// The room whose enemy an AEV waits for, 0 = its own ("Link room to room": Unknown TG 00 00 13 01 = R113).
+        /// The types that Player7z extended keep other data there.
+        /// </summary>
+        internal static int LinkedRoom(byte[] line)
+        {
+            if (line.Length != 156 || line[0x46] != 1) return 0;
+            byte type = line[0x35];
+            if (type == 0x03 || type == 0x07 || type == 0x09 || type == 0x0C || type == 0x0D || type == 0x0F || line[0x78] != 0 || line[0x79] != 0) return 0;
+            int room = BitConverter.ToUInt16(line, 0x7A);
+            return room >= 0x100 && room <= 0x7FF ? room : 0;
+        }
+
+        /// <summary>
+        /// Same X/Y/Z angle fields GetItemRotation reads (ReturnItemAngleX/Y/Z), but always
+        /// applies all three axes with no identity guard - matching FileEnemyEslGroup.GetRotation
+        /// (ESL enemies always rotate unconditionally). Used only by "Change Snake Model" so the
+        /// swapped-in enemy model actually rotates with the snake's placed angle.
+        /// </summary>
+        private Matrix4 GetSnakeEnemyRotationToRender(ushort ID)
+        {
+            float AngleX = ReturnItemAngleX(ID);
+            float AngleY = ReturnItemAngleY(ID);
+            float AngleZ = 0;
+
+            if (!(GetRe4Version == Re4Version.Classic && GetSpecialFileFormat == SpecialFileFormat.AEV))
+            {
+                AngleZ = ReturnItemAngleZ(ID);
+            }
+
+            // Snake enemy rotation only uses X and Y (not Z - Z is just the "does it rotate at
+            // all" gate here, same as the original item behavior: freeze at Identity whenever
+            // Z == 0, but unlike GetItemRotation it does NOT also require X and Y to be nonzero.
+            if (AngleZ == 0)
+            {
+                return Matrix4.Identity;
+            }
+
+            return Matrix4.CreateRotationX(AngleX) * Matrix4.CreateRotationY(AngleY);
+        }
 
         private byte[] ReturnUnknown_PO(ushort ID)
         {
@@ -2523,8 +2819,16 @@ namespace Re4QuadExtremeEditor.src.Class.Files
             return BitConverter.ToUInt16(Lines[ID], ItemFixOffset(0x7C));
         }
 
+        /// <summary>ITA Weapon Presets (Player7z): there 8192 and more means an empty weapon, so the limit does not apply.</summary>
+        private bool HasWeaponPreset(ushort ID)
+        {
+            return SldPreview.SaveAllExclusionUnlocked && GetSpecialFileFormat == SpecialFileFormat.ITA && GetRe4Version == Re4Version.UHD
+                && Player7zHelp.WeaponLevels.ContainsKey(ReturnItemNumber(ID)) && ReturnItemAngleW(ID).Any(level => level != 0);
+        }
+
         private void SetItemAmount(ushort ID, ushort value)
         {
+            if (!HasWeaponPreset(ID)) value = Math.Min(value, Consts.ItemAmountLimit); // the game's item amount limit
             byte[] b = BitConverter.GetBytes(value);
             Lines[ID][ItemFixOffset(0x7C)] = b[0];
             Lines[ID][ItemFixOffset(0x7D)] = b[1];
@@ -2781,6 +3085,7 @@ namespace Re4QuadExtremeEditor.src.Class.Files
             int offset = FixOffset(0x5E);
             Lines[ID][offset] = value[0];
             Lines[ID][offset + 1] = value[1];
+            if (IsSfdEvent(ID)) Player7zHelp.SetSfdRepeat(Lines[ID]);
         }
 
         private byte[] ReturnUnknown_HL(ushort ID)

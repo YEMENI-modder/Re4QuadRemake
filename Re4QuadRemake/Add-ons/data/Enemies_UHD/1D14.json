@@ -1,0 +1,27 @@
+{
+  "ObjectModel": {
+    "_comment": "Soldier (Soldado) 1D14",
+    "PathKey": "enemiesmodels",
+    "Type": "UHD",
+    "PackPathKey": "enemiesimagepack",
+    "PackFolder": "",
+    "UhdModelList": [
+      {
+        "UhdBinFile": "em1d/em1d_579.BIN",
+        "UhdTplFile": "em1d/em1d_580.TPL"
+      },
+      {
+        "UhdBinFile": "em1d/em1d_560.BIN",
+        "UhdTplFile": "em1d/em1d_580.TPL"
+      },
+      {
+        "UhdBinFile": "em1d/em1d_564.BIN",
+        "UhdTplFile": "em1d/em1d_580.TPL"
+      },
+      {
+        "UhdBinFile": "em1d/em1d_583.BIN",
+        "UhdTplFile": "em1d/em1d_584.TPL"
+      }
+    ]
+  }
+}

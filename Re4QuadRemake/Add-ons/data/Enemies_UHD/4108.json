@@ -1,0 +1,27 @@
+{
+  "ObjectModel": {
+    "_comment": "Red Zealot 4108",
+    "PathKey": "enemiesmodels",
+    "Type": "UHD",
+    "PackPathKey": "enemiesimagepack",
+    "PackFolder": "",
+    "UhdModelList": [
+      {
+        "UhdBinFile": "em41/em41_512.BIN",
+        "UhdTplFile": "em41/em41_534.TPL"
+      },
+      {
+        "UhdBinFile": "em41/em41_516.BIN",
+        "UhdTplFile": "em41/em41_534.TPL"
+      },
+      {
+        "UhdBinFile": "em41/em41_504.BIN",
+        "UhdTplFile": "em41/em41_534.TPL"
+      },
+      {
+        "UhdBinFile": "em41/em41_535.BIN",
+        "UhdTplFile": "em41/em41_536.TPL"
+      }
+    ]
+  }
+}

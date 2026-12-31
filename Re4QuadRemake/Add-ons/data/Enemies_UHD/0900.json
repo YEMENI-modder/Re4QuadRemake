@@ -1,0 +1,15 @@
+{
+  "ObjectModel": {
+    "_comment": "Tyrant T-002, unused 0900",
+    "PathKey": "enemiesmodels",
+    "Type": "UHD",
+    "PackPathKey": "enemiesimagepack",
+    "PackFolder": "",
+    "UhdModelList": [
+      {
+        "UhdBinFile": "em09/em09_000.BIN",
+        "UhdTplFile": "em09/em09_001.TPL"
+      }
+    ]
+  }
+}

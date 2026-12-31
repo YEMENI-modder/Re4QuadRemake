@@ -1,0 +1,27 @@
+{
+  "ObjectModel": {
+    "_comment": "Don Diego 1004",
+    "PathKey": "enemiesmodels",
+    "Type": "UHD",
+    "PackPathKey": "enemiesimagepack",
+    "PackFolder": "",
+    "UhdModelList": [
+      {
+        "UhdBinFile": "em10/em10_444.BIN",
+        "UhdTplFile": "em10/em10_477.TPL"
+      },
+      {
+        "UhdBinFile": "em10/em10_449.BIN",
+        "UhdTplFile": "em10/em10_477.TPL"
+      },
+      {
+        "UhdBinFile": "em10/em10_476.BIN",
+        "UhdTplFile": "em10/em10_477.TPL"
+      },
+      {
+        "UhdBinFile": "em10/em10_478.BIN",
+        "UhdTplFile": "em10/em10_477.TPL"
+      }
+    ]
+  }
+}

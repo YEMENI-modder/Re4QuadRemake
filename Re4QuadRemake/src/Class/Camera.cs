@@ -206,6 +206,69 @@ namespace Re4QuadExtremeEditor.src.Class
 
 
 
+        /// <summary>
+        /// Projects a world-space position to screen-space pixel coordinates (X, Y) plus depth
+        /// (Z, in NDC), or null if the point is behind the camera / at an invalid clip position.
+        /// Used by the Blender Mode translate gizmo to figure out, in screen space, which
+        /// direction each axis arrow points so mouse-drag deltas can be measured against it.
+        /// </summary>
+        public static Vector3? Project(Vector3 worldPos, Matrix4 projectionMatrix, Matrix4 viewMatrix, System.Drawing.Rectangle viewport)
+        {
+            Vector4 pos4 = new Vector4(worldPos, 1.0f);
+            Vector4 clipSpace = Vector4.Transform(pos4, viewMatrix * projectionMatrix);
+
+            if (clipSpace.W == 0.0f || clipSpace.W < 0)
+            {
+                return null;
+            }
+
+            Vector3 ndc = clipSpace.Xyz / clipSpace.W;
+
+            float screenX = (ndc.X + 1.0f) / 2.0f * viewport.Width + viewport.X;
+            float screenY = (1.0f - (ndc.Y + 1.0f) / 2.0f) * viewport.Height + viewport.Y; // y inverted (screen space only)
+
+            return new Vector3(screenX, screenY, ndc.Z);
+        }
+
+        /// <summary>
+        /// Moves the camera to sit a fixed distance back from targetPos and aims it there, in
+        /// Fly mode (not Orbit - keeps the fix simple and doesn't require a selected IObject3D).
+        /// Was used by the "Move to him" debug button (removed - only needed while getting the
+        /// Blender Mode gizmo working) to jump straight to wherever the gizmo's computed position
+        /// was; left here as a general-purpose camera helper.
+        /// </summary>
+        public void JumpToLookAt(Vector3 targetPos, float distance = 3f)
+        {
+            camMode = CameraMode.FLY;
+            pos = targetPos - (_front.LengthSquared > 0.0001f ? _front : -Vector3.UnitZ) * distance;
+            Vector3 direction = Vector3.Normalize(targetPos - pos);
+            _yaw = (float)Math.Atan2(direction.Z, direction.X);
+            _pitch = (float)Math.Asin(direction.Y);
+            UpdateVectors();
+        }
+
+        /// <summary>
+        /// Snaps the editor camera to an exact eye position looking at an exact target - unlike
+        /// JumpToLookAt (which derives the eye position itself from a fixed distance behind the
+        /// target), both points are already known here (an in-game Camera object's own recorded
+        /// position + target), so this just places the eye there directly instead of guessing a
+        /// standoff distance. Used by Alt+3 (view from selected camera).
+        /// </summary>
+        public void JumpToExactLookAt(Vector3 eyePos, Vector3 targetPos)
+        {
+            camMode = CameraMode.FLY;
+            pos = eyePos;
+            Vector3 direction = targetPos - eyePos;
+            if (direction.LengthSquared < 0.0001f)
+            {
+                direction = _front.LengthSquared > 0.0001f ? _front : -Vector3.UnitZ;
+            }
+            direction = Vector3.Normalize(direction);
+            _yaw = (float)Math.Atan2(direction.Z, direction.X);
+            _pitch = (float)Math.Asin(Math.Max(-1f, Math.Min(1f, direction.Y)));
+            UpdateVectors();
+        }
+
         public Matrix4 GetViewMatrix()
         {
             if (camMode == CameraMode.ORBIT && getSelectedObject != null && getSelectedObject() != null)
@@ -300,6 +363,41 @@ namespace Re4QuadExtremeEditor.src.Class
             pos -= _front * (camSpeedMultiplier * camExtraSpeed); // Backwards
         }
 
+        // dt-scaled movement, used by the continuous render loop (MainForm.UpdateCameraPerFrame)
+        // instead of the fixed-step updateCameraTo* methods above (those stay in place unchanged
+        // for anything else that might still call them). "amount" is already fully computed by
+        // the caller (units/sec * CamSpeedMultiplier * dtSeconds) so these are just plain vector
+        // adds - no speed multiplier applied again here.
+        public void MoveFront(float amount)
+        {
+            pos += _front * amount;
+        }
+
+        public void MoveBack(float amount)
+        {
+            pos -= _front * amount;
+        }
+
+        public void MoveRight(float amount)
+        {
+            pos += _right * amount;
+        }
+
+        public void MoveLeft(float amount)
+        {
+            pos -= _right * amount;
+        }
+
+        public void MoveUpCam(float amount)
+        {
+            pos += _up * amount;
+        }
+
+        public void MoveDownCam(float amount)
+        {
+            pos -= _up * amount;
+        }
+
         public void updateCameraOffsetMatrixWithMouse(bool isControlDown, int mouseX, int mouseY, bool invert = false)
         {
             if (camMode == CameraMode.ORBIT && getSelectedObject != null && getSelectedObject() != null)
@@ -314,6 +412,29 @@ namespace Re4QuadExtremeEditor.src.Class
             {
                 updateCameraMatrixWithMouse_FLY(mouseX, mouseY, invert);
             }
+        }
+
+        /// <summary>
+        /// Applies an already-accumulated FLY-mode look delta (sum of several raw mouse-move
+        /// deltas) in one call, using the exact same yaw/pitch math and 0.2f sensitivity as
+        /// updateCameraMatrixWithMouse_FLY's per-message path below. Intended to be called once
+        /// per rendered frame from the render loop, with deltaX/deltaY being the sum of every
+        /// WM_MOUSEMOVE delta collected since the last frame - this is what lets FLY-mode
+        /// mouselook stay smooth even when WM_MOUSEMOVE arrives in a burst (e.g. while
+        /// simultaneously moving with WASD), instead of applying each raw message immediately
+        /// and fighting the render timer for the UI thread's message queue.
+        /// </summary>
+        public void ApplyLookDelta(float deltaX, float deltaY, bool invert = false)
+        {
+            if (invert)
+            {
+                deltaX = -deltaX;
+                deltaY = -deltaY;
+            }
+
+            const float sensitivity = 0.2f;
+            YawDegrees += deltaX * sensitivity;
+            PitchDegrees -= deltaY * sensitivity; // reversed, same convention as updateCameraMatrixWithMouse_FLY
         }
 
         private void updateCameraMatrixWithMouse_FLY(int mouseX, int mouseY, bool invert)

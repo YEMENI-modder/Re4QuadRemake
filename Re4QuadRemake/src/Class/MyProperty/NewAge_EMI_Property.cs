@@ -83,6 +83,30 @@ namespace Re4QuadExtremeEditor.src.Class.MyProperty
 
             SetFloatType(Globals.PropertyGridUseHexFloat);
             SetPropertyTexts();
+
+            // The 4 type-descriptor bytes only exist in the UHD layout (offset 0x00..0x03);
+            // the 2007 PS2 layout starts with the position instead.
+            bool uhd = version == Re4Version.UHD;
+            ChangePropertyIsBrowsable(nameof(PROP_WorkType), uhd);
+            ChangePropertyIsBrowsable(nameof(PROP_Work0), uhd);
+            ChangePropertyIsBrowsable(nameof(PROP_Work1), uhd);
+            ChangePropertyIsBrowsable(nameof(PROP_Work2), uhd);
+            ChangePropertyIsBrowsable(nameof(PROP_Meaning), uhd);
+        }
+
+        private byte GetLineByte(int index)
+        {
+            byte[] l = Methods.ReturnLine(InternalID);
+            return (l != null && l.Length > index) ? l[index] : (byte)0;
+        }
+
+        private void SetLineByte(int index, byte value)
+        {
+            byte[] l = Methods.ReturnLine(InternalID);
+            if (l == null || l.Length <= index) return;
+            l[index] = value;
+            Methods.SetLine(InternalID, l);
+            updateMethods.UpdateGL();
         }
 
      
@@ -131,10 +155,13 @@ namespace Re4QuadExtremeEditor.src.Class.MyProperty
             get => Methods.ReturnLine(InternalID);
             set
             {
+                if (value == null) return;
+
                 //2007ps2 e UHD
                 byte[] _set = new byte[64];
                 byte[] insert = value.Take(64).ToArray();
-                Line.CopyTo(_set, 0);
+                byte[] current = Methods.ReturnLine(InternalID) ?? new byte[64];
+                current.CopyTo(_set, 0);
                 insert.CopyTo(_set, 0);
                 Methods.SetLine(InternalID, _set);
 
@@ -146,6 +173,86 @@ namespace Re4QuadExtremeEditor.src.Class.MyProperty
 
         #endregion
 
+
+        #region Type descriptor (UHD)
+
+        [CustomCategory(aLang.EMI_Info_Category)]
+        [CustomDisplayName(aLang.EMI_WorkType_DisplayName)]
+        [CustomDescription(aLang.EMI_WorkType_Description)]
+        [TypeConverter(typeof(HexNumberTypeConverter))]
+        [HexNumber()]
+        [DefaultValue(null)]
+        [ReadOnly(false)]
+        [Browsable(true)]
+        [AllowInMultiSelect()]
+        [DynamicTypeDescriptor.Id(10, CategoryID_EMI)]
+        public byte PROP_WorkType
+        {
+            get => GetLineByte(0x00);
+            set { SetLineByte(0x00, value); }
+        }
+
+        [CustomCategory(aLang.EMI_Info_Category)]
+        [CustomDisplayName(aLang.EMI_Work0_DisplayName)]
+        [CustomDescription(aLang.EMI_Work0_Description)]
+        [TypeConverter(typeof(HexNumberTypeConverter))]
+        [HexNumber()]
+        [DefaultValue(null)]
+        [ReadOnly(false)]
+        [Browsable(true)]
+        [AllowInMultiSelect()]
+        [DynamicTypeDescriptor.Id(11, CategoryID_EMI)]
+        public byte PROP_Work0
+        {
+            get => GetLineByte(0x01);
+            set { SetLineByte(0x01, value); }
+        }
+
+        [CustomCategory(aLang.EMI_Info_Category)]
+        [CustomDisplayName(aLang.EMI_Work1_DisplayName)]
+        [CustomDescription(aLang.EMI_Work1_Description)]
+        [TypeConverter(typeof(HexNumberTypeConverter))]
+        [HexNumber()]
+        [DefaultValue(null)]
+        [ReadOnly(false)]
+        [Browsable(true)]
+        [AllowInMultiSelect()]
+        [DynamicTypeDescriptor.Id(12, CategoryID_EMI)]
+        public byte PROP_Work1
+        {
+            get => GetLineByte(0x02);
+            set { SetLineByte(0x02, value); }
+        }
+
+        [CustomCategory(aLang.EMI_Info_Category)]
+        [CustomDisplayName(aLang.EMI_Work2_DisplayName)]
+        [CustomDescription(aLang.EMI_Work2_Description)]
+        [TypeConverter(typeof(HexNumberTypeConverter))]
+        [HexNumber()]
+        [DefaultValue(null)]
+        [ReadOnly(false)]
+        [Browsable(true)]
+        [AllowInMultiSelect()]
+        [DynamicTypeDescriptor.Id(13, CategoryID_EMI)]
+        public byte PROP_Work2
+        {
+            get => GetLineByte(0x03);
+            set { SetLineByte(0x03, value); }
+        }
+
+        [CustomCategory(aLang.EMI_Info_Category)]
+        [CustomDisplayName(aLang.EMI_Meaning_DisplayName)]
+        [CustomDescription(aLang.EMI_Meaning_Description)]
+        [DefaultValue(null)]
+        [ReadOnly(true)]
+        [Browsable(true)]
+        [DynamicTypeDescriptor.Id(14, CategoryID_EMI)]
+        public string PROP_Meaning
+        {
+            get => Class.Files.File_EMI_Group.DescribeType(GetLineByte(0x00), GetLineByte(0x01));
+        }
+
+        #endregion
 
         #region Position Angle
 

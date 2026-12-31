@@ -1,0 +1,14 @@
+{
+  "ModelJson": {
+    "Modelkey": "NO_MODEL",
+    "EnableBlend": false,
+    "EnableAlphaTest": false,
+    "AlphaValue": 0.0,
+    "PmdList": [
+      {
+        "Key": "data\\InternalModelsJson\\",
+        "Value": "NO_MODEL.pmd"
+      }
+    ]
+  }
+}

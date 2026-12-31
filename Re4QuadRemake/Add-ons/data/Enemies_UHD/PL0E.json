@@ -1,0 +1,15 @@
+{
+  "ObjectModel": {
+    "_comment": "Jet Ski (Motoacuatica) PL0E",
+    "PathKey": "enemiesmodels",
+    "Type": "UHD",
+    "PackPathKey": "enemiesimagepack",
+    "PackFolder": "",
+    "UhdModelList": [
+      {
+        "UhdBinFile": "pl0e/pl0e_001.BIN",
+        "UhdTplFile": "pl0e/pl0e_002.TPL"
+      }
+    ]
+  }
+}

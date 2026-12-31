@@ -1,0 +1,14 @@
+{
+  "ModelJson": {
+    "Modelkey": "SNAKE_IN_BOX",
+    "EnableBlend": false,
+    "EnableAlphaTest": false,
+    "AlphaValue": 0.0,
+    "PmdList": [
+      {
+        "Key": "data\\InternalModelsJson\\",
+        "Value": "SNAKE_IN_BOX.pmd"
+      }
+    ]
+  }
+}

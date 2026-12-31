@@ -136,12 +136,30 @@ namespace Re4QuadExtremeEditor.src.Class.Files
                 }
                 else
                 {
-                    string r = "EMI Object Internal Line ID " + ID;
+                    string r = Lang.T("EMI Object Internal Line ID {0}", ID);
+                    if (GetRe4Version == Re4Version.UHD && Lines[ID].Length >= 2)
+                    {
+                        r += " - " + DescribeType(Lines[ID][0], Lines[ID][1]);
+                    }
                     return r;
                 }
             }
            
-            return "EMI Error Internal Line ID " + ID;
+            return Lang.T("EMI Error Internal Line ID {0}", ID);
+        }
+
+        /// <summary>
+        /// Human-readable meaning of a (WorkType, Work0) pair, from the UHD 1.0.6 code analysis
+        /// (see the EMI format spec): (1,3) wander point, (1,0) hide/retreat point (inferred),
+        /// (0x0F,1|2) go-to pair, 0 = empty (the game itself writes 0 to disable a point).
+        /// </summary>
+        public static string DescribeType(byte workType, byte work0)
+        {
+            if (workType == 0x00) return Lang.GetText(eLang.EMIMeaningEmpty);
+            if (workType == 0x01 && work0 == 0x03) return Lang.GetText(eLang.EMIMeaningWander);
+            if (workType == 0x01 && work0 == 0x00) return Lang.GetText(eLang.EMIMeaningHide);
+            if (workType == 0x0F && (work0 == 0x01 || work0 == 0x02)) return Lang.GetText(eLang.EMIMeaningGoto);
+            return Lang.GetText(eLang.EMIMeaningUnknown);
         }
 
         public Color GetNodeColor(ushort ID)
@@ -150,7 +168,7 @@ namespace Re4QuadExtremeEditor.src.Class.Files
             {
                 return Globals.NodeColorHided;
             }
-            return Globals.NodeColorEntry;
+            return Globals.NodeColorEMI;
         }
 
         private ushort AddNewLineID(byte initType)

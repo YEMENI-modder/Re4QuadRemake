@@ -54,7 +54,7 @@ namespace Re4QuadExtremeEditor.src.JSON
                         if (checkValidEntry(entry))
                         {
                             string RoomKey = entry["RoomKey"].ToString();
-                            int RoomId = int.Parse(entry["RoomId"].ToString(), System.Globalization.NumberStyles.HexNumber);
+                            int RoomId = int.Parse(entry["RoomId"].ToString(), System.Globalization.NumberStyles.HexNumber, System.Globalization.CultureInfo.InvariantCulture);
                             string[] RoomJsonFiles = JsonConvert.DeserializeObject<string[]>(entry["RoomJsonFiles"].ToString());
                             string Name = entry["Name"].ToString();
                             string Description = entry["Description"].ToString();

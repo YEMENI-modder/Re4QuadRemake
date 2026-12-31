@@ -61,10 +61,10 @@ namespace Re4QuadExtremeEditor.src.Class.Files
             MoveMethods.GetObjAngleY_ToCamera = GetObjAngleY_ToCamera;
             MoveMethods.GetObjPostion_ToMove_General = GetObjPostion_ToMove_General;
             MoveMethods.SetObjPostion_ToMove_General = SetObjPostion_ToMove_General;
-            MoveMethods.GetObjRotationAngles_ToMove = Utils.GetObjRotationAngles_ToMove_Null;
-            MoveMethods.SetObjRotationAngles_ToMove = Utils.SetObjRotationAngles_ToMove_Null;
-            MoveMethods.GetObjScale_ToMove = Utils.GetObjScale_ToMove_Null;
-            MoveMethods.SetObjScale_ToMove = Utils.SetObjScale_ToMove_Null;
+            MoveMethods.GetObjRotationAngles_ToMove = GetTriggerZoneRotation_ToMove;
+            MoveMethods.SetObjRotationAngles_ToMove = SetTriggerZoneRotation_ToMove;
+            MoveMethods.GetObjScale_ToMove = GetTriggerZoneScale_ToMove;
+            MoveMethods.SetObjScale_ToMove = SetTriggerZoneScale_ToMove;
             MoveMethods.GetTriggerZoneCategory = GetSpecialZoneCategory;
 
             ChangeAmountMethods = new NodeChangeAmountMethods();
@@ -122,12 +122,12 @@ namespace Re4QuadExtremeEditor.src.Class.Files
                 }
                 else
                 {
-                    string r = "FSE Object Internal Line ID " + ID;
+                    string r = Lang.T("FSE Object Internal Line ID {0}", ID);
                     return r;
                 }
             }
            
-            return "FSE Error Internal Line ID " + ID;
+            return Lang.T("FSE Error Internal Line ID {0}", ID);
         }
 
         public Color GetNodeColor(ushort ID)
@@ -136,7 +136,7 @@ namespace Re4QuadExtremeEditor.src.Class.Files
             {
                 return Globals.NodeColorHided;
             }
-            return Globals.NodeColorEntry;
+            return Globals.NodeColorFSE;
         }
 
         private ushort AddNewLineID(byte initType)
@@ -168,6 +168,8 @@ namespace Re4QuadExtremeEditor.src.Class.Files
 
             content[0x00] = 0x03; //fixed 0x03
             content[0x02] = newFirstIndex;
+            content[0x47] = 0x07; // floor zone used for player steps, enemy steps and bullet shells
+            content[0x04] = 0x08; // priority, 8 in the official files
 
             content[0x14] = 0x01; // fixed 0x01
             content[0x15] = 0x01; // triggerZone Category
@@ -242,7 +244,9 @@ namespace Re4QuadExtremeEditor.src.Class.Files
 
         private void SetLine(ushort ID, byte[] value)
         {
+            byte OldIndex = ReturnFirstIndex(ID);
             value.CopyTo(Lines[ID], 0);
+            UpdateFirstIndexList(ID, OldIndex, ReturnFirstIndex(ID));
         }
 
 

@@ -14,7 +14,7 @@ namespace Re4QuadExtremeEditor.src.Class.MyProperty
 {
     public abstract class GenericProperty
     {
-        private DynamicCustomTypeDescriptor DCTD = null;
+        protected DynamicCustomTypeDescriptor DCTD = null;
 
         protected void SetThis(object instance)
         {

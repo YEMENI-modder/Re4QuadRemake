@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -40,18 +40,41 @@ namespace Re4QuadExtremeEditor.src.Class
             LIT = 11,
             EFFBLOB = 12,
             Camera = 13,
+            SMX = 14,
+            SHD = 15,
+            BLK = 16,
+            SAT = 17,
+            EAT = 18,
+            SMD = 19,
+            AVL = 20,
+            CAM = 21,
+            RTP = 22,
+            OSD = 23,
+            SLD = 24,
+            ANM = 25,
+            SideLoadingBanks = 26,
+            MDT = 27,
         }
 
-        public static void SaveProject(string path, Camera camera)
+        internal static Func<bool> SideLoadingActive;
+        internal static Action<BinaryWriter> WriteSideLoadingBanks;
+        internal static Action<BinaryReader, long, bool> ReadSideLoadingBanks;
+
+        public static void SaveProject(string path, Camera camera, bool filesOnly = false, ISet<string> includeFiles = null)
         {
-            using (FileStream fs = new FileInfo(path).Create())
-            using (BinaryWriter bw = new BinaryWriter(fs))
+            // an error in the middle must not destroy the project that is already there
+            SafeFileWriter.Save(path, fs => WriteProject(fs, camera, filesOnly, includeFiles));
+        }
+
+        private static void WriteProject(FileStream fs, Camera camera, bool filesOnly, ISet<string> includeFiles)
+        {
+            using (BinaryWriter bw = new BinaryWriter(fs, System.Text.Encoding.UTF8, true))
             {
                 bw.Write(Magic);
                 bw.Write(FormatVersion);
 
                 // Room
-                if (DataBase.SelectedRoom != null)
+                if (!filesOnly && DataBase.SelectedRoom != null)
                 {
                     WriteBlockHeader(bw, BlockId.Room, 0);
                     long roomLenPos = fs.Position - 4;
@@ -81,19 +104,44 @@ namespace Re4QuadExtremeEditor.src.Class
                     fs.Position = camBlockEnd;
                 }
 
-                WriteFileBlock(bw, BlockId.ESL, DataBase.FileESL != null, Globals.FilePathESL, null, w => FileManager.SaveFileESL(w));
-                WriteFileBlock(bw, BlockId.ETS, DataBase.FileETS != null, Globals.FilePathETS, DataBase.FileETS?.GetRe4Version, w => FileManager.SaveFileETS(w));
-                WriteFileBlock(bw, BlockId.ITA, DataBase.FileITA != null, Globals.FilePathITA, DataBase.FileITA?.GetRe4Version, w => FileManager.SaveFileITA(w));
-                WriteFileBlock(bw, BlockId.AEV, DataBase.FileAEV != null, Globals.FilePathAEV, DataBase.FileAEV?.GetRe4Version, w => FileManager.SaveFileAEV(w));
-                WriteFileBlock(bw, BlockId.DSE, DataBase.FileDSE != null, Globals.FilePathDSE, null, w => FileManager.SaveFileDSE(w));
-                WriteFileBlock(bw, BlockId.FSE, DataBase.FileFSE != null, Globals.FilePathFSE, null, w => FileManager.SaveFileFSE(w));
-                WriteFileBlock(bw, BlockId.SAR, DataBase.FileSAR != null, Globals.FilePathSAR, null, w => FileManager.SaveFileSAR(w));
-                WriteFileBlock(bw, BlockId.EAR, DataBase.FileEAR != null, Globals.FilePathEAR, null, w => FileManager.SaveFileEAR(w));
-                WriteFileBlock(bw, BlockId.EMI, DataBase.FileEMI != null, Globals.FilePathEMI, null, w => FileManager.SaveFileEMI(w));
-                WriteFileBlock(bw, BlockId.ESE, DataBase.FileESE != null, Globals.FilePathESE, null, w => FileManager.SaveFileESE(w));
-                WriteFileBlock(bw, BlockId.LIT, DataBase.FileLIT != null, Globals.FilePathLIT, null, w => FileManager.SaveFileLIT(w));
+                bool bankWorkspace = SideLoadingActive?.Invoke() == true;
+                if (bankWorkspace && IncludesFile(BlockId.SideLoadingBanks, includeFiles))
+                {
+                    WriteBlockHeader(bw, BlockId.SideLoadingBanks, 0);
+                    long start = fs.Position;
+                    WriteSideLoadingBanks(bw);
+                    long end = fs.Position;
+                    fs.Position = start - sizeof(int);
+                    bw.Write(checked((int)(end - start)));
+                    fs.Position = end;
+                }
 
-                if (DataBase.FileEFF != null)
+                if (!bankWorkspace && IncludesFile(BlockId.ESL, includeFiles)) WriteFileBlock(bw, BlockId.ESL, DataBase.FileESL != null, Globals.FilePathESL, null, w => FileManager.SaveFileESL(w));
+                if (IncludesFile(BlockId.ETS, includeFiles)) WriteFileBlock(bw, BlockId.ETS, DataBase.FileETS != null, Globals.FilePathETS, DataBase.FileETS?.GetRe4Version, w => FileManager.SaveFileETS(w));
+                if (!bankWorkspace && IncludesFile(BlockId.ITA, includeFiles)) WriteFileBlock(bw, BlockId.ITA, DataBase.FileITA != null, Globals.FilePathITA, DataBase.FileITA?.GetRe4Version, w => FileManager.SaveFileITA(w));
+                if (!bankWorkspace && IncludesFile(BlockId.AEV, includeFiles)) WriteFileBlock(bw, BlockId.AEV, DataBase.FileAEV != null, Globals.FilePathAEV, DataBase.FileAEV?.GetRe4Version, w => FileManager.SaveFileAEV(w));
+                if (IncludesFile(BlockId.DSE, includeFiles)) WriteFileBlock(bw, BlockId.DSE, DataBase.FileDSE != null, Globals.FilePathDSE, null, w => FileManager.SaveFileDSE(w));
+                if (IncludesFile(BlockId.FSE, includeFiles)) WriteFileBlock(bw, BlockId.FSE, DataBase.FileFSE != null, Globals.FilePathFSE, null, w => FileManager.SaveFileFSE(w));
+                if (IncludesFile(BlockId.SAR, includeFiles)) WriteFileBlock(bw, BlockId.SAR, DataBase.FileSAR != null, Globals.FilePathSAR, null, w => FileManager.SaveFileSAR(w));
+                if (IncludesFile(BlockId.EAR, includeFiles)) WriteFileBlock(bw, BlockId.EAR, DataBase.FileEAR != null, Globals.FilePathEAR, null, w => FileManager.SaveFileEAR(w));
+                if (IncludesFile(BlockId.EMI, includeFiles)) WriteFileBlock(bw, BlockId.EMI, DataBase.FileEMI != null, Globals.FilePathEMI, null, w => FileManager.SaveFileEMI(w));
+                if (IncludesFile(BlockId.ESE, includeFiles)) WriteFileBlock(bw, BlockId.ESE, DataBase.FileESE != null, Globals.FilePathESE, null, w => FileManager.SaveFileESE(w));
+                if (IncludesFile(BlockId.LIT, includeFiles)) WriteFileBlock(bw, BlockId.LIT, DataBase.FileLIT != null, Globals.FilePathLIT, null, w => FileManager.SaveFileLIT(w));
+                if (IncludesFile(BlockId.SMX, includeFiles)) WriteFileBlock(bw, BlockId.SMX, DataBase.FileSMX != null, Globals.FilePathSMX, null, w => FileManager.SaveFileSMX(w));
+                if (IncludesFile(BlockId.SHD, includeFiles)) WriteFileBlock(bw, BlockId.SHD, DataBase.FileSHD != null, Globals.FilePathSHD, null, w => FileManager.SaveFileSHD(w));
+                if (IncludesFile(BlockId.SAT, includeFiles)) WriteFileBlock(bw, BlockId.SAT, DataBase.FileSAT != null, Globals.FilePathSAT, null, w => FileManager.SaveFileSAT(w));
+                if (IncludesFile(BlockId.EAT, includeFiles)) WriteFileBlock(bw, BlockId.EAT, DataBase.FileEAT != null, Globals.FilePathEAT, null, w => FileManager.SaveFileEAT(w));
+                if (IncludesFile(BlockId.BLK, includeFiles)) WriteFileBlock(bw, BlockId.BLK, DataBase.FileBLK != null, Globals.FilePathBLK, null, w => FileManager.SaveFileBLK(w));
+                if (IncludesFile(BlockId.SMD, includeFiles)) WriteFileBlock(bw, BlockId.SMD, DataBase.FileSMD != null, Globals.FilePathSMD, null, w => FileManager.SaveFileSMD(w));
+                if (IncludesFile(BlockId.AVL, includeFiles)) WriteFileBlock(bw, BlockId.AVL, DataBase.FileAVL != null, Globals.FilePathAVL, null, w => FileManager.SaveFileAVL(w));
+                if (IncludesFile(BlockId.CAM, includeFiles)) WriteFileBlock(bw, BlockId.CAM, DataBase.FileCAM != null, Globals.FilePathCAM, null, w => FileManager.SaveFileCAM(w));
+                if (IncludesFile(BlockId.RTP, includeFiles)) WriteFileBlock(bw, BlockId.RTP, DataBase.FileRTP != null, Globals.FilePathRTP, null, w => FileManager.SaveFileRTP(w));
+                if (IncludesFile(BlockId.OSD, includeFiles)) WriteFileBlock(bw, BlockId.OSD, DataBase.FileOSD != null && DataBase.FileOSD.Lines.Count > 0, Globals.FilePathOSD, null, w => FileManager.SaveFileOSD(w));
+                if (IncludesFile(BlockId.ANM, includeFiles)) WriteFileBlock(bw, BlockId.ANM, DataBase.FileANM != null && DataBase.FileANM.Lines.Count > 0, Globals.FilePathANM, null, w => FileManager.SaveFileANM(w));
+                if (IncludesFile(BlockId.MDT, includeFiles)) WriteFileBlock(bw, BlockId.MDT, DataBase.FileMDT != null, Globals.FilePathMDT, null, w => FileManager.SaveFileMDT(w));
+                if (IncludesFile(BlockId.SLD, includeFiles)) WriteFileBlock(bw, BlockId.SLD, DataBase.FileSLD != null && DataBase.FileSLD.Lines.Count > 0, Globals.FilePathSLD, null, w => FileManager.SaveFileSLD(w));
+
+                if (DataBase.FileEFF != null && IncludesFile(BlockId.EFFBLOB, includeFiles))
                 {
                     WriteBlockHeader(bw, BlockId.EFFBLOB, 0); // tamanho corrigido depois
                     long lenPos = fs.Position - 4;
@@ -116,7 +164,8 @@ namespace Re4QuadExtremeEditor.src.Class
             }
         }
 
-        public static void LoadProject(string path, Camera camera)
+        /// <param name="filesOnly">Used by the Clear undo: only the file blocks are (re)loaded - the room and camera blocks are skipped, so no room reload happens.</param>
+        public static void LoadProject(string path, Camera camera, bool filesOnly = false, ISet<string> includeFiles = null)
         {
             using (FileStream fs = new FileInfo(path).OpenRead())
             using (BinaryReader br = new BinaryReader(fs))
@@ -133,9 +182,18 @@ namespace Re4QuadExtremeEditor.src.Class
                     BlockId id = (BlockId)br.ReadByte();
                     int length = br.ReadInt32();
                     long blockEnd = fs.Position + length;
+                    if (length < 0 || blockEnd > fs.Length) throw new InvalidDataException(Lang.T("A RE4QRP block is truncated."));
+                    if (includeFiles != null && !IncludesFile(id, includeFiles))
+                    {
+                        fs.Position = blockEnd;
+                        continue;
+                    }
 
                     switch (id)
                     {
+                        case BlockId.SideLoadingBanks:
+                            ReadSideLoadingBanks?.Invoke(br, blockEnd, includeFiles != null);
+                            break;
                         case BlockId.Camera:
                             {
                                 float posX = br.ReadSingle();
@@ -155,6 +213,7 @@ namespace Re4QuadExtremeEditor.src.Class
                             }
                         case BlockId.Room:
                             {
+                                if (filesOnly) break;
                                 string roomKey = ReadString(br);
 
                                 // backward-compat: older .re4qrp files don't have this byte at all
@@ -255,6 +314,38 @@ namespace Re4QuadExtremeEditor.src.Class
                                 LoadBytesIntoFile(br, dataLen, "EAR", (fi, fstream) => FileManager.LoadFileEAR(fstream, fi));
                                 break;
                             }
+                        case BlockId.SHD:
+                            {
+                                string filePath = ReadString(br);
+                                Globals.FilePathSHD = string.IsNullOrEmpty(filePath) ? null : filePath;
+                                int dataLen = (int)(blockEnd - fs.Position);
+                                LoadBytesIntoFile(br, dataLen, "SHD", (fi, fstream) => FileManager.LoadFileSHD_UHD(fstream, fi));
+                                break;
+                            }
+                        case BlockId.SAT:
+                            {
+                                string filePath = ReadString(br);
+                                Globals.FilePathSAT = string.IsNullOrEmpty(filePath) ? null : filePath;
+                                int dataLen = (int)(blockEnd - fs.Position);
+                                LoadBytesIntoFile(br, dataLen, "SAT", (fi, fstream) => FileManager.LoadFileSAT(fstream, fi));
+                                break;
+                            }
+                        case BlockId.EAT:
+                            {
+                                string filePath = ReadString(br);
+                                Globals.FilePathEAT = string.IsNullOrEmpty(filePath) ? null : filePath;
+                                int dataLen = (int)(blockEnd - fs.Position);
+                                LoadBytesIntoFile(br, dataLen, "EAT", (fi, fstream) => FileManager.LoadFileEAT(fstream, fi));
+                                break;
+                            }
+                        case BlockId.BLK:
+                            {
+                                string filePath = ReadString(br);
+                                Globals.FilePathBLK = string.IsNullOrEmpty(filePath) ? null : filePath;
+                                int dataLen = (int)(blockEnd - fs.Position);
+                                LoadBytesIntoFile(br, dataLen, "BLK", (fi, fstream) => FileManager.LoadFileBLK_UHD(fstream, fi));
+                                break;
+                            }
                         case BlockId.EMI:
                             {
                                 string filePath = ReadString(br);
@@ -279,6 +370,81 @@ namespace Re4QuadExtremeEditor.src.Class
                                 LoadBytesIntoFile(br, dataLen, "LIT", (fi, fstream) => FileManager.LoadFileLIT_UHD(fstream, fi));
                                 break;
                             }
+                        case BlockId.SMX:
+                            {
+                                string filePath = ReadString(br);
+                                Globals.FilePathSMX = string.IsNullOrEmpty(filePath) ? null : filePath;
+                                int dataLen = (int)(blockEnd - fs.Position);
+                                LoadBytesIntoFile(br, dataLen, "SMX", (fi, fstream) => FileManager.LoadFileSMX(fstream, fi));
+                                break;
+                            }
+                        case BlockId.AVL:
+                            {
+                                string filePath = ReadString(br);
+                                Globals.FilePathAVL = string.IsNullOrEmpty(filePath) ? null : filePath;
+                                int dataLen = (int)(blockEnd - fs.Position);
+                                LoadBytesIntoFile(br, dataLen, "AVL", (fi, fstream) => FileManager.LoadFileAVL(fstream, fi));
+                                break;
+                            }
+                        case BlockId.CAM:
+                            {
+                                string filePath = ReadString(br);
+                                Globals.FilePathCAM = string.IsNullOrEmpty(filePath) ? null : filePath;
+                                int dataLen = (int)(blockEnd - fs.Position);
+                                LoadBytesIntoFile(br, dataLen, "CAM", (fi, fstream) => FileManager.LoadFileCAM(fstream, fi));
+                                break;
+                            }
+                        case BlockId.RTP:
+                            {
+                                string filePath = ReadString(br);
+                                Globals.FilePathRTP = string.IsNullOrEmpty(filePath) ? null : filePath;
+                                int dataLen = (int)(blockEnd - fs.Position);
+                                LoadBytesIntoFile(br, dataLen, "RTP", (fi, fstream) => FileManager.LoadFileRTP(fstream, fi));
+                                break;
+                            }
+                        case BlockId.OSD:
+                            {
+                                string filePath = ReadString(br);
+                                Globals.FilePathOSD = string.IsNullOrEmpty(filePath) ? null : filePath;
+                                int dataLen = (int)(blockEnd - fs.Position);
+                                LoadBytesIntoFile(br, dataLen, "OSD", (fi, fstream) => FileManager.LoadFileOSD(fstream, fi));
+                                break;
+                            }
+                        case BlockId.ANM:
+                            {
+                                if (SldPreview.IsHiddenType("ANM")) break;
+                                string filePath = ReadString(br);
+                                Globals.FilePathANM = string.IsNullOrEmpty(filePath) ? null : filePath;
+                                int dataLen = (int)(blockEnd - fs.Position);
+                                LoadBytesIntoFile(br, dataLen, "ANM", (fi, fstream) => FileManager.LoadFileANM(fstream, fi));
+                                break;
+                            }
+                        case BlockId.MDT:
+                            {
+                                string filePath = ReadString(br);
+                                Globals.FilePathMDT = string.IsNullOrEmpty(filePath) ? null : filePath;
+                                int dataLen = (int)(blockEnd - fs.Position);
+                                LoadBytesIntoFile(br, dataLen, "MDT", (fi, fstream) => FileManager.LoadFileMDT(fstream, fi));
+                                break;
+                            }
+                        case BlockId.SLD:
+                            {
+                                if (!SldPreview.Unlocked) break;
+                                string filePath = ReadString(br);
+                                Globals.FilePathSLD = string.IsNullOrEmpty(filePath) ? null : filePath;
+                                int dataLen = (int)(blockEnd - fs.Position);
+                                LoadBytesIntoFile(br, dataLen, "SLD", (fi, fstream) => FileManager.LoadFileSLD(fstream, fi));
+                                // the BIN / TPL are next to the original file, not next to the temporary one
+                                SldPreview.LoadModelNextTo(Globals.FilePathSLD);
+                                break;
+                            }
+                        case BlockId.SMD:
+                            {
+                                string filePath = ReadString(br);
+                                Globals.FilePathSMD = string.IsNullOrEmpty(filePath) ? null : filePath;
+                                LoadSmd(br.ReadBytes((int)(blockEnd - fs.Position)));
+                                break;
+                            }
                         case BlockId.EFFBLOB:
                             {
                                 string filePath = ReadString(br);
@@ -299,6 +465,42 @@ namespace Re4QuadExtremeEditor.src.Class
                     fs.Position = blockEnd;
                 }
             }
+        }
+
+        private static string FileBlockName(BlockId id) => id == BlockId.EFFBLOB ? "EFF" : id.ToString();
+
+        private static bool IncludesFile(BlockId id, ISet<string> names)
+        {
+            return names == null || names.Contains(FileBlockName(id));
+        }
+
+        public static string[] ListProjectFiles(string path)
+        {
+            using (var stream = File.OpenRead(path))
+            using (var reader = new BinaryReader(stream))
+            {
+                if (!reader.ReadBytes(Magic.Length).SequenceEqual(Magic) || reader.ReadInt32() != FormatVersion)
+                    throw new InvalidDataException(Lang.T("Not a supported RE4QRP file."));
+
+                var files = new List<string>();
+                while (stream.Position < stream.Length)
+                {
+                    BlockId id = (BlockId)reader.ReadByte();
+                    int length = reader.ReadInt32();
+                    if (length < 0 || length > stream.Length - stream.Position) throw new InvalidDataException(Lang.T("A RE4QRP block is truncated."));
+                    if (Enum.IsDefined(typeof(BlockId), id) && id != BlockId.Room && id != BlockId.Camera)
+                        files.Add(FileBlockName(id));
+                    stream.Position += length;
+                }
+                return files.Distinct().ToArray();
+            }
+        }
+
+        private static void LoadSmd(byte[] data)
+        {
+            string path;
+            using (FileStream copy = CreateTempFileStreamFromBytes(data, out path)) FileManager.LoadFileSMD(copy, new FileInfo(path));
+            DeleteTempFile(path);
         }
 
         // ===== helpers =====

@@ -54,9 +54,17 @@ namespace Re4QuadExtremeEditor.src.Class.MyProperty.CustomTypeConverter
 
         public override object ConvertFrom(ITypeDescriptorContext context, CultureInfo culture, object value)
         {
-            //Console.WriteLine("Value = " + value + ", type = " + value.GetType().ToString());
-            //Console.WriteLine("Context = " + context.PropertyDescriptor.PropertyType);
-            Type propType = context.PropertyDescriptor.PropertyType;
+            if (value == null)
+            {
+                return base.ConvertFrom(context, culture, value);
+            }
+
+            // context/context.PropertyDescriptor can be null depending on the exact
+            // PropertyGrid code path that triggered the paste (e.g. pasting into a
+            // property of a different object than the one that was copied). Fall back to
+            // treating the value as a plain byte[]-producing string when we can't read the
+            // target property's declared type from the context.
+            Type propType = context?.PropertyDescriptor?.PropertyType ?? typeof(byte[]);
             if (value.GetType() == typeof(string))
             {
                 string text = (string)value;

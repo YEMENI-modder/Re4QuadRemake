@@ -1,0 +1,19 @@
+{
+  "ObjectModel": {
+    "_comment": "Gigante 2B00",
+    "PathKey": "enemiesmodels",
+    "Type": "UHD",
+    "PackPathKey": "enemiesimagepack",
+    "PackFolder": "",
+    "UhdModelList": [
+      {
+        "UhdBinFile": "em2b/em2b_001.BIN",
+        "UhdTplFile": "em2b/em2b_003.TPL"
+      },
+      {
+        "UhdBinFile": "em2b/em2b_002.BIN",
+        "UhdTplFile": "em2b/em2b_003.TPL"
+      }
+    ]
+  }
+}

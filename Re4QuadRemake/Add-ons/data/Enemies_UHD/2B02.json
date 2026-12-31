@@ -1,0 +1,19 @@
+{
+  "ObjectModel": {
+    "_comment": "Gigante herido 2B02",
+    "PathKey": "enemiesmodels",
+    "Type": "UHD",
+    "PackPathKey": "enemiesimagepack",
+    "PackFolder": "",
+    "UhdModelList": [
+      {
+        "UhdBinFile": "em2b/em2b_007.BIN",
+        "UhdTplFile": "em2b/em2b_009.TPL"
+      },
+      {
+        "UhdBinFile": "em2b/em2b_008.BIN",
+        "UhdTplFile": "em2b/em2b_009.TPL"
+      }
+    ]
+  }
+}

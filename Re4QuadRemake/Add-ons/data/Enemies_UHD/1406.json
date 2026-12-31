@@ -1,0 +1,43 @@
+{
+  "ObjectModel": {
+    "_comment": "Merchant (Buhonero) 1406",
+    "PathKey": "enemiesmodels",
+    "Type": "UHD",
+    "PackPathKey": "enemiesimagepack",
+    "PackFolder": "",
+    "UhdModelList": [
+      {
+        "UhdBinFile": "em14/em14_483.BIN",
+        "UhdTplFile": "em14/em14_484.TPL"
+      },
+      {
+        "UhdBinFile": "em14/em14_485.BIN",
+        "UhdTplFile": "em14/em14_486.TPL"
+      },
+      {
+        "UhdBinFile": "em14/em14_491.BIN",
+        "UhdTplFile": "em14/em14_484.TPL"
+      },
+      {
+        "UhdBinFile": "em14/em14_489.BIN",
+        "UhdTplFile": "em14/em14_493.TPL"
+      },
+      {
+        "UhdBinFile": "em14/em14_490.BIN",
+        "UhdTplFile": "em14/em14_493.TPL"
+      },
+      {
+        "UhdBinFile": "em14/em14_492.BIN",
+        "UhdTplFile": "em14/em14_493.TPL"
+      },
+      {
+        "UhdBinFile": "em14/em14_496.BIN",
+        "UhdTplFile": "em14/em14_484.TPL"
+      },
+      {
+        "UhdBinFile": "em14/em14_500.BIN",
+        "UhdTplFile": "em14/em14_484.TPL"
+      }
+    ]
+  }
+}

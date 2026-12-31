@@ -1,0 +1,27 @@
+{
+  "ObjectModel": {
+    "_comment": "Blue Zealot 1409",
+    "PathKey": "enemiesmodels",
+    "Type": "UHD",
+    "PackPathKey": "enemiesimagepack",
+    "PackFolder": "",
+    "UhdModelList": [
+      {
+        "UhdBinFile": "em14/em14_512.BIN",
+        "UhdTplFile": "em14/em14_538.TPL"
+      },
+      {
+        "UhdBinFile": "em14/em14_516.BIN",
+        "UhdTplFile": "em14/em14_538.TPL"
+      },
+      {
+        "UhdBinFile": "em14/em14_537.BIN",
+        "UhdTplFile": "em14/em14_538.TPL"
+      },
+      {
+        "UhdBinFile": "em14/em14_539.BIN",
+        "UhdTplFile": "em14/em14_509.TPL"
+      }
+    ]
+  }
+}

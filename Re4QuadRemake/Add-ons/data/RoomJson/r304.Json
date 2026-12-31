@@ -1,0 +1,35 @@
+{
+  "RoomJson": {
+    "JsonName": "r304",
+    "RoomFolder": "r304\\",
+    "PmdList": [
+      "r304_000.pmd",
+      "r304_001.pmd",
+      "r304_002.pmd",
+      "r304_003.pmd",
+      "r304_004.pmd",
+      "r304_005.pmd",
+      "r304_006.pmd",
+      "r304_007.pmd",
+      "r304_008.pmd",
+      "r304_009.pmd",
+      "r304_010.pmd",
+      "r304_011.pmd",
+      "r304_012.pmd",
+      "r304_013.pmd",
+      "r304_014.pmd",
+      "r304_015.pmd",
+      "r304_016.pmd",
+      "r304_017.pmd",
+      "r304_018.pmd",
+      "r304_019.pmd",
+      "r304_020.pmd",
+      "r304_021.pmd",
+      "r304_022.pmd",
+      "r304_023.pmd",
+      "r304_024.pmd"
+    ],
+    "BlackListTextures": [],
+    "FixPmds": []
+  }
+}

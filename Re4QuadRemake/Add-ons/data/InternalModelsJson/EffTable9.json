@@ -1,0 +1,14 @@
+{
+  "ModelJson": {
+    "Modelkey": "EffTable9",
+    "EnableBlend": false,
+    "EnableAlphaTest": false,
+    "AlphaValue": 0.0,
+    "PmdList": [
+      {
+        "Key": "data\\InternalModelsJson\\",
+        "Value": "EffTable9.pmd"
+      }
+    ]
+  }
+}

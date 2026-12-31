@@ -1,0 +1,19 @@
+{
+  "ObjectModel": {
+    "_comment": "Vitorez Mendez Completo 3500",
+    "PathKey": "enemiesmodels",
+    "Type": "UHD",
+    "PackPathKey": "enemiesimagepack",
+    "PackFolder": "",
+    "UhdModelList": [
+      {
+        "UhdBinFile": "em35/em35_000.BIN",
+        "UhdTplFile": "em35/em35_001.TPL"
+      },
+      {
+        "UhdBinFile": "em35/em35_002.BIN",
+        "UhdTplFile": "em35/em35_001.TPL"
+      }
+    ]
+  }
+}

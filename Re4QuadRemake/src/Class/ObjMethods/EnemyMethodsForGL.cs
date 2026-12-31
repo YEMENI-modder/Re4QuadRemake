@@ -15,9 +15,14 @@ namespace Re4QuadExtremeEditor.src.Class.ObjMethods
 
         public ReturnUshort GetEnemyModelID;
 
+        public Func<ushort, uint> GetEnemyFlags; // ESL bytes 0x04-0x07 (equipment)
+        public Func<ushort, byte> GetEnemySet; // ESL byte 0x03
+
         public ReturnUshort GetEnemyRoom;
 
         public ReturnByte GetEnableState;
+
+        public ReturnVector3 GetPreviewScale;
 
         public ReturnOldRotationAngles GetOldRotation; // for OldGL;
     }

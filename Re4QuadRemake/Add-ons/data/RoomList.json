@@ -1,0 +1,1507 @@
+{
+  "RoomInfos": [
+    {
+      "RoomKey": "r002",
+      "RoomId": "0002",
+      "RoomJsonFiles": [
+        "R002.json"
+      ],
+      "Name": "R002",
+      "Description": "Debug Room"
+    },
+    {
+      "RoomKey": "r003",
+      "RoomId": "0003",
+      "RoomJsonFiles": [
+        "R003.json"
+      ],
+      "Name": "R003",
+      "Description": "Debug Room"
+    },
+    {
+      "RoomKey": "r004",
+      "RoomId": "0004",
+      "RoomJsonFiles": [
+        "R004.json"
+      ],
+      "Name": "R004",
+      "Description": "Debug Room"
+    },
+    {
+      "RoomKey": "r015",
+      "RoomId": "0015",
+      "RoomJsonFiles": [
+        "R015.json"
+      ],
+      "Name": "R015",
+      "Description": "Doesn't Work"
+    },
+    {
+      "RoomKey": "r100",
+      "RoomId": "0100",
+      "RoomJsonFiles": [
+        "R100.json"
+      ],
+      "Name": "R100",
+      "Description": "Where You First Start At the Old House ( Where You Meet The First Ganado)"
+    },
+    {
+      "RoomKey": "r101",
+      "RoomId": "0101",
+      "RoomJsonFiles": [
+        "R101.json"
+      ],
+      "Name": "R101",
+      "Description": "The Main Village"
+    },
+    {
+      "RoomKey": "r102",
+      "RoomId": "0102",
+      "RoomJsonFiles": [
+        "R102.json"
+      ],
+      "Name": "R102",
+      "Description": "The Underground Area (Where You Meet The Second Merchant)"
+    },
+    {
+      "RoomKey": "r103",
+      "RoomId": "0103",
+      "RoomJsonFiles": [
+        "R103.json"
+      ],
+      "Name": "R103",
+      "Description": "The Farm (Third Area In The Game)"
+    },
+    {
+      "RoomKey": "r104",
+      "RoomId": "0104",
+      "RoomJsonFiles": [
+        "R104.json"
+      ],
+      "Name": "R104",
+      "Description": "The Area You Wake Up In With Luis"
+    },
+    {
+      "RoomKey": "r105",
+      "RoomId": "0105",
+      "RoomJsonFiles": [
+        "R105.json"
+      ],
+      "Name": "R105",
+      "Description": "The Chief's House"
+    },
+    {
+      "RoomKey": "r106",
+      "RoomId": "0106",
+      "RoomJsonFiles": [
+        "R106.json"
+      ],
+      "Name": "R106",
+      "Description": "The Road To The Old House (The Beginning Area Of Where You Find Luis)"
+    },
+    {
+      "RoomKey": "r107",
+      "RoomId": "0107",
+      "RoomJsonFiles": [
+        "R107.json"
+      ],
+      "Name": "R107",
+      "Description": "The Area After Using The Two Hexagon Pieces"
+    },
+    {
+      "RoomKey": "r108",
+      "RoomId": "0108",
+      "RoomJsonFiles": [
+        "R108.json"
+      ],
+      "Name": "R108",
+      "Description": "The Graveyard (Still Day)"
+    },
+    {
+      "RoomKey": "r109",
+      "RoomId": "0109",
+      "RoomJsonFiles": [
+        "R109.json"
+      ],
+      "Name": "R109",
+      "Description": "The El Gigante area (Still Day)"
+    },
+    {
+      "RoomKey": "r10a",
+      "RoomId": "010A",
+      "RoomJsonFiles": [
+        "R10a.json"
+      ],
+      "Name": "R10A",
+      "Description": "The swamp (Place past El gigante area Second Place Where You Run From Boulder)"
+    },
+    {
+      "RoomKey": "r10b",
+      "RoomId": "010B",
+      "RoomJsonFiles": [
+        "R10b.json"
+      ],
+      "Name": "R10B",
+      "Description": "Del Lago area ( Where You Fight The Big Fish Zombie Shark Thing)"
+    },
+    {
+      "RoomKey": "r10c",
+      "RoomId": "010C",
+      "RoomJsonFiles": [
+        "R10c.json"
+      ],
+      "Name": "R10C",
+      "Description": "Area Past Del Lago (night time Where You Start After Killing Del Lago)"
+    },
+    {
+      "RoomKey": "r10d",
+      "RoomId": "010D",
+      "RoomJsonFiles": [
+        "R10d.json"
+      ],
+      "Name": "R10D",
+      "Description": "Merchant place in the cave in the Del Lago area"
+    },
+    {
+      "RoomKey": "r10e",
+      "RoomId": "010E",
+      "RoomJsonFiles": [
+        "R10e.json"
+      ],
+      "Name": "R10E",
+      "Description": "The save Room in the El Gig area"
+    },
+    {
+      "RoomKey": "r10f",
+      "RoomId": "010F",
+      "RoomJsonFiles": [
+        "R10f.json"
+      ],
+      "Name": "R10F",
+      "Description": "The lifts (near the end of the village)"
+    },
+    {
+      "RoomKey": "r111",
+      "RoomId": "0111",
+      "RoomJsonFiles": [
+        "R111.json"
+      ],
+      "Name": "R111",
+      "Description": "The Main Village (night time)"
+    },
+    {
+      "RoomKey": "r112",
+      "RoomId": "0112",
+      "RoomJsonFiles": [
+        "R112.json"
+      ],
+      "Name": "R112",
+      "Description": "The underground area (night time)"
+    },
+    {
+      "RoomKey": "r113",
+      "RoomId": "0113",
+      "RoomJsonFiles": [
+        "R113.json"
+      ],
+      "Name": "R113",
+      "Description": "The farm past the main village (night time)"
+    },
+    {
+      "RoomKey": "r117",
+      "RoomId": "0117",
+      "RoomJsonFiles": [
+        "R117.json"
+      ],
+      "Name": "R117",
+      "Description": "The Church"
+    },
+    {
+      "RoomKey": "r118",
+      "RoomId": "0118",
+      "RoomJsonFiles": [
+        "R118.json"
+      ],
+      "Name": "R118",
+      "Description": "The Graveyard (night time)"
+    },
+    {
+      "RoomKey": "r119",
+      "RoomId": "0119",
+      "RoomJsonFiles": [
+        "R119.json"
+      ],
+      "Name": "R119",
+      "Description": "El Gigante Area (night time)"
+    },
+    {
+      "RoomKey": "r11a",
+      "RoomId": "011A",
+      "RoomJsonFiles": [
+        "R11a.json"
+      ],
+      "Name": "R11A",
+      "Description": "The Swamp (night time)"
+    },
+    {
+      "RoomKey": "r11b",
+      "RoomId": "011B",
+      "RoomJsonFiles": [
+        "R11b.json"
+      ],
+      "Name": "R11B",
+      "Description": "Del Lago area (night time)"
+    },
+    {
+      "RoomKey": "r11c",
+      "RoomId": "011C",
+      "RoomJsonFiles": [
+        "R11c.json"
+      ],
+      "Name": "R11C",
+      "Description": "Cabin area (Luis and Leon defend the cabin)"
+    },
+    {
+      "RoomKey": "r11d",
+      "RoomId": "011D",
+      "RoomJsonFiles": [
+        "R11d.json"
+      ],
+      "Name": "R11D",
+      "Description": "Split road, Camp (Bella sisters are here)"
+    },
+    {
+      "RoomKey": "r11e",
+      "RoomId": "011E",
+      "RoomJsonFiles": [
+        "R11e.json"
+      ],
+      "Name": "R11E",
+      "Description": "Split road, long road ( Second Encounter With El Gigante)"
+    },
+    {
+      "RoomKey": "r11f",
+      "RoomId": "011F",
+      "RoomJsonFiles": [
+        "R11f.json"
+      ],
+      "Name": "R11F",
+      "Description": "Shed (Mendez boss fight)"
+    },
+    {
+      "RoomKey": "r120",
+      "RoomId": "0120",
+      "RoomJsonFiles": [
+        "R120.json"
+      ],
+      "Name": "R120",
+      "Description": "Unused Room"
+    },
+    {
+      "RoomKey": "r200",
+      "RoomId": "0200",
+      "RoomJsonFiles": [
+        "R200.json"
+      ],
+      "Name": "R200",
+      "Description": "Village to Castle Road (Cutscene, Escaping to the castle)"
+    },
+    {
+      "RoomKey": "r201",
+      "RoomId": "0201",
+      "RoomJsonFiles": [
+        "R201.json"
+      ],
+      "Name": "R201",
+      "Description": "Main Castle Entrance (Cutscene, Salazar's introduction)"
+    },
+    {
+      "RoomKey": "r202",
+      "RoomId": "0202",
+      "RoomJsonFiles": [
+        "R202.json"
+      ],
+      "Name": "R202",
+      "Description": "Castle Catapult road"
+    },
+    {
+      "RoomKey": "r203",
+      "RoomId": "0203",
+      "RoomJsonFiles": [
+        "R203.json"
+      ],
+      "Name": "R203",
+      "Description": "Castle Front Door (Cutscene, Luis forgets the drug) (Ashley is spawned instantly here)"
+    },
+    {
+      "RoomKey": "r204",
+      "RoomId": "0204",
+      "RoomJsonFiles": [
+        "R204.json"
+      ],
+      "Name": "R204",
+      "Description": "Ceremonial Chamber (Cutscene, Ashley gets kidnapped behind wall) (end of chapter 3-1)"
+    },
+    {
+      "RoomKey": "r205",
+      "RoomId": "0205",
+      "RoomJsonFiles": [
+        "R205.json"
+      ],
+      "Name": "R205",
+      "Description": "Novistador Sewers"
+    },
+    {
+      "RoomKey": "r206",
+      "RoomId": "0206",
+      "RoomJsonFiles": [
+        "R206.json"
+      ],
+      "Name": "R206",
+      "Description": "Luis' death area (Cutscene at start, Luis gets wang-paled) (end of chapter 3-3)"
+    },
+    {
+      "RoomKey": "r207",
+      "RoomId": "0207",
+      "RoomJsonFiles": [
+        "R207.json"
+      ],
+      "Name": "R207",
+      "Description": "Platinum and Gold Sword Room (radio call at start)"
+    },
+    {
+      "RoomKey": "r208",
+      "RoomId": "0208",
+      "RoomJsonFiles": [
+        "R208.json"
+      ],
+      "Name": "R208",
+      "Description": "Large room with enemies (protect Ashley while she uses the cranks)"
+    },
+    {
+      "RoomKey": "r209",
+      "RoomId": "0209",
+      "RoomJsonFiles": [
+        "R209.json"
+      ],
+      "Name": "R209",
+      "Description": "Machine Gun Room (Red Zealot runs away to a machine gun) (Later, zealots with rocket launchers hide behind a painting)"
+    },
+    {
+      "RoomKey": "r20a",
+      "RoomId": "020A",
+      "RoomJsonFiles": [
+        "R20a.json"
+      ],
+      "Name": "R20A",
+      "Description": "Outdoor area (Free Broken Butterfly)"
+    },
+    {
+      "RoomKey": "r20b",
+      "RoomId": "020B",
+      "RoomJsonFiles": [
+        "R20b.json"
+      ],
+      "Name": "R20B",
+      "Description": "Garden Maze"
+    },
+    {
+      "RoomKey": "r20c",
+      "RoomId": "020C",
+      "RoomJsonFiles": [
+        "R20c.json"
+      ],
+      "Name": "R20C",
+      "Description": "Dining Room (shoot the bottle in the painting)"
+    },
+    {
+      "RoomKey": "r20d",
+      "RoomId": "020D",
+      "RoomJsonFiles": [
+        "R20d.json"
+      ],
+      "Name": "R20D",
+      "Description": "Ashley Area 1 (crawl under tables)"
+    },
+    {
+      "RoomKey": "r20e",
+      "RoomId": "020E",
+      "RoomJsonFiles": [
+        "R20e.json"
+      ],
+      "Name": "R20E",
+      "Description": "Ashley Area 2 (knights and picture puzzle)"
+    },
+    {
+      "RoomKey": "r20f",
+      "RoomId": "020F",
+      "RoomJsonFiles": [
+        "R20f.json"
+      ],
+      "Name": "R20F",
+      "Description": "Lifting Bridge room"
+    },
+    {
+      "RoomKey": "r210",
+      "RoomId": "0210",
+      "RoomJsonFiles": [
+        "R210.json"
+      ],
+      "Name": "R210",
+      "Description": "Dragon room entrance (Leon tells Ashley to wait)"
+    },
+    {
+      "RoomKey": "r211",
+      "RoomId": "0211",
+      "RoomJsonFiles": [
+        "R211.json"
+      ],
+      "Name": "R211",
+      "Description": "Grail offering Room"
+    },
+    {
+      "RoomKey": "r212",
+      "RoomId": "0212",
+      "RoomJsonFiles": [
+        "R212.json"
+      ],
+      "Name": "R212",
+      "Description": "Queens Grail room (digger breaks through wall)"
+    },
+    {
+      "RoomKey": "r213",
+      "RoomId": "0213",
+      "RoomJsonFiles": [
+        "R213.json"
+      ],
+      "Name": "R213",
+      "Description": "Novistador Hive (Cutscene, Ashley gets carried away by Novistadors)"
+    },
+    {
+      "RoomKey": "r214",
+      "RoomId": "0214",
+      "RoomJsonFiles": [
+        "R214.json"
+      ],
+      "Name": "R214",
+      "Description": "Rotating Bridge outside clock tower"
+    },
+    {
+      "RoomKey": "r216",
+      "RoomId": "0216",
+      "RoomJsonFiles": [
+        "R216.json"
+      ],
+      "Name": "R216",
+      "Description": "Kings grail room (knights appear)"
+    },
+    {
+      "RoomKey": "r217",
+      "RoomId": "0217",
+      "RoomJsonFiles": [
+        "R217.json"
+      ],
+      "Name": "R217",
+      "Description": "Clock Tower (crates block the gears)"
+    },
+    {
+      "RoomKey": "r218",
+      "RoomId": "0218",
+      "RoomJsonFiles": [
+        "R218.json"
+      ],
+      "Name": "R218",
+      "Description": "Tower (before Leon is sent down the pit) (two Garradors here)"
+    },
+    {
+      "RoomKey": "r219",
+      "RoomId": "0219",
+      "RoomJsonFiles": [
+        "R219.json"
+      ],
+      "Name": "R219",
+      "Description": "Transport Cart"
+    },
+    {
+      "RoomKey": "r21a",
+      "RoomId": "021A",
+      "RoomJsonFiles": [
+        "R21a.json"
+      ],
+      "Name": "R21A",
+      "Description": "Underground Mines"
+    },
+    {
+      "RoomKey": "r21b",
+      "RoomId": "021B",
+      "RoomJsonFiles": [
+        "R21b.json"
+      ],
+      "Name": "R21B",
+      "Description": "Mines (Mine cart ride)"
+    },
+    {
+      "RoomKey": "r21d",
+      "RoomId": "021D",
+      "RoomJsonFiles": [
+        "R21d.json"
+      ],
+      "Name": "R21D",
+      "Description": "Novistador Cave"
+    },
+    {
+      "RoomKey": "r220",
+      "RoomId": "0220",
+      "RoomJsonFiles": [
+        "R220.json"
+      ],
+      "Name": "R220",
+      "Description": "Save point after Verdugo"
+    },
+    {
+      "RoomKey": "r221",
+      "RoomId": "0221",
+      "RoomJsonFiles": [
+        "R221.json"
+      ],
+      "Name": "R221",
+      "Description": "Verdugo Area"
+    },
+    {
+      "RoomKey": "r222",
+      "RoomId": "0222",
+      "RoomJsonFiles": [
+        "R222.json"
+      ],
+      "Name": "R222",
+      "Description": "Dragon room"
+    },
+    {
+      "RoomKey": "r223",
+      "RoomId": "0223",
+      "RoomJsonFiles": [
+        "R223.json"
+      ],
+      "Name": "R223",
+      "Description": "Mines (before two El gig area)"
+    },
+    {
+      "RoomKey": "r224",
+      "RoomId": "0224",
+      "RoomJsonFiles": [
+        "R224.json"
+      ],
+      "Name": "R224",
+      "Description": "Furnace (two el gig area)"
+    },
+    {
+      "RoomKey": "r225",
+      "RoomId": "0225",
+      "RoomJsonFiles": [
+        "R225.json"
+      ],
+      "Name": "R225",
+      "Description": "Outdoor area (offering to the lion) (after Novistador cave)"
+    },
+    {
+      "RoomKey": "r226",
+      "RoomId": "0226",
+      "RoomJsonFiles": [
+        "R226.json"
+      ],
+      "Name": "R226",
+      "Description": "Giant Statue Room"
+    },
+    {
+      "RoomKey": "r227",
+      "RoomId": "0227",
+      "RoomJsonFiles": [
+        "R227.json"
+      ],
+      "Name": "R227",
+      "Description": "Tower of death (cutscene, Leon impales Salazar's hand)"
+    },
+    {
+      "RoomKey": "r228",
+      "RoomId": "0228",
+      "RoomJsonFiles": [
+        "R228.json"
+      ],
+      "Name": "R228",
+      "Description": "Salazar Boss room"
+    },
+    {
+      "RoomKey": "r229",
+      "RoomId": "0229",
+      "RoomJsonFiles": [
+        "R229.json"
+      ],
+      "Name": "R229",
+      "Description": "Below pit (after Salazar sends Leon down the pit) (before Verdugo room)"
+    },
+    {
+      "RoomKey": "r22a",
+      "RoomId": "022A",
+      "RoomJsonFiles": [
+        "R22a.json"
+      ],
+      "Name": "R22A",
+      "Description": "Final area (Ada waits for Leon)"
+    },
+    {
+      "RoomKey": "r22c",
+      "RoomId": "022C",
+      "RoomJsonFiles": [
+        "R22c.json"
+      ],
+      "Name": "R22C",
+      "Description": "Target practice area"
+    },
+    {
+      "RoomKey": "r300",
+      "RoomId": "0300",
+      "RoomJsonFiles": [
+        "R300.json"
+      ],
+      "Name": "R300",
+      "Description": "First island place (meet the First JJ)"
+    },
+    {
+      "RoomKey": "r301",
+      "RoomId": "0301",
+      "RoomJsonFiles": [
+        "R301.json"
+      ],
+      "Name": "R301",
+      "Description": "The army place over the other one (where you meet rocket launching soldiers)"
+    },
+    {
+      "RoomKey": "r303",
+      "RoomId": "0303",
+      "RoomJsonFiles": [
+        "R303.json"
+      ],
+      "Name": "R303",
+      "Description": "The the place in (where is a creepy soldier & the guy in fire)"
+    },
+    {
+      "RoomKey": "r304",
+      "RoomId": "0304",
+      "RoomJsonFiles": [
+        "R304.json"
+      ],
+      "Name": "R304",
+      "Description": "Where you meet the first armored ganado and ashley in TV"
+    },
+    {
+      "RoomKey": "r305",
+      "RoomId": "0305",
+      "RoomJsonFiles": [
+        "R305.json"
+      ],
+      "Name": "R305",
+      "Description": "The guys were throwing dynamite and arrows from a locked door"
+    },
+    {
+      "RoomKey": "r306",
+      "RoomId": "0306",
+      "RoomJsonFiles": [
+        "R306.json"
+      ],
+      "Name": "R306",
+      "Description": "Central room (between first regenerator, cold room, and trash room)"
+    },
+    {
+      "RoomKey": "r307",
+      "RoomId": "0307",
+      "RoomJsonFiles": [
+        "R307.json"
+      ],
+      "Name": "R307",
+      "Description": "Labo room (meet the first regenerator)"
+    },
+    {
+      "RoomKey": "r308",
+      "RoomId": "0308",
+      "RoomJsonFiles": [
+        "R308.json"
+      ],
+      "Name": "R308",
+      "Description": "Cold room (infrared scope & regenerator)"
+    },
+    {
+      "RoomKey": "r309",
+      "RoomId": "0309",
+      "RoomJsonFiles": [
+        "R309.json"
+      ],
+      "Name": "R309",
+      "Description": "The other labo (meet the first iron maiden with key card)"
+    },
+    {
+      "RoomKey": "r30a",
+      "RoomId": "030A",
+      "RoomJsonFiles": [
+        "R30a.json"
+      ],
+      "Name": "R30A",
+      "Description": "The communication sender, final room in assignment ada"
+    },
+    {
+      "RoomKey": "r30b",
+      "RoomId": "030B",
+      "RoomJsonFiles": [
+        "R30b.json"
+      ],
+      "Name": "R30B",
+      "Description": "Trash room ( with the big grab hand) (where leon and ashley jumps down)"
+    },
+    {
+      "RoomKey": "r30c",
+      "RoomId": "030C",
+      "RoomJsonFiles": [
+        "R30c.json"
+      ],
+      "Name": "R30C",
+      "Description": "The room where ashley is, she and 2 big armored guys"
+    },
+    {
+      "RoomKey": "r30d",
+      "RoomId": "030D",
+      "RoomJsonFiles": [
+        "R30d.json"
+      ],
+      "Name": "R30D",
+      "Description": "The long way, before the truck (many locked doors & 2 regenerators)"
+    },
+    {
+      "RoomKey": "r30e",
+      "RoomId": "030E",
+      "RoomJsonFiles": [
+        "R30e.json"
+      ],
+      "Name": "R30E",
+      "Description": "The room after ashleys jail"
+    },
+    {
+      "RoomKey": "r30f",
+      "RoomId": "030F",
+      "RoomJsonFiles": [
+        "R30f.json"
+      ],
+      "Name": "R30F",
+      "Description": "The truck room (first)"
+    },
+    {
+      "RoomKey": "r310",
+      "RoomId": "0310",
+      "RoomJsonFiles": [
+        "R310.json"
+      ],
+      "Name": "R310",
+      "Description": "Trash, down, you meet here 2 iron maidens"
+    },
+    {
+      "RoomKey": "r311",
+      "RoomId": "0311",
+      "RoomJsonFiles": [
+        "R311.json"
+      ],
+      "Name": "R311",
+      "Description": "The room after 2 irons maiden, where is a big ball, active it to smash a wall for the door"
+    },
+    {
+      "RoomKey": "r312",
+      "RoomId": "0312",
+      "RoomJsonFiles": [
+        "R312.json"
+      ],
+      "Name": "R312",
+      "Description": "Little merchant room, the little room behind the big truck room door"
+    },
+    {
+      "RoomKey": "r315",
+      "RoomId": "0315",
+      "RoomJsonFiles": [
+        "R315.json"
+      ],
+      "Name": "R315",
+      "Description": "You waked up in the room after the truck"
+    },
+    {
+      "RoomKey": "r316",
+      "RoomId": "0316",
+      "RoomJsonFiles": [
+        "R316.json"
+      ],
+      "Name": "R316",
+      "Description": "The room where saddler steals ashley, after seconds you go the room behind where merchant is"
+    },
+    {
+      "RoomKey": "r317",
+      "RoomId": "0317",
+      "RoomJsonFiles": [
+        "R317.json"
+      ],
+      "Name": "R317",
+      "Description": "Leon vs. krauser knife battle room"
+    },
+    {
+      "RoomKey": "r318",
+      "RoomId": "0318",
+      "RoomJsonFiles": [
+        "R318.json"
+      ],
+      "Name": "R318",
+      "Description": "Laser room"
+    },
+    {
+      "RoomKey": "r31a",
+      "RoomId": "031A",
+      "RoomJsonFiles": [
+        "R31a.json"
+      ],
+      "Name": "R31A",
+      "Description": "The cave before, the cave room before u3 where merchant is"
+    },
+    {
+      "RoomKey": "r31b",
+      "RoomId": "031B",
+      "RoomJsonFiles": [
+        "R31b.json"
+      ],
+      "Name": "R31B",
+      "Description": "U3(it) area"
+    },
+    {
+      "RoomKey": "r31c",
+      "RoomId": "031C",
+      "RoomJsonFiles": [
+        "R31c.json"
+      ],
+      "Name": "R31C",
+      "Description": "Krauser area"
+    },
+    {
+      "RoomKey": "r31d",
+      "RoomId": "031D",
+      "RoomJsonFiles": [
+        "R31d.json"
+      ],
+      "Name": "R31D",
+      "Description": "Area after U3, and before krauser, the place where some soldiers are camping"
+    },
+    {
+      "RoomKey": "r320",
+      "RoomId": "0320",
+      "RoomJsonFiles": [
+        "R320.json"
+      ],
+      "Name": "R320",
+      "Description": "Big battle area (the place after krauser area)"
+    },
+    {
+      "RoomKey": "r321",
+      "RoomId": "0321",
+      "RoomJsonFiles": [
+        "R321.json"
+      ],
+      "Name": "R321",
+      "Description": "The room after big battle are, the place where mike get killed"
+    },
+    {
+      "RoomKey": "r325",
+      "RoomId": "0325",
+      "RoomJsonFiles": [
+        "R325.json"
+      ],
+      "Name": "R325",
+      "Description": "The place after r321, where Leon tries to kill ada"
+    },
+    {
+      "RoomKey": "r326",
+      "RoomId": "0326",
+      "RoomJsonFiles": [
+        "R326.json"
+      ],
+      "Name": "R326",
+      "Description": "Where the thing in the trash is, and the blind regenerator"
+    },
+    {
+      "RoomKey": "r327",
+      "RoomId": "0327",
+      "RoomJsonFiles": [
+        "R327.json"
+      ],
+      "Name": "R327",
+      "Description": "The room after r326, where is the last big fight with ganados, meet the 3rd JJ"
+    },
+    {
+      "RoomKey": "r329",
+      "RoomId": "0329",
+      "RoomJsonFiles": [
+        "R329.json"
+      ],
+      "Name": "R329",
+      "Description": "(where ada fights saddler room) getting ashley away with (cutscene)"
+    },
+    {
+      "RoomKey": "r330",
+      "RoomId": "0330",
+      "RoomJsonFiles": [
+        "R330.json"
+      ],
+      "Name": "R330",
+      "Description": "The laser operation room, (Where You Get Rid Of The Parasites )"
+    },
+    {
+      "RoomKey": "r331",
+      "RoomId": "0331",
+      "RoomJsonFiles": [
+        "R331.json"
+      ],
+      "Name": "R331",
+      "Description": "The Area Before big saddler battle ( The Final Merchant Dx)"
+    },
+    {
+      "RoomKey": "r332",
+      "RoomId": "0332",
+      "RoomJsonFiles": [
+        "R332.json"
+      ],
+      "Name": "R332",
+      "Description": "Saddler area"
+    },
+    {
+      "RoomKey": "r333",
+      "RoomId": "0333",
+      "RoomJsonFiles": [
+        "R333.json"
+      ],
+      "Name": "R333",
+      "Description": "Jet Ski Area ( Last Place In The Game)"
+    },
+    {
+      "RoomKey": "r334",
+      "RoomId": "0334",
+      "RoomJsonFiles": [
+        "R334.json"
+      ],
+      "Name": "R334",
+      "Description": "The second half of the journey on the tractor"
+    },
+    {
+      "RoomKey": "r400",
+      "RoomId": "0400",
+      "RoomJsonFiles": [
+        "R400.json"
+      ],
+      "Name": "R400",
+      "Description": "Village (Mercenaries)"
+    },
+    {
+      "RoomKey": "r402",
+      "RoomId": "0402",
+      "RoomJsonFiles": [
+        "R402.json"
+      ],
+      "Name": "R402",
+      "Description": "Castle (Mercenaries)"
+    },
+    {
+      "RoomKey": "r403",
+      "RoomId": "0403",
+      "RoomJsonFiles": [
+        "R403.json"
+      ],
+      "Name": "R403",
+      "Description": "Base (Mercenaries)"
+    },
+    {
+      "RoomKey": "r404",
+      "RoomId": "0404",
+      "RoomJsonFiles": [
+        "R404.json"
+      ],
+      "Name": "R404",
+      "Description": "Water World (Mercenaries)"
+    },
+    {
+      "RoomKey": "r406",
+      "RoomId": "0406",
+      "RoomJsonFiles": [
+        "R406.json"
+      ],
+      "Name": "R406",
+      "Description": "The army place over the other one (where you meet rocket launching soldiers) [Assigment Ada]"
+    },
+    {
+      "RoomKey": "r40a",
+      "RoomId": "040A",
+      "RoomJsonFiles": [
+        "R40a.json"
+      ],
+      "Name": "R40A",
+      "Description": "Central room (between first regenerator, cold room, and trash room) [Assigment Ada]"
+    },
+    {
+      "RoomKey": "r40b",
+      "RoomId": "040B",
+      "RoomJsonFiles": [
+        "R40b.json"
+      ],
+      "Name": "R40B",
+      "Description": "Labo room (meet the first regenerator) [Assigment Ada]"
+    },
+    {
+      "RoomKey": "r40c",
+      "RoomId": "040C",
+      "RoomJsonFiles": [
+        "R40c.json"
+      ],
+      "Name": "R40C",
+      "Description": "Cold room (infrared scope & regenerator) [Assigment Ada]"
+    },
+    {
+      "RoomKey": "r40d",
+      "RoomId": "040D",
+      "RoomJsonFiles": [
+        "R40d.json"
+      ],
+      "Name": "R40D",
+      "Description": "The other labo (meet the first iron maiden with key card) [Assigment Ada]"
+    },
+    {
+      "RoomKey": "r410",
+      "RoomId": "0410",
+      "RoomJsonFiles": [
+        "R410.json"
+      ],
+      "Name": "R410",
+      "Description": "The room where ashley is, she and 2 big armored guys [Assigment Ada]"
+    },
+    {
+      "RoomKey": "r411",
+      "RoomId": "0411",
+      "RoomJsonFiles": [
+        "R411.json"
+      ],
+      "Name": "R411",
+      "Description": "The room after ashleys jail [Assigment Ada]"
+    },
+    {
+      "RoomKey": "r500",
+      "RoomId": "0500",
+      "RoomJsonFiles": [
+        "R500.json"
+      ],
+      "Name": "R500",
+      "Description": "Separate Ways - First Stage (Main Village)"
+    },
+    {
+      "RoomKey": "r501",
+      "RoomId": "0501",
+      "RoomJsonFiles": [
+        "R501.json"
+      ],
+      "Name": "R501",
+      "Description": "Dungeon that Ada enters when she takes the key from the roof [Separate Ways]"
+    },
+    {
+      "RoomKey": "r502",
+      "RoomId": "0502",
+      "RoomJsonFiles": [
+        "R502.json"
+      ],
+      "Name": "R502",
+      "Description": "Cemetery [Separate Ways]"
+    },
+    {
+      "RoomKey": "r503",
+      "RoomId": "0503",
+      "RoomJsonFiles": [
+        "R503.json"
+      ],
+      "Name": "R503",
+      "Description": "Church, end of the first mission [Separate Ways]"
+    },
+    {
+      "RoomKey": "r505",
+      "RoomId": "0505",
+      "RoomJsonFiles": [
+        "R505.json"
+      ],
+      "Name": "R505",
+      "Description": "Farm [Separate Ways]"
+    },
+    {
+      "RoomKey": "r506",
+      "RoomId": "0506",
+      "RoomJsonFiles": [
+        "R506.json"
+      ],
+      "Name": "R506",
+      "Description": "House of Mendez [Separate Ways]"
+    },
+    {
+      "RoomKey": "r507",
+      "RoomId": "0507",
+      "RoomJsonFiles": [
+        "R507.json"
+      ],
+      "Name": "R507",
+      "Description": "Road to the old house, Leon ran away from the cobblestone before [Separate Ways]"
+    },
+    {
+      "RoomKey": "r508",
+      "RoomId": "0508",
+      "RoomJsonFiles": [
+        "R508.json"
+      ],
+      "Name": "R508",
+      "Description": "Funiculars, need the key that hangs around the neck of the Chainsaw Maniac [Separate Ways]"
+    },
+    {
+      "RoomKey": "r509",
+      "RoomId": "0509",
+      "RoomJsonFiles": [
+        "R509.json"
+      ],
+      "Name": "R509",
+      "Description": "The house that surrounded the collective farm, trying to kill Leon and Lewis (end of the second mission) [Separate Ways]"
+    },
+    {
+      "RoomKey": "r50a",
+      "RoomId": "050A",
+      "RoomJsonFiles": [
+        "R50a.json"
+      ],
+      "Name": "R50A",
+      "Description": "Canyon, then El Gigante appears [Separate Ways]"
+    },
+    {
+      "RoomKey": "r50b",
+      "RoomId": "050B",
+      "RoomJsonFiles": [
+        "R50b.json"
+      ],
+      "Name": "R50B",
+      "Description": "The shed where the Chainsaw Maniac sits [Separate Ways]"
+    },
+    {
+      "RoomKey": "r50d",
+      "RoomId": "050D",
+      "RoomJsonFiles": [
+        "R50d.json"
+      ],
+      "Name": "R50D",
+      "Description": "Street where the hourglass was in the box [Separate Ways]"
+    },
+    {
+      "RoomKey": "r50e",
+      "RoomId": "050E",
+      "RoomJsonFiles": [
+        "R50e.json"
+      ],
+      "Name": "R50E",
+      "Description": "Green maze where Leon missed the dogs [Separate Ways]"
+    },
+    {
+      "RoomKey": "r50f",
+      "RoomId": "050F",
+      "RoomJsonFiles": [
+        "R50f.json"
+      ],
+      "Name": "R50F",
+      "Description": "Canteen [Separate Ways]"
+    },
+    {
+      "RoomKey": "r510",
+      "RoomId": "0510",
+      "RoomJsonFiles": [
+        "R510.json"
+      ],
+      "Name": "R510",
+      "Description": "Place where Leon with a TMP behind bars shoots monks [Separate Ways]"
+    },
+    {
+      "RoomKey": "r512",
+      "RoomId": "0512",
+      "RoomJsonFiles": [
+        "R512.json"
+      ],
+      "Name": "R512",
+      "Description": "The track where the tractor crashed with Leon and Ashley [Separate Ways]"
+    },
+    {
+      "RoomKey": "r513",
+      "RoomId": "0513",
+      "RoomJsonFiles": [
+        "R513.json"
+      ],
+      "Name": "R513",
+      "Description": "Ship [Separate Ways]"
+    },
+    {
+      "RoomKey": "r514",
+      "RoomId": "0514",
+      "RoomJsonFiles": [
+        "R514.json"
+      ],
+      "Name": "R514",
+      "Description": "Place after the ship [Separate Ways]"
+    },
+    {
+      "RoomKey": "r515",
+      "RoomId": "0515",
+      "RoomJsonFiles": [
+        "R515.json"
+      ],
+      "Name": "R515",
+      "Description": "Where Leon and Ashley ended up after the tractor accident [Separate Ways]"
+    },
+    {
+      "RoomKey": "r516",
+      "RoomId": "0516",
+      "RoomJsonFiles": [
+        "R516.json"
+      ],
+      "Name": "R516",
+      "Description": "Hall where Saddler took Ashley away [Separate Ways]"
+    },
+    {
+      "RoomKey": "r518",
+      "RoomId": "0518",
+      "RoomJsonFiles": [
+        "R518.json"
+      ],
+      "Name": "R518",
+      "Description": "Base where Leon and Mike kill soldiers [Separate Ways]"
+    },
+    {
+      "RoomKey": "r51b",
+      "RoomId": "051B",
+      "RoomJsonFiles": [
+        "R51b.json"
+      ],
+      "Name": "R51B",
+      "Description": "Prison [Separate Ways]"
+    },
+    {
+      "RoomKey": "r51c",
+      "RoomId": "051C",
+      "RoomJsonFiles": [
+        "R51c.json"
+      ],
+      "Name": "R51C",
+      "Description": "Rooftop Krauser Arena. Ada fights him while Leon fights the soldiers below [Separate Ways]"
+    },
+    {
+      "RoomKey": "r51d",
+      "RoomId": "051D",
+      "RoomJsonFiles": [
+        "R51d.json"
+      ],
+      "Name": "R51D",
+      "Description": "Separate Ways Saddler Boss area [Separate Ways]"
+    },
+    {
+      "RoomKey": "r51e",
+      "RoomId": "051E",
+      "RoomJsonFiles": [
+        "R51e.json"
+      ],
+      "Name": "R51E",
+      "Description": "Saddler's Arena, Ada running through the scaffolding for an RPG [Separate Ways]"
+    },
+    {
+      "RoomKey": "r600",
+      "RoomId": "0600",
+      "RoomJsonFiles": [
+        "R600.json"
+      ],
+      "Name": "R600",
+      "Description": "Crash"
+    },
+    {
+      "RoomKey": "r601",
+      "RoomId": "0601",
+      "RoomJsonFiles": [
+        "R601.json"
+      ],
+      "Name": "R601",
+      "Description": "Unknown"
+    },
+    {
+      "RoomKey": "r602",
+      "RoomId": "0602",
+      "RoomJsonFiles": [
+        "R602.json"
+      ],
+      "Name": "R602",
+      "Description": "Unknown"
+    },
+    {
+      "RoomKey": "r603",
+      "RoomId": "0603",
+      "RoomJsonFiles": [
+        "R603.json"
+      ],
+      "Name": "R603",
+      "Description": "Unknown"
+    },
+    {
+      "RoomKey": "r604",
+      "RoomId": "0604",
+      "RoomJsonFiles": [
+        "R604.json"
+      ],
+      "Name": "R604",
+      "Description": "Unknown"
+    },
+    {
+      "RoomKey": "r605",
+      "RoomId": "0605",
+      "RoomJsonFiles": [
+        "R605.json"
+      ],
+      "Name": "R605",
+      "Description": "Unknown"
+    },
+    {
+      "RoomKey": "r606",
+      "RoomId": "0606",
+      "RoomJsonFiles": [
+        "R606.json"
+      ],
+      "Name": "R606",
+      "Description": "Unknown"
+    },
+    {
+      "RoomKey": "r607",
+      "RoomId": "0607",
+      "RoomJsonFiles": [
+        "R607.json"
+      ],
+      "Name": "R607",
+      "Description": "Unknown"
+    },
+    {
+      "RoomKey": "r608",
+      "RoomId": "0608",
+      "RoomJsonFiles": [
+        "R608.json"
+      ],
+      "Name": "R608",
+      "Description": "Unknown"
+    },
+    {
+      "RoomKey": "r609",
+      "RoomId": "0609",
+      "RoomJsonFiles": [
+        "R609.json"
+      ],
+      "Name": "R609",
+      "Description": "Unknown"
+    },
+    {
+      "RoomKey": "r60a",
+      "RoomId": "060A",
+      "RoomJsonFiles": [
+        "R60a.json"
+      ],
+      "Name": "R60A",
+      "Description": "Crash"
+    },
+    {
+      "RoomKey": "r60b",
+      "RoomId": "060B",
+      "RoomJsonFiles": [
+        "R60b.json"
+      ],
+      "Name": "R60B",
+      "Description": "Crash"
+    },
+    {
+      "RoomKey": "r60c",
+      "RoomId": "060C",
+      "RoomJsonFiles": [
+        "R60c.json"
+      ],
+      "Name": "R60C",
+      "Description": "Crash"
+    },
+    {
+      "RoomKey": "r60d",
+      "RoomId": "060D",
+      "RoomJsonFiles": [
+        "R60d.json"
+      ],
+      "Name": "R60D",
+      "Description": "Unknown"
+    },
+    {
+      "RoomKey": "r60e",
+      "RoomId": "060E",
+      "RoomJsonFiles": [
+        "R60e.json"
+      ],
+      "Name": "R60E",
+      "Description": "Unknown"
+    },
+    {
+      "RoomKey": "r60f",
+      "RoomId": "060F",
+      "RoomJsonFiles": [
+        "R60f.json"
+      ],
+      "Name": "R60F",
+      "Description": "Unknown"
+    },
+    {
+      "RoomKey": "r61a",
+      "RoomId": "061A",
+      "RoomJsonFiles": [
+        "R61a.json"
+      ],
+      "Name": "R61A",
+      "Description": "Unknown"
+    },
+    {
+      "RoomKey": "r700",
+      "RoomId": "0700",
+      "RoomJsonFiles": [
+        "R700.json"
+      ],
+      "Name": "R700",
+      "Description": "Does Not Work"
+    },
+    {
+      "RoomKey": "r701",
+      "RoomId": "0701",
+      "RoomJsonFiles": [
+        "R701.json"
+      ],
+      "Name": "R701",
+      "Description": "Does Not Work"
+    },
+    {
+      "RoomKey": "r702",
+      "RoomId": "0702",
+      "RoomJsonFiles": [
+        "R702.json"
+      ],
+      "Name": "R702",
+      "Description": "Does Not Work"
+    },
+    {
+      "RoomKey": "r703",
+      "RoomId": "0703",
+      "RoomJsonFiles": [
+        "R703.json"
+      ],
+      "Name": "R703",
+      "Description": "Does Not Work"
+    }
+  ]
+}

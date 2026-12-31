@@ -1,0 +1,27 @@
+{
+  "ObjectModel": {
+    "_comment": "Don Esteban 4503",
+    "PathKey": "enemiesmodels",
+    "Type": "UHD",
+    "PackPathKey": "enemiesimagepack",
+    "PackFolder": "",
+    "UhdModelList": [
+      {
+        "UhdBinFile": "em45/em45_444.BIN",
+        "UhdTplFile": "em45/em45_473.TPL"
+      },
+      {
+        "UhdBinFile": "em45/em45_449.BIN",
+        "UhdTplFile": "em45/em45_473.TPL"
+      },
+      {
+        "UhdBinFile": "em45/em45_472.BIN",
+        "UhdTplFile": "em45/em45_473.TPL"
+      },
+      {
+        "UhdBinFile": "em45/em45_474.BIN",
+        "UhdTplFile": "em45/em45_473.TPL"
+      }
+    ]
+  }
+}

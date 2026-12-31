@@ -1,0 +1,27 @@
+{
+  "ObjectModel": {
+    "_comment": "Isabel 440B",
+    "PathKey": "enemiesmodels",
+    "Type": "UHD",
+    "PackPathKey": "enemiesimagepack",
+    "PackFolder": "",
+    "UhdModelList": [
+      {
+        "UhdBinFile": "em44/em44_444.BIN",
+        "UhdTplFile": "em44/em44_454.TPL"
+      },
+      {
+        "UhdBinFile": "em44/em44_449.BIN",
+        "UhdTplFile": "em44/em44_454.TPL"
+      },
+      {
+        "UhdBinFile": "em44/em44_455.BIN",
+        "UhdTplFile": "em44/em44_454.TPL"
+      },
+      {
+        "UhdBinFile": "em44/em44_453.BIN",
+        "UhdTplFile": "em44/em44_454.TPL"
+      }
+    ]
+  }
+}

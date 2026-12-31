@@ -9,7 +9,7 @@ namespace Re4QuadExtremeEditor.src.Class.Enums
     public enum ItemAuraType : byte
     {
         /// <summary>
-        /// 0x0 - No sparkle and no light column (Default)
+        /// 0x0 - Automatic by item type: white/gold, red, green or blue light column (Default)
         /// </summary>
         Aura00 = 0x00,
         /// <summary>
@@ -33,7 +33,7 @@ namespace Re4QuadExtremeEditor.src.Class.Enums
         /// </summary>
         Aura05 = 0x05,
         /// <summary>
-        /// 0x6 - Small Red light column (ammo)
+        /// 0x6 - Automatic by item type (same as 0x0)
         /// </summary>
         Aura06 = 0x06,
         /// <summary>

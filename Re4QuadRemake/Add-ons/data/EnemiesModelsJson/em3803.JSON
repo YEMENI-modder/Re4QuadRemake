@@ -1,0 +1,22 @@
+{
+  "ModelJson": {
+    "Modelkey": "em3803",
+    "EnableBlend": false,
+    "EnableAlphaTest": false,
+    "AlphaValue": 0.0,
+    "PmdList": [
+      {
+        "Key": "em\\em38\\",
+        "Value": "em3803.pmd"
+      }
+    ],
+    "FixPmds": [
+      {
+        "Key": "em3803.pmd",
+        "Rotation": "[0.0,0.0,0.0]",
+        "Position": "[2.80,-40.20,195.80]",
+        "Scale": "[1.0,1.0,1.0]"
+      }
+    ]
+  }
+}

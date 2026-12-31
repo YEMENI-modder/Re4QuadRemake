@@ -111,9 +111,22 @@ namespace Re4QuadExtremeEditor.src.Class.Shaders // from https://github.com/open
         }
 
         // A wrapper function that enables the shader program.
+        // Tracks which shader program is currently bound to the GL context (process-wide,
+        // matches how GL.UseProgram itself is global state). Lets Use()/Start()/SetX all skip
+        // the redundant glUseProgram call when this shader is already active, without needing
+        // to touch each external call site individually.
+        private static int _currentlyBoundProgram = -1;
+
+        private void EnsureBound()
+        {
+            if (_currentlyBoundProgram == Handle) return;
+            GL.UseProgram(Handle);
+            _currentlyBoundProgram = Handle;
+        }
+
         public void Use()
         {
-            GL.UseProgram(Handle);
+            EnsureBound();
         }
 
         // The shader sources provided with this project use hardcoded layout(location)-s. If you want to do it dynamically,
@@ -139,7 +152,7 @@ namespace Re4QuadExtremeEditor.src.Class.Shaders // from https://github.com/open
         /// <param name="data">The data to set</param>
         public void SetInt(string name, int data)
         {
-            GL.UseProgram(Handle);
+            EnsureBound();
             // Some GLSL compilers/drivers optimize away uniforms that aren't reached by every
             // code path (e.g. a bool only read inside an "if"), so they won't be present in
             // _uniformLocations even though the uniform is declared in the shader source.
@@ -157,7 +170,7 @@ namespace Re4QuadExtremeEditor.src.Class.Shaders // from https://github.com/open
         /// <param name="data">The data to set</param>
         public void SetFloat(string name, float data)
         {
-            GL.UseProgram(Handle);
+            EnsureBound();
             // See SetInt: some uniforms get optimized away by the GLSL compiler if unused,
             // so they may not be present in _uniformLocations. No-op instead of throwing.
             if (_uniformLocations.TryGetValue(name, out int location))
@@ -178,7 +191,7 @@ namespace Re4QuadExtremeEditor.src.Class.Shaders // from https://github.com/open
         /// </remarks>
         public void SetMatrix4(string name, Matrix4 data)
         {
-            GL.UseProgram(Handle);
+            EnsureBound();
             if (_uniformLocations.TryGetValue(name, out int location))
             {
                 GL.UniformMatrix4(location, true, ref data);
@@ -192,7 +205,7 @@ namespace Re4QuadExtremeEditor.src.Class.Shaders // from https://github.com/open
         /// <param name="data">The data to set</param>
         public void SetVector3(string name, Vector3 data)
         {
-            GL.UseProgram(Handle);
+            EnsureBound();
             if (_uniformLocations.TryGetValue(name, out int location))
             {
                 GL.Uniform3(location, data);
@@ -206,7 +219,7 @@ namespace Re4QuadExtremeEditor.src.Class.Shaders // from https://github.com/open
         /// <param name="data">The data to set</param>
         public void SetVector4(string name, Vector4 data)
         {
-            GL.UseProgram(Handle);
+            EnsureBound();
             if (_uniformLocations.TryGetValue(name, out int location))
             {
                 GL.Uniform4(location, data);
@@ -221,7 +234,7 @@ namespace Re4QuadExtremeEditor.src.Class.Shaders // from https://github.com/open
         public void Start()
         {
             // equivale a Use();
-            GL.UseProgram(Handle);
+            EnsureBound();
         }
 
     }

@@ -13,6 +13,15 @@ namespace Re4QuadExtremeEditor.src.Class
     /// </summary>
     public static class ImagePackHDLoader
     {
+        // a .lfs is read as if it was unpacked
+        private static Stream Open(string path)
+        {
+            var file = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+            if (!path.EndsWith(".lfs", StringComparison.OrdinalIgnoreCase)) return file;
+            try { return new RE4LFS.LfsStream(file); }
+            catch (Exception) { file.Dispose(); throw; }
+        }
+
         /// <summary>
         /// Loads all (or only the requested) textures from a .pack file.
         /// </summary>
@@ -31,7 +40,7 @@ namespace Re4QuadExtremeEditor.src.Class
                 return result;
             }
 
-            using (FileStream fs = File.OpenRead(packPath))
+            using (Stream fs = Open(packPath))
             using (BinaryReader pack = new BinaryReader(fs))
             {
                 uint PackID = pack.ReadUInt32();
@@ -58,8 +67,7 @@ namespace Re4QuadExtremeEditor.src.Class
                         uint PackID_ = pack.ReadUInt32();
                         uint Type = pack.ReadUInt32();
 
-                        byte[] imageBytes = new byte[fileLength];
-                        pack.BaseStream.Read(imageBytes, 0, (int)fileLength);
+                        byte[] imageBytes = pack.ReadBytes((int)fileLength);
 
                         if (imageBytes.Length < 4) { continue; }
 

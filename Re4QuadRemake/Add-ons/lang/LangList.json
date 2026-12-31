@@ -1,0 +1,19 @@
+{
+  "LangList": [
+    {
+      "LangID": "English",
+      "LangName": "English (From Json File)",
+      "LangFilePath": "English.json"
+    },
+    {
+      "LangID": "Arabic",
+      "LangName": "لغه عربيه",
+      "LangFilePath": "Arabic.json"
+    },
+    {
+      "LangID": "WArabic",
+      "LangName": "لغه عربيه (بدون تغيير الخط)",
+      "LangFilePath": "Arabic.json"
+    }
+  ]
+}

@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -16,12 +16,11 @@ namespace Re4QuadExtremeEditor.src.Class.MyProperty.CustomUITypeEditor
 
         protected override object GetDataObjectSelected(ITypeDescriptorContext context)
         {
-            return ListBox.SelectedItem;
+            return SelectedDataObject;
         }
 
         protected override void onStart()
         {
-            ListBox.HorizontalScrollbar = false;
         }
 
     }

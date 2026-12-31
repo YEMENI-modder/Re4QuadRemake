@@ -1,0 +1,15 @@
+{
+  "ObjectModel": {
+    "_comment": "Perca americana (Bass) 2700",
+    "PathKey": "enemiesmodels",
+    "Type": "UHD",
+    "PackPathKey": "enemiesimagepack",
+    "PackFolder": "",
+    "UhdModelList": [
+      {
+        "UhdBinFile": "em27/em27_000.BIN",
+        "UhdTplFile": "em27/em27_001.TPL"
+      }
+    ]
+  }
+}

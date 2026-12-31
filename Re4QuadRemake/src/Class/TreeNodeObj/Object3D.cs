@@ -41,14 +41,23 @@ namespace Re4QuadExtremeEditor.src.Class.TreeNodeObj
         public string AltText { get {
                 if (Parent is TreeNodeGroup parent)
                 {
-                    return parent.DisplayMethods.GetNodeText(ObjLineRef);
+                    string text = parent.DisplayMethods.GetNodeText(ObjLineRef);
+                    return Group == GroupType.CAM ? text + " (" + Lang.T("Position") + ")" : text;
                 }
                 return "Error Text"; }}
 
         /// <summary>
         /// atualiza a cor para o node;
+        /// H-hidden objects (DataBase.HiddenNodes) show the same gray used for the per-category
+        /// Hide ESL/Hide ETS/etc. toggles (Globals.NodeColorHided) - checked here, ahead of the
+        /// per-type GetNodeColor(ID) delegate below, so every GroupType's File_Xxx_Group.cs gets
+        /// this without editing each one individually.
         /// </summary>
         public Color AltForeColor { get {
+                if (Re4QuadExtremeEditor.src.DataBase.HiddenNodes.ContainsKey(GetHashCode()))
+                {
+                    return Globals.NodeColorHided;
+                }
                 if (Parent is TreeNodeGroup parent)
                 {
                     return parent.DisplayMethods.GetNodeColor(ObjLineRef);
@@ -157,7 +166,7 @@ namespace Re4QuadExtremeEditor.src.Class.TreeNodeObj
 
         public TriggerZoneCategory GetTriggerZoneCategory() 
         {
-            if (Parent is TreeNodeGroup parent)
+            if (Parent is TreeNodeGroup parent && parent.MoveMethods?.GetTriggerZoneCategory != null)
             {
                 return parent.MoveMethods.GetTriggerZoneCategory(ObjLineRef);
             }

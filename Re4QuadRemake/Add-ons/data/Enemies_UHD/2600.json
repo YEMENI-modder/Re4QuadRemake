@@ -1,0 +1,15 @@
+{
+  "ObjectModel": {
+    "_comment": "Vaca Blanco y Negro 2600",
+    "PathKey": "enemiesmodels",
+    "Type": "UHD",
+    "PackPathKey": "enemiesimagepack",
+    "PackFolder": "",
+    "UhdModelList": [
+      {
+        "UhdBinFile": "em26/em26_000.BIN",
+        "UhdTplFile": "em26/em26_001.TPL"
+      }
+    ]
+  }
+}

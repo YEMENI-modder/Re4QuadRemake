@@ -11,6 +11,8 @@ namespace Re4QuadExtremeEditor.src.Class.Enums
     {
         Qingsheng = 0,
         Raz0r = 1,
-        WithoutAnyDLL = 2
+        WithoutAnyDLL = 2,
+        /// <summary>Player7z side load: BIO4\SideLoad\Room\rXXX\</summary>
+        SideLoadPlayer7z = 3
     }
 }

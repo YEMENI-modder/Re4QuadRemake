@@ -1,0 +1,14 @@
+{
+  "ModelJson": {
+    "Modelkey": "EMI_Point",
+    "EnableBlend": false,
+    "EnableAlphaTest": false,
+    "AlphaValue": 0.0,
+    "PmdList": [
+      {
+        "Key": "data\\InternalModelsJson\\",
+        "Value": "EMI_Point.pmd"
+      }
+    ]
+  }
+}

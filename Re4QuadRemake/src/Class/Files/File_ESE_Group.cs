@@ -140,12 +140,12 @@ namespace Re4QuadExtremeEditor.src.Class.Files
                 }
                 else
                 {
-                    string r = "ESE Object Internal Line ID " + ID;
+                    string r = Lang.T("ESE Object Internal Line ID {0}", ID);
                     return r;
                 }
             }
          
-            return "ESE Error Internal Line ID " + ID;
+            return Lang.T("ESE Error Internal Line ID {0}", ID);
         }
 
         public Color GetNodeColor(ushort ID)
@@ -154,7 +154,7 @@ namespace Re4QuadExtremeEditor.src.Class.Files
             {
                 return Globals.NodeColorHided;
             }
-            return Globals.NodeColorEntry;
+            return Globals.NodeColorESE;
         }
 
         private ushort AddNewLineID(byte initType)
@@ -238,7 +238,9 @@ namespace Re4QuadExtremeEditor.src.Class.Files
 
         private void SetLine(ushort ID, byte[] value)
         {
+            byte OldIndex = ReturnFirstIndex(ID);
             value.CopyTo(Lines[ID], 0);
+            UpdateFirstIndexList(ID, OldIndex, ReturnFirstIndex(ID));
         }
 
 

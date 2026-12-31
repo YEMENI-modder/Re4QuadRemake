@@ -406,7 +406,7 @@ namespace Re4QuadExtremeEditor.src.Class.MyProperty
 
         [CustomCategory(aLang.EtcModelCategory)]
         [CustomDisplayName(aLang.EtcModelID_List_DisplayName)]
-        [Editor(typeof(EtcModelIDGridComboBox), typeof(UITypeEditor))]
+        [TypeConverter(typeof(EtcModelIDGridComboBox))]
         [DefaultValue(null)]
         [ReadOnly(false)]
         [Browsable(true)]
@@ -1026,7 +1026,7 @@ namespace Re4QuadExtremeEditor.src.Class.MyProperty
         [CustomCategory(aLang.FloatTypeCategory)]
         [CustomDisplayName(aLang.FloatType_DisplayName)]
         [CustomDescription(aLang.FloatType_Description)]
-        [Editor(typeof(HexFloatEnableGridComboBox), typeof(UITypeEditor))]
+        [TypeConverter(typeof(HexFloatEnableGridComboBox))]
         [DefaultValue(null)]
         [ReadOnly(false)]
         [Browsable(true)]

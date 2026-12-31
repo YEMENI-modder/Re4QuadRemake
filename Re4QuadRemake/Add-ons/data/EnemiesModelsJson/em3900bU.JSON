@@ -1,0 +1,34 @@
+{
+  "ModelJson": {
+    "Modelkey": "em3900b",
+    "EnableBlend": false,
+    "EnableAlphaTest": false,
+    "AlphaValue": 0.0,
+    "PmdList": [
+      {
+        "Key": "em\\em39\\",
+        "Value": "em3900b.pmd"
+      },
+      {
+        "Key": "em\\em39\\",
+        "Value": "em3901.pmd"
+      },
+      {
+        "Key": "em\\em39\\",
+        "Value": "em3902.pmd"
+      },
+      {
+        "Key": "em\\em39\\",
+        "Value": "em3906a.pmd"
+      },
+      {
+        "Key": "em\\em39\\",
+        "Value": "em3907.pmd"
+      },
+      {
+        "Key": "em\\em39\\",
+        "Value": "em39rh00.pmd"
+      }
+    ]
+  }
+}

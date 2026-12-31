@@ -1,0 +1,26 @@
+{
+  "ModelJson": {
+    "Modelkey": "em1e00_em1e01b",
+    "EnableBlend": false,
+    "EnableAlphaTest": false,
+    "AlphaValue": 0.0,
+    "PmdList": [
+      {
+        "Key": "em\\em1e\\",
+        "Value": "em1e00.pmd"
+      },
+      {
+        "Key": "em\\em1e\\",
+        "Value": "em1e01b.pmd"
+      },
+      {
+        "Key": "em\\em1e\\",
+        "Value": "em1elh00.pmd"
+      },
+      {
+        "Key": "em\\em1e\\",
+        "Value": "em1erh00.pmd"
+      }
+    ]
+  }
+}

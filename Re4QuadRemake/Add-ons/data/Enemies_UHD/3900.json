@@ -1,0 +1,39 @@
+{
+  "ObjectModel": {
+    "_comment": "Krauser",
+    "PathKey": "enemiesmodels",
+    "Type": "UHD",
+    "PackPathKey": "enemiesimagepack",
+    "PackFolder": "",
+    "UhdModelList": [
+      {
+        "UhdBinFile": "em39/em39_001.BIN",
+        "UhdTplFile": "em39/em39_012.TPL"
+      },
+      {
+        "UhdBinFile": "em39/em39_003.BIN",
+        "UhdTplFile": "em39/em39_012.TPL"
+      },
+      {
+        "UhdBinFile": "em39/em39_002.BIN",
+        "UhdTplFile": "em39/em39_013.TPL"
+      },
+      {
+        "UhdBinFile": "em39/em39_004.BIN",
+        "UhdTplFile": "em39/em39_015.TPL"
+      },
+      {
+        "UhdBinFile": "em39/em39_006.BIN",
+        "UhdTplFile": "em39/em39_016.TPL"
+      },
+      {
+        "UhdBinFile": "em39/em39_010.BIN",
+        "UhdTplFile": "em39/em39_016.TPL"
+      },
+      {
+        "UhdBinFile": "em39/em39_017.BIN",
+        "UhdTplFile": "em39/em39_019.TPL"
+      }
+    ]
+  }
+}

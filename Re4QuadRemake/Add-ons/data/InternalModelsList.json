@@ -1,0 +1,25 @@
+{
+ "ModelList": [
+"NO_MODEL.JSON",
+"RANDOM1001.JSON",
+"RANDOM1002.JSON",
+"RANDOM1003.JSON",
+"RANDOM1004.JSON",
+"RANDOM1005.JSON",
+"SNAKE_IN_BOX.JSON",
+"UNOBTAINABLE.JSON",
+"LadderX.JSON",
+"LadderError.JSON",
+"Ladder.JSON",
+"GrappleGunArrow.JSON",
+"LocalTeleportationArrow.JSON",
+"WarpArrow.JSON",
+"TextureX.JSON",
+"EffEntryPoint.json",
+"EffGroupPoint.json",
+"EffTable9.json",
+"EMI_Point.json",
+"ESE_Point.json",
+"LIT_Point.json"
+]
+}

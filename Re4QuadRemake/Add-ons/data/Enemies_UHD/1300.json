@@ -1,0 +1,27 @@
+{
+  "ObjectModel": {
+    "_comment": "Don Jose 1300",
+    "PathKey": "enemiesmodels",
+    "Type": "UHD",
+    "PackPathKey": "enemiesimagepack",
+    "PackFolder": "",
+    "UhdModelList": [
+      {
+        "UhdBinFile": "em13/em13_444.BIN",
+        "UhdTplFile": "em13/em13_441.TPL"
+      },
+      {
+        "UhdBinFile": "em13/em13_449.BIN",
+        "UhdTplFile": "em13/em13_441.TPL"
+      },
+      {
+        "UhdBinFile": "em13/em13_440.BIN",
+        "UhdTplFile": "em13/em13_441.TPL"
+      },
+      {
+        "UhdBinFile": "em13/em13_442.BIN",
+        "UhdTplFile": "em13/em13_441.TPL"
+      }
+    ]
+  }
+}

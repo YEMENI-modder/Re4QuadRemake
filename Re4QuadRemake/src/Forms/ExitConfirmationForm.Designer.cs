@@ -18,62 +18,58 @@ namespace Re4QuadExtremeEditor.src.Forms
         private void InitializeComponent()
         {
             this.labelMessage = new System.Windows.Forms.Label();
-            this.buttonSaveProject = new System.Windows.Forms.Button();
-            this.buttonSaveAll = new System.Windows.Forms.Button();
-            this.buttonQuitWithoutSaving = new System.Windows.Forms.Button();
-            this.buttonCancel = new System.Windows.Forms.Button();
+            this.buttonSaveProject = new PowerLib.WinForms.Controls.XButton();
+            this.buttonSaveAll = new PowerLib.WinForms.Controls.XButton();
+            this.buttonQuitWithoutSaving = new PowerLib.WinForms.Controls.XButton();
+            this.buttonCancel = new PowerLib.WinForms.Controls.XButton();
             this.SuspendLayout();
             //
             // labelMessage
             //
             this.labelMessage.AutoSize = false;
-            this.labelMessage.Font = new System.Drawing.Font("Microsoft Sans Serif", 9F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.labelMessage.Font = Re4QuadExtremeEditor.src.AppFonts.Inter(9F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.labelMessage.Location = new System.Drawing.Point(12, 15);
             this.labelMessage.Name = "labelMessage";
             this.labelMessage.Size = new System.Drawing.Size(340, 40);
             this.labelMessage.TabIndex = 0;
-            this.labelMessage.Text = "Do you want to save your changes before exiting?";
+            this.labelMessage.Text = Re4QuadExtremeEditor.src.Lang.GetText(Re4QuadExtremeEditor.src.Class.Enums.eLang.ExitConfirmationLabelMessage);
             this.labelMessage.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             //
             // buttonSaveProject
             //
-            this.buttonSaveProject.Font = new System.Drawing.Font("Microsoft Sans Serif", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.buttonSaveProject.Font = Re4QuadExtremeEditor.src.AppFonts.Inter(8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.buttonSaveProject.Location = new System.Drawing.Point(12, 65);
             this.buttonSaveProject.Name = "buttonSaveProject";
             this.buttonSaveProject.Size = new System.Drawing.Size(340, 32);
             this.buttonSaveProject.TabIndex = 1;
-            this.buttonSaveProject.Text = "Save Project";
-            this.buttonSaveProject.UseVisualStyleBackColor = true;
+            this.buttonSaveProject.Text = Re4QuadExtremeEditor.src.Lang.GetText(Re4QuadExtremeEditor.src.Class.Enums.eLang.ExitConfirmationButtonSaveProject);
             //
             // buttonSaveAll
             //
-            this.buttonSaveAll.Font = new System.Drawing.Font("Microsoft Sans Serif", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.buttonSaveAll.Font = Re4QuadExtremeEditor.src.AppFonts.Inter(8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.buttonSaveAll.Location = new System.Drawing.Point(12, 103);
             this.buttonSaveAll.Name = "buttonSaveAll";
             this.buttonSaveAll.Size = new System.Drawing.Size(340, 32);
             this.buttonSaveAll.TabIndex = 2;
-            this.buttonSaveAll.Text = "Save All";
-            this.buttonSaveAll.UseVisualStyleBackColor = true;
+            this.buttonSaveAll.Text = Re4QuadExtremeEditor.src.Lang.GetText(Re4QuadExtremeEditor.src.Class.Enums.eLang.ExitConfirmationButtonSaveAll);
             //
             // buttonQuitWithoutSaving
             //
-            this.buttonQuitWithoutSaving.Font = new System.Drawing.Font("Microsoft Sans Serif", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.buttonQuitWithoutSaving.Font = Re4QuadExtremeEditor.src.AppFonts.Inter(8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.buttonQuitWithoutSaving.Location = new System.Drawing.Point(12, 141);
             this.buttonQuitWithoutSaving.Name = "buttonQuitWithoutSaving";
             this.buttonQuitWithoutSaving.Size = new System.Drawing.Size(340, 32);
             this.buttonQuitWithoutSaving.TabIndex = 3;
-            this.buttonQuitWithoutSaving.Text = "Quit Without Saving";
-            this.buttonQuitWithoutSaving.UseVisualStyleBackColor = true;
+            this.buttonQuitWithoutSaving.Text = Re4QuadExtremeEditor.src.Lang.GetText(Re4QuadExtremeEditor.src.Class.Enums.eLang.ExitConfirmationButtonQuitWithoutSaving);
             //
             // buttonCancel
             //
-            this.buttonCancel.Font = new System.Drawing.Font("Microsoft Sans Serif", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.buttonCancel.Font = Re4QuadExtremeEditor.src.AppFonts.Inter(8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.buttonCancel.Location = new System.Drawing.Point(12, 179);
             this.buttonCancel.Name = "buttonCancel";
             this.buttonCancel.Size = new System.Drawing.Size(340, 32);
             this.buttonCancel.TabIndex = 4;
-            this.buttonCancel.Text = "Cancel";
-            this.buttonCancel.UseVisualStyleBackColor = true;
+            this.buttonCancel.Text = Re4QuadExtremeEditor.src.Lang.GetText(Re4QuadExtremeEditor.src.Class.Enums.eLang.buttonCancel);
             //
             // ExitConfirmationForm
             //
@@ -88,18 +84,19 @@ namespace Re4QuadExtremeEditor.src.Forms
             this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.FixedDialog;
             this.MaximizeBox = false;
             this.MinimizeBox = false;
+            this.Font = Re4QuadExtremeEditor.src.AppFonts.Inter(8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.Name = "ExitConfirmationForm";
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
-            this.Text = "Exit";
+            this.Text = Re4QuadExtremeEditor.src.Lang.GetText(Re4QuadExtremeEditor.src.Class.Enums.eLang.ExitConfirmationFormTitle);
             this.ResumeLayout(false);
         }
 
         #endregion
 
         private System.Windows.Forms.Label labelMessage;
-        private System.Windows.Forms.Button buttonSaveProject;
-        private System.Windows.Forms.Button buttonSaveAll;
-        private System.Windows.Forms.Button buttonQuitWithoutSaving;
-        private System.Windows.Forms.Button buttonCancel;
+        private PowerLib.WinForms.Controls.XButton buttonSaveProject;
+        private PowerLib.WinForms.Controls.XButton buttonSaveAll;
+        private PowerLib.WinForms.Controls.XButton buttonQuitWithoutSaving;
+        private PowerLib.WinForms.Controls.XButton buttonCancel;
     }
 }

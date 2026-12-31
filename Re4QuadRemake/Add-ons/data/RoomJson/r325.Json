@@ -1,0 +1,36 @@
+{
+  "RoomJson": {
+    "JsonName": "r325.Json",
+    "RoomFolder": "r325\\",
+    "PmdList": [
+      "r325_000.pmd",
+      "r325_001.pmd",
+      "r325_002.pmd",
+      "r325_003.pmd",
+      "r325_004.pmd",
+      "r325_005.pmd",
+      "r325_006.pmd",
+      "r325_007.pmd",
+      "r325_008.pmd",
+      "r325_009.pmd",
+      "r325_010.pmd",
+      "r325_011.pmd",
+      "r325_012.pmd",
+      "r325_013.pmd",
+      "r325_014.pmd",
+      "r325_015.pmd",
+      "r325_016.pmd",
+      "r325_017.pmd",
+      "r325_019.pmd",
+      "r325_020.pmd",
+      "r325_021.pmd",
+      "r325_022.pmd",
+      "r325_023.pmd",
+      "r325_024.pmd",
+      "r325_025.pmd",
+      "r325_026.pmd"
+    ],
+    "BlackListTextures": [],
+    "FixPmds": []
+  }
+}

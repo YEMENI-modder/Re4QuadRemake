@@ -1,0 +1,74 @@
+{
+  "RoomJson": {
+    "JsonName": "r51b.Json",
+    "RoomFolder": "r51b\\",
+    "PmdList": [
+      "r51b_044.pmd",
+      "r51b_043.pmd",
+      "r51b_042.pmd",
+      "r51b_041.pmd",
+      "r51b_040.pmd",
+      "r51b_039.pmd",
+      "r51b_038.pmd",
+      "r51b_037.pmd",
+      "r51b_036.pmd",
+      "r51b_035.pmd",
+      "r51b_034.pmd",
+      "r51b_033.pmd",
+      "r51b_032.pmd",
+      "r51b_031.pmd",
+      "r51b_030.pmd",
+      "r51b_029.pmd",
+      "r51b_028.pmd",
+      "r51b_027.pmd",
+      "r51b_026.pmd",
+      "r51b_025.pmd",
+      "r51b_024.pmd",
+      "r51b_023.pmd",
+      "r51b_022.pmd",
+      "r51b_021.pmd",
+      "r51b_020.pmd",
+      "r51b_019.pmd",
+      "r51b_018.pmd",
+      "r51b_017.pmd",
+      "r51b_015.pmd",
+      "r51b_014.pmd",
+      "r51b_013.pmd",
+      "r51b_012.pmd",
+      "r51b_011.pmd",
+      "r51b_010.pmd",
+      "r51b_009.pmd",
+      "r51b_008.pmd",
+      "r51b_007.pmd",
+      "r51b_005.pmd",
+      "r51b_006.pmd",
+      "r51b_003.pmd",
+      "r51b_002.pmd",
+      "r51b_001.pmd",
+      "r51b_000.pmd",
+      "r51b_016.pmd",
+      "r51b_004.pmd"
+    ],
+    "BlackListTextures": [],
+    "FixPmds": [
+      {
+        "Key": "r51b_030.pmd",
+        "Rotation": "[0.0,0.8979694,0.0]",
+        "Position": "[0.0,0.0,0.0]",
+        "Scale": "[1.0,1.0,1.0]"
+      },
+      {
+        "Key": "r51b_037.pmd",
+        "Rotation": "[0.0,-0.01722942,0.0]",
+        "Position": "[0.0,0.0,0.0]",
+        "Scale": "[1.0,1.0,1.0]"
+      },
+      {
+        "Key": "r51b_038.pmd",
+        "Rotation": "[0.0,0.0333858579,0.0]",
+        "Position": "[0.0,0.0,0.0]",
+        "Scale": "[1.0,1.0,1.0]"
+      }
+    ]
+  }
+}

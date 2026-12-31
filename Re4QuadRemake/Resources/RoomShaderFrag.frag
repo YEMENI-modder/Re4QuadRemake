@@ -5,6 +5,7 @@ out vec4 outputColor;
 in vec2 texCoord;
 in vec4 color;
 
+in float fogDepth;
 in vec3 Normal_cameraspace;
 in vec3 LightDirection_cameraspace;
 flat in int NormalIsZero;
@@ -17,6 +18,25 @@ uniform vec4 matColor;
 uniform bool EnableNormals;
 uniform bool EnableVertexColors;
 uniform bool EnableAlphaChannel;
+
+// In-game LIT fog (View > Light Options > Show In game). FogType uses the GXFogType / LIT values:
+// 0 off, 2 linear, 4 exp, 5 exp2, 6 reverse exp, 7 reverse exp2. Start/End are in game units.
+uniform int FogType;
+uniform float FogStart;
+uniform float FogEnd;
+uniform vec3 FogColor;
+
+float GxFogFactor(float z)
+{
+    float range = FogEnd - FogStart;
+    float x = (range != 0.0) ? clamp((z - FogStart) / range, 0.0, 1.0) : (z >= FogEnd ? 1.0 : 0.0);
+    if (FogType == 2) { return x; }
+    if (FogType == 4) { return 1.0 - exp2(-8.0 * x); }
+    if (FogType == 5) { return 1.0 - exp2(-8.0 * x * x); }
+    if (FogType == 6) { float b = 1.0 - x; return exp2(-8.0 * b); }
+    if (FogType == 7) { float b = 1.0 - x; return exp2(-8.0 * b * b); }
+    return 0.0;
+}
 
 void main()
 {
@@ -89,5 +109,11 @@ void main()
     if (!EnableNormals || NormalIsZero != 0)
     {
         outputColor = ambient_result;
+    }
+
+    // fog is the last step, like GX: final colour = mix(colour, fogColour, fogFactor)
+    if (FogType != 0)
+    {
+        outputColor.rgb = mix(outputColor.rgb, FogColor, GxFogFactor(fogDepth));
     }
 }

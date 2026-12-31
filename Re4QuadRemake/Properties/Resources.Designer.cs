@@ -81,6 +81,16 @@ namespace Re4QuadExtremeEditor.Properties {
         }
         
         /// <summary>
+        ///   Consulta um recurso localizado do tipo System.Byte[].
+        /// </summary>
+        internal static byte[] CamModelObj {
+            get {
+                object obj = ResourceManager.GetObject("CamModelObj", resourceCulture);
+                return ((byte[])(obj));
+            }
+        }
+        
+        /// <summary>
         ///   Consulta um recurso localizado do tipo System.Drawing.Bitmap.
         /// </summary>
         internal static System.Drawing.Bitmap HorizontalDisable {

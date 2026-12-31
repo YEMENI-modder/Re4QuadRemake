@@ -47,6 +47,9 @@ namespace Re4QuadExtremeEditor.src
         // diretorio da lista de PromptMessages
         public const string PromptMessageListFileDiretory = @"data\PromptMessageList.json";
 
+        // diretorio de onde ficam os arquivos de Preset (byte-diff templates per object type)
+        public const string PresetFilesDiretory = @"data\Preset\";
+
         // diretorio da pasta de linguagens
         public const string langDiretory = @"lang\";
         // diretorio da lista de linguagens, para selecionar
@@ -84,6 +87,12 @@ namespace Re4QuadExtremeEditor.src
         public const string NodeSAR = "NodeSAR";
         public const string NodeEAR = "NodeEAR";
         public const string NodeEMI = "NodeEMI";
+        public const string NodeAVL = "NodeAVL";
+        public const string NodeSMX = "NodeSMX";
+        public const string NodeCAM = "NodeCAM";
+        public const string NodeCAM_ZONE = "NodeCAM_ZONE";
+        public const string NodeRTP = "NodeRTP";
+        public const string NodeLeonSpawn = "NodeLeonSpawn";
         public const string NodeESE = "NodeESE";
         public const string NodeLIT_Groups = "NodeLIT_Groups";
         public const string NodeLIT_Entrys = "NodeLIT_Entrys";
@@ -103,6 +112,7 @@ namespace Re4QuadExtremeEditor.src
         public const string ModelKeyEffTable9Point = "EffTable9";
 
         public const string ModelKeyEMIPoint = "EMI_Point";
+        public const string ModelKeyRTPPoint = "RTP_Point";
         public const string ModelKeyESEPoint = "ESE_Point";
         public const string ModelKeyLITPoint = "LIT_Point";
 
@@ -116,6 +126,16 @@ namespace Re4QuadExtremeEditor.src
         public const ushort AmountLimitSAR = 5000;
         public const ushort AmountLimitEAR = 5000;
         public const ushort AmountLimitEMI = 5000;
+        public const ushort AmountLimitSHD = 5000;
+        public const ushort ItemAmountLimit = 8191;
+        public const int AmountLimitCollision = 60000;
+        /// <summary>Weld Faces: vertices closer than this (game units) are joined.</summary>
+        public const float CollisionWeldTolerance = 50f;
+        public const ushort AmountLimitBLKVolume = 2000;
+        public const ushort AmountLimitAVL = 5000;
+        public const ushort AmountLimitSMX = 250; // the game rejects ModelNo >= 0xFA
+        public const ushort AmountLimitCAM = 1000;
+        public const ushort AmountLimitRTP = 255;
         public const ushort AmountLimitESE = 5000;
         public const ushort AmountLimitLIT_Groups = 500;
         public const ushort AmountLimitLIT_Entrys = 5000;

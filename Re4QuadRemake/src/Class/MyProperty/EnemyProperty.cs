@@ -14,7 +14,7 @@ namespace Re4QuadExtremeEditor.src.Class.MyProperty
 
     [DefaultProperty("Order")]
     [TypeConverter(typeof(GenericConverter))]
-    public class EnemyProperty : GenericProperty, IInternalID
+    public class EnemyProperty : GenericProperty, IInternalID, IEnemyEquipment
     {
         private ushort InternalID = ushort.MaxValue;
         private GroupType groupType = GroupType.ESL;
@@ -54,6 +54,16 @@ namespace Re4QuadExtremeEditor.src.Class.MyProperty
                 RefreshSpeedScaleVisibility(Methods.ReturnOffset0x00Enable(InternalID));
             }
            
+            if (SldPreview.SaveAllExclusionUnlocked)
+            {
+                ChangePropertyName("ESL_HX0A", Lang.T("P7z: Marked AEV Group (0A, BE 20/60)"));
+                ChangePropertyName("ESL_HX1B", Lang.T("P7z: AEV Group (1B, BE 00/40)"));
+                ChangePropertyName("ESL_HX1C", Lang.T("P7z: Motion % low (1C)"));
+                ChangePropertyName("ESL_HX1D", Lang.T("P7z: Motion % high (1D)"));
+                ChangePropertyName("ESL_HX1E", Lang.T("P7z: Scale % low (1E)"));
+                ChangePropertyName("ESL_HX1F", Lang.T("P7z: Scale % high (1F)"));
+            }
+
             // ForMultiSelection // a remover
             ChangePropertyIsBrowsable("Category_OrderCategory", false);
             ChangePropertyIsBrowsable("Category_AssociatedSpecialEventCategory", false);
@@ -171,7 +181,8 @@ namespace Re4QuadExtremeEditor.src.Class.MyProperty
             {
                 byte[] _set = new byte[32];
                 byte[] insert = value.Take(32).ToArray();
-                Line.CopyTo(_set, 0);
+                byte[] current = Methods.ReturnLine(InternalID) ?? new byte[32];
+                current.CopyTo(_set, 0);
                 insert.CopyTo(_set, 0);
                 Methods.SetLine(InternalID, _set);
                 updateMethods.UpdateGL();
@@ -215,7 +226,7 @@ namespace Re4QuadExtremeEditor.src.Class.MyProperty
         /// </summary>
         private void RefreshSpeedScaleVisibility(byte enableValue)
         {
-            bool showSpeedScale = enableValue == 0x40 || enableValue == 0x41;
+            bool showSpeedScale = enableValue == 0x40 || enableValue == 0x41 || enableValue == 0x60;
             ChangePropertyIsBrowsable(nameof(ESL_SpeedEnemy), showSpeedScale);
             ChangePropertyIsBrowsable(nameof(ESL_ScaleEnemy), showSpeedScale);
             ChangePropertyIsBrowsable(nameof(ESL_HX1C), !showSpeedScale);
@@ -227,7 +238,7 @@ namespace Re4QuadExtremeEditor.src.Class.MyProperty
         [CustomCategory(aLang.EnemyCategory)]
         [CustomDisplayName(aLang.ESL_ENABLE_List_Name)]
         [CustomDescription(aLang.ESL_ENABLE_Byte_Description)]
-        [Editor(typeof(EnemyEnableGridComboBox), typeof(UITypeEditor))]
+        [TypeConverter(typeof(EnemyEnableGridComboBox))]
         [DefaultValue(null)]
         [ReadOnly(false)]
         [Browsable(true)]
@@ -282,7 +293,7 @@ namespace Re4QuadExtremeEditor.src.Class.MyProperty
         [CustomCategory(aLang.EnemyCategory)]
         [CustomDisplayName(aLang.ESL_ENEMY_ID_List_Name)]
         [CustomDescription(aLang.ESL_ENEMY_ID_UshotUnflip_Description)]
-        [Editor(typeof(EnemyIDGridComboBox), typeof(UITypeEditor))]
+        [TypeConverter(typeof(EnemyIDGridComboBox))]
         [DefaultValue(null)]
         [ReadOnly(false)]
         [Browsable(true)]
@@ -341,6 +352,33 @@ namespace Re4QuadExtremeEditor.src.Class.MyProperty
         }
 
         [CustomCategory(aLang.EnemyCategory)]
+        [CustomDisplayName(aLang.ESL_HX03_ActionList_Name)]
+        [TypeConverter(typeof(ActionTypeGridComboBox))]
+        [DefaultValue(null)]
+        [ReadOnly(false)]
+        [Browsable(true)]
+        [DynamicTypeDescriptor.Id(550, CategoryID3_Enemy)]
+        public ByteObjForListBox ESL_HX03_ActionList
+        {
+            get
+            {
+                byte v = Methods.ReturnByteFromPosition(InternalID, 0x03);
+                if (ListBoxProperty.ActionTypeList.ContainsKey(v))
+                {
+                    return ListBoxProperty.ActionTypeList[v];
+                }
+                else
+                {
+                    return new ByteObjForListBox(v, v.ToString("X2") + ": Unknown");
+                }
+            }
+            set
+            {
+                Methods.SetByteFromPosition(InternalID, 0x03, value.ID);
+            }
+        }
+
+        [CustomCategory(aLang.EnemyCategory)]
         [CustomDisplayName(aLang.ESL_HX04_Byte_Name)]
         [CustomDescription(aLang.ESL_HX04_Byte_Description)]
         [TypeConverter(typeof(HexNumberTypeConverter))]
@@ -379,6 +417,20 @@ namespace Re4QuadExtremeEditor.src.Class.MyProperty
         }
 
         [CustomCategory(aLang.EnemyCategory)]
+        [CustomDisplayName(aLang.ESL_Equip1_List_Name)]
+        [CustomDescription(aLang.ESL_HX05_Byte_Description)]
+        [TypeConverter(typeof(EnemyEquip1GridComboBox))]
+        [DefaultValue(null)]
+        [ReadOnly(false)]
+        [Browsable(true)]
+        [DynamicTypeDescriptor.Id(750, CategoryID3_Enemy)]
+        public ByteObjForListBox ESL_HX05_List
+        {
+            get => EquipValue(5);
+            set => SetEquip(5, value);
+        }
+
+        [CustomCategory(aLang.EnemyCategory)]
         [CustomDisplayName(aLang.ESL_HX06_Byte_Name)]
         [CustomDescription(aLang.ESL_HX06_Byte_Description)]
         [TypeConverter(typeof(HexNumberTypeConverter))]
@@ -395,6 +447,20 @@ namespace Re4QuadExtremeEditor.src.Class.MyProperty
             {
                 Methods.SetByteFromPosition(InternalID, 0x06, value);
             }
+        }
+
+        [CustomCategory(aLang.EnemyCategory)]
+        [CustomDisplayName(aLang.ESL_Equip2_List_Name)]
+        [CustomDescription(aLang.ESL_HX06_Byte_Description)]
+        [TypeConverter(typeof(EnemyEquip2GridComboBox))]
+        [DefaultValue(null)]
+        [ReadOnly(false)]
+        [Browsable(true)]
+        [DynamicTypeDescriptor.Id(850, CategoryID3_Enemy)]
+        public ByteObjForListBox ESL_HX06_List
+        {
+            get => EquipValue(6);
+            set => SetEquip(6, value);
         }
 
         [CustomCategory(aLang.EnemyCategory)]
@@ -416,6 +482,45 @@ namespace Re4QuadExtremeEditor.src.Class.MyProperty
             }
         }
 
+
+        [CustomCategory(aLang.EnemyCategory)]
+        [CustomDisplayName(aLang.ESL_Weapon_List_Name)]
+        [CustomDescription(aLang.ESL_HX07_Byte_Description)]
+        [TypeConverter(typeof(EnemyWeaponGridComboBox))]
+        [DefaultValue(null)]
+        [ReadOnly(false)]
+        [Browsable(true)]
+        [DynamicTypeDescriptor.Id(950, CategoryID3_Enemy)]
+        public ByteObjForListBox ESL_HX07_List
+        {
+            get => EquipValue(7);
+            set => SetEquip(7, value);
+        }
+
+        [Browsable(false)]
+        public ushort EquipmentEnemy { get { return ESL_ENEMY_ID; } }
+
+        public byte GetEquipByte(int offset)
+        {
+            return Methods.ReturnByteFromPosition(InternalID, (byte)offset);
+        }
+
+        private ByteObjForListBox EquipValue(int offset)
+        {
+            byte v = GetEquipByte(offset);
+            foreach (var o in EmEquip.Options(ESL_ENEMY_ID, offset))
+            {
+                if (o.Key == v) return new ByteObjForListBox(v, o.Value);
+            }
+            return new ByteObjForListBox(v, v.ToString("X2") + " : Other");
+        }
+
+        private void SetEquip(int offset, ByteObjForListBox value)
+        {
+            if (value == null) return;
+            Methods.SetByteFromPosition(InternalID, (byte)offset, value.ID);
+            updateMethods.UpdateGL();
+        }
 
         [CustomCategory(aLang.EnemyCategory)]
         [CustomDisplayName(aLang.ESL_EnemyLifeAmount_Short_Name)]

@@ -1,6 +1,8 @@
 using System;
 using System.Drawing;
 using System.Windows.Forms;
+using Re4QuadExtremeEditor.src;
+using Re4QuadExtremeEditor.src.Class.Enums;
 
 namespace Re4QuadExtremeEditor.src.Forms
 {
@@ -19,7 +21,7 @@ namespace Re4QuadExtremeEditor.src.Forms
 
         public UpdateAvailableForm(string currentVersion, string newVersion, long downloadSizeBytes)
         {
-            Text = "Update Available";
+            Text = Lang.GetText(eLang.UpdateAvailableFormTitle);
             FormBorderStyle = FormBorderStyle.FixedDialog;
             StartPosition = FormStartPosition.CenterParent;
             MaximizeBox = false;
@@ -32,16 +34,13 @@ namespace Re4QuadExtremeEditor.src.Forms
                 AutoSize = false,
                 Location = new Point(15, 15),
                 Size = new Size(350, 90),
-                Text =
-                    "A new version of RE4 Quad Extreme Editor [Remake] is available." + Environment.NewLine + Environment.NewLine +
-                    "Current version: " + currentVersion + Environment.NewLine +
-                    "New version: " + newVersion + Environment.NewLine +
-                    "Download size: " + FormatSize(downloadSizeBytes)
+                Text = string.Format(Lang.GetText(eLang.UpdateAvailableFormMessage),
+                    currentVersion, newVersion, FormatSize(downloadSizeBytes))
             };
 
             buttonUpdate = new Button
             {
-                Text = "Update",
+                Text = Lang.GetText(eLang.UpdateAvailableButtonUpdate),
                 Location = new Point(190, 115),
                 Size = new Size(80, 28),
                 DialogResult = DialogResult.OK
@@ -50,7 +49,7 @@ namespace Re4QuadExtremeEditor.src.Forms
 
             buttonCancel = new Button
             {
-                Text = "Cancel",
+                Text = Lang.GetText(eLang.UpdateAvailableButtonCancel),
                 Location = new Point(280, 115),
                 Size = new Size(80, 28),
                 DialogResult = DialogResult.Cancel
@@ -67,7 +66,7 @@ namespace Re4QuadExtremeEditor.src.Forms
 
         private static string FormatSize(long bytes)
         {
-            if (bytes <= 0) return "unknown";
+            if (bytes <= 0) return Lang.GetText(eLang.UpdateAvailableSizeUnknown);
             double mb = bytes / (1024.0 * 1024.0);
             return mb.ToString("0.0") + " MB";
         }

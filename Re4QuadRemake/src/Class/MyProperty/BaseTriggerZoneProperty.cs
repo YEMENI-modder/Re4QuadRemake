@@ -227,7 +227,7 @@ namespace Re4QuadExtremeEditor.src.Class.MyProperty
 
         [CustomCategory(aLang.SpecialTriggerZoneCategory)]
         [CustomDisplayName(aLang.TriggerZoneCategory_List_DisplayName)]
-        [Editor(typeof(SpecialZoneCategoryGridComboBox), typeof(UITypeEditor))]
+        [TypeConverter(typeof(SpecialZoneCategoryGridComboBox))]
         [DefaultValue(null)]
         [ReadOnly(false)]
         [Browsable(true)]

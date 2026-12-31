@@ -87,15 +87,18 @@ namespace Re4QuadExtremeEditor.src.Class.Files
             MoveMethods.SetObjPostion_ToMove_General = SetObjPostion_ToMove_General;
             MoveMethods.GetObjRotationAngles_ToMove = GetObjRotationAngles_ToMove;
             MoveMethods.SetObjRotationAngles_ToMove = SetObjRotationAngles_ToMove;
-            MoveMethods.GetObjScale_ToMove = Utils.GetObjScale_ToMove_Null;
-            MoveMethods.SetObjScale_ToMove = Utils.SetObjScale_ToMove_Null;
+            MoveMethods.GetObjScale_ToMove = GetObjScale_ToMove;
+            MoveMethods.SetObjScale_ToMove = SetObjScale_ToMove;
 
             MethodsForGL = new EnemyMethodsForGL();
             MethodsForGL.GetEnemyModelID = ReturnEnemyID;
+            MethodsForGL.GetEnemyFlags = ID => BitConverter.ToUInt32(Lines[ID], 0x04);
+            MethodsForGL.GetEnemySet = ID => Lines[ID][0x03];
             MethodsForGL.GetPosition = GetPosition;
             MethodsForGL.GetRotation = GetRotation;
             MethodsForGL.GetEnemyRoom = ReturnRoomID;
             MethodsForGL.GetEnableState = ReturnOffset0x00Enable;
+            MethodsForGL.GetPreviewScale = GetPreviewScale;
             MethodsForGL.GetOldRotation = GetOldRotation;
 
         }
@@ -147,11 +150,15 @@ namespace Re4QuadExtremeEditor.src.Class.Files
                 }
                 else if (enable == 0x40)
                 {
-                    r += "Disable and Speed Activated";
+                    r += Lang.GetAttributeText(aLang.ListBoxDisableSpeedActivated);
                 }
                 else if (enable == 0x41)
                 {
-                    r += "Enable and Speed Activated";
+                    r += Lang.GetAttributeText(aLang.ListBoxEnableSpeedActivated);
+                }
+                else if (enable == 0x20 || enable == 0x60)
+                {
+                    r += Lang.T(enable == 0x60 ? "Marked AEV Spawn, Speed/Scale" : "Marked AEV Spawn");
                 }
                 else
                 {
@@ -199,7 +206,7 @@ namespace Re4QuadExtremeEditor.src.Class.Files
             {
                 return Globals.NodeColorHided;
             }
-            else if (!Globals.RenderDisabledEnemy && ReturnOffset0x00Enable(ID) == 00)
+            else if (!Globals.RenderDisabledEnemy && Utils.IsDelayedEslSpawn(ReturnOffset0x00Enable(ID)))
             {
                 return Globals.NodeColorHided;
             }
@@ -465,6 +472,43 @@ namespace Re4QuadExtremeEditor.src.Class.Files
             Lines[ID][0x1C] = b[0];
             Lines[ID][0x1D] = b[1];
         }
+
+        /// <summary>
+        /// Same rule as RE4Tweaks ModExpansion (SetEmListParamExtensions): only when the enable byte has bit 0x40,
+        /// the u16 at 0x1E is a percentage that multiplies the scale the enemy already has (0 = unchanged).
+        /// Collision is not scaled by the game, only the model.
+        /// </summary>
+        private OpenTK.Vector3 GetPreviewScale(ushort ID)
+        {
+            if (!Globals.ShowScaleEnemy || (ReturnOffset0x00Enable(ID) & 0x40) != 0x40) { return OpenTK.Vector3.One; }
+            return new OpenTK.Vector3(ReturnScaleEnemyPercent(ID) / 100f);
+        }
+
+        private OpenTK.Vector3[] GetObjScale_ToMove(ushort ID)
+        {
+            bool used = (ReturnOffset0x00Enable(ID) & 0x40) == 0x40;
+            return new[] { new OpenTK.Vector3(used ? ReturnScaleEnemyPercent(ID) / 100f : 1f) };
+        }
+
+        /// <summary>One size for the three sides: the one that was dragged. The game only reads it with bit 0x40 of the enable byte.</summary>
+        private void SetObjScale_ToMove(ushort ID, OpenTK.Vector3[] value)
+        {
+            if (value == null || value.Length == 0) return;
+            float x = value[0].X, y = value[0].Y, z = value[0].Z;
+            float dragged = Math.Abs(x - y) < 1e-6f ? z : Math.Abs(x - z) < 1e-6f ? y : x;
+            if (float.IsNaN(dragged)) return;
+            byte enable = ReturnOffset0x00Enable(ID);
+            if ((enable & 0x40) == 0)
+            {
+                if ((ushort)Math.Round(dragged * 100f) == 100) return; // not changed yet
+                SetOffset0x00Enable(ID, (byte)(enable | 0x40));
+            }
+            SetScaleEnemyPercent(ID, (ushort)Math.Max(1, Math.Min(999, Math.Round(dragged * 100f))));
+            ScaleShown?.Invoke();
+        }
+
+        /// <summary>The size is only visible with View > Enemy > Show Scale Enemy: the window turns it on.</summary>
+        internal static Action ScaleShown;
 
         private ushort ReturnScaleEnemyPercent(ushort ID)
         {

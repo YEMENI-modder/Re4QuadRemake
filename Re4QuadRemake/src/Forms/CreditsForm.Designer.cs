@@ -30,9 +30,9 @@ namespace Re4QuadExtremeEditor.src.Forms
         private void InitializeComponent()
         {
             System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(CreditsForm));
-            this.groupBoxProjectLinks = new System.Windows.Forms.GroupBox();
+            this.groupBoxProjectLinks = new PowerLib.WinForms.Controls.XGroupBox();
             this.linkLabelProjectGitHub = new System.Windows.Forms.LinkLabel();
-            this.groupBoxAuthors = new System.Windows.Forms.GroupBox();
+            this.groupBoxAuthors = new PowerLib.WinForms.Controls.XGroupBox();
             this.textBoxJaderLinkEmail = new System.Windows.Forms.TextBox();
             this.linkLabelYoutubeLordvinc = new System.Windows.Forms.LinkLabel();
             this.linkLabelYoutubeJaderLink = new System.Windows.Forms.LinkLabel();
@@ -46,7 +46,7 @@ namespace Re4QuadExtremeEditor.src.Forms
             this.linkLabelJaderLinkGitHub = new System.Windows.Forms.LinkLabel();
             this.labelMainAuthor = new System.Windows.Forms.Label();
             this.linkLabelJaderLinkBlog = new System.Windows.Forms.LinkLabel();
-            this.groupBoxAPIs = new System.Windows.Forms.GroupBox();
+            this.groupBoxAPIs = new PowerLib.WinForms.Controls.XGroupBox();
             this.linkLabelLicenseJsonNET = new System.Windows.Forms.LinkLabel();
             this.linkLabelSiteJsonNET = new System.Windows.Forms.LinkLabel();
             this.labelJsonNET = new System.Windows.Forms.Label();
@@ -63,17 +63,17 @@ namespace Re4QuadExtremeEditor.src.Forms
             this.labelmagnum29 = new System.Windows.Forms.Label();
             this.labelPMDbyJADERLINK = new System.Windows.Forms.Label();
             this.labelPMD_API = new System.Windows.Forms.Label();
-            this.groupBoxCodeproject = new System.Windows.Forms.GroupBox();
+            this.groupBoxCodeproject = new PowerLib.WinForms.Controls.XGroupBox();
             this.linkLabelCustomizedDisplay = new System.Windows.Forms.LinkLabel();
             this.linkLabelDynamicProperties = new System.Windows.Forms.LinkLabel();
             this.linkLabelMultiselectTreeView = new System.Windows.Forms.LinkLabel();
             this.linkLabelGridComboBox = new System.Windows.Forms.LinkLabel();
             this.linkLabelLicenseCodeProject = new System.Windows.Forms.LinkLabel();
-            this.groupBoxDocumentation = new System.Windows.Forms.GroupBox();
+            this.groupBoxDocumentation = new PowerLib.WinForms.Controls.XGroupBox();
             this.labelDocText = new System.Windows.Forms.Label();
             this.linkLabelSonOfPercia = new System.Windows.Forms.LinkLabel();
             this.linkLabelMrCurious = new System.Windows.Forms.LinkLabel();
-            this.buttonCLOSE = new System.Windows.Forms.Button();
+            this.buttonCLOSE = new PowerLib.WinForms.Controls.XButton();
             this.linkLabelDonate = new System.Windows.Forms.LinkLabel();
             this.groupBoxProjectLinks.SuspendLayout();
             this.groupBoxAuthors.SuspendLayout();
@@ -86,25 +86,25 @@ namespace Re4QuadExtremeEditor.src.Forms
             // 
             this.groupBoxProjectLinks.Controls.Add(this.linkLabelDonate);
             this.groupBoxProjectLinks.Controls.Add(this.linkLabelProjectGitHub);
-            this.groupBoxProjectLinks.Font = new System.Drawing.Font("Microsoft Sans Serif", 9F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.groupBoxProjectLinks.Font = Re4QuadExtremeEditor.src.AppFonts.Inter(9F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.groupBoxProjectLinks.Location = new System.Drawing.Point(6, 6);
             this.groupBoxProjectLinks.Name = "groupBoxProjectLinks";
             this.groupBoxProjectLinks.Size = new System.Drawing.Size(715, 45);
             this.groupBoxProjectLinks.TabIndex = 0;
             this.groupBoxProjectLinks.TabStop = false;
-            this.groupBoxProjectLinks.Text = "Project Links";
+            this.groupBoxProjectLinks.Text = Re4QuadExtremeEditor.src.Lang.GetText(Re4QuadExtremeEditor.src.Class.Enums.eLang.Credits_groupBoxProjectLinks);
             // 
             // linkLabelProjectGitHub
             // 
             this.linkLabelProjectGitHub.AutoSize = true;
-            this.linkLabelProjectGitHub.Font = new System.Drawing.Font("Microsoft Sans Serif", 9F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.linkLabelProjectGitHub.Font = Re4QuadExtremeEditor.src.AppFonts.Inter(9F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.linkLabelProjectGitHub.LinkColor = System.Drawing.Color.Navy;
             this.linkLabelProjectGitHub.Location = new System.Drawing.Point(10, 19);
             this.linkLabelProjectGitHub.Name = "linkLabelProjectGitHub";
             this.linkLabelProjectGitHub.Size = new System.Drawing.Size(100, 15);
             this.linkLabelProjectGitHub.TabIndex = 0;
             this.linkLabelProjectGitHub.TabStop = true;
-            this.linkLabelProjectGitHub.Text = "Project GitHub";
+            this.linkLabelProjectGitHub.Text = Re4QuadExtremeEditor.src.Lang.GetText(Re4QuadExtremeEditor.src.Class.Enums.eLang.Credits_linkLabelProjectGitHub);
             this.linkLabelProjectGitHub.LinkClicked += new System.Windows.Forms.LinkLabelLinkClickedEventHandler(this.linkLabelProjectGitHub_LinkClicked);
             // 
             // groupBoxAuthors
@@ -122,13 +122,13 @@ namespace Re4QuadExtremeEditor.src.Forms
             this.groupBoxAuthors.Controls.Add(this.linkLabelJaderLinkGitHub);
             this.groupBoxAuthors.Controls.Add(this.labelMainAuthor);
             this.groupBoxAuthors.Controls.Add(this.linkLabelJaderLinkBlog);
-            this.groupBoxAuthors.Font = new System.Drawing.Font("Microsoft Sans Serif", 9F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.groupBoxAuthors.Font = Re4QuadExtremeEditor.src.AppFonts.Inter(9F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.groupBoxAuthors.Location = new System.Drawing.Point(6, 54);
             this.groupBoxAuthors.Name = "groupBoxAuthors";
             this.groupBoxAuthors.Size = new System.Drawing.Size(322, 360);
             this.groupBoxAuthors.TabIndex = 1;
             this.groupBoxAuthors.TabStop = false;
-            this.groupBoxAuthors.Text = "Authors";
+            this.groupBoxAuthors.Text = Re4QuadExtremeEditor.src.Lang.GetText(Re4QuadExtremeEditor.src.Class.Enums.eLang.Credits_groupBoxAuthors);
             // 
             // textBoxJaderLinkEmail
             // 
@@ -140,7 +140,7 @@ namespace Re4QuadExtremeEditor.src.Forms
             this.textBoxJaderLinkEmail.ReadOnly = true;
             this.textBoxJaderLinkEmail.Size = new System.Drawing.Size(275, 14);
             this.textBoxJaderLinkEmail.TabIndex = 15;
-            this.textBoxJaderLinkEmail.Text = "Contact: jaderlinkproject@gmail.com";
+            this.textBoxJaderLinkEmail.Text = Re4QuadExtremeEditor.src.Lang.GetText(Re4QuadExtremeEditor.src.Class.Enums.eLang.Credits_textBoxJaderLinkEmail);
             // 
             // linkLabelYoutubeLordvinc
             // 
@@ -151,7 +151,7 @@ namespace Re4QuadExtremeEditor.src.Forms
             this.linkLabelYoutubeLordvinc.Size = new System.Drawing.Size(257, 15);
             this.linkLabelYoutubeLordvinc.TabIndex = 14;
             this.linkLabelYoutubeLordvinc.TabStop = true;
-            this.linkLabelYoutubeLordvinc.Text = "YouTube: www.youtube.com/@Lordvinc";
+            this.linkLabelYoutubeLordvinc.Text = Re4QuadExtremeEditor.src.Lang.GetText(Re4QuadExtremeEditor.src.Class.Enums.eLang.Credits_linkLabelYoutubeLordvinc);
             this.linkLabelYoutubeLordvinc.LinkClicked += new System.Windows.Forms.LinkLabelLinkClickedEventHandler(this.linkLabelYoutubeLordvinc_LinkClicked);
             // 
             // linkLabelYoutubeJaderLink
@@ -163,7 +163,7 @@ namespace Re4QuadExtremeEditor.src.Forms
             this.linkLabelYoutubeJaderLink.Size = new System.Drawing.Size(278, 15);
             this.linkLabelYoutubeJaderLink.TabIndex = 13;
             this.linkLabelYoutubeJaderLink.TabStop = true;
-            this.linkLabelYoutubeJaderLink.Text = "YouTube: www.youtube.com/@JADERLINK";
+            this.linkLabelYoutubeJaderLink.Text = Re4QuadExtremeEditor.src.Lang.GetText(Re4QuadExtremeEditor.src.Class.Enums.eLang.Credits_linkLabelYoutubeJaderLink);
             this.linkLabelYoutubeJaderLink.LinkClicked += new System.Windows.Forms.LinkLabelLinkClickedEventHandler(this.linkLabelYoutubeJaderLink_LinkClicked);
             // 
             // linkLabelLicenceQuad64
@@ -175,7 +175,7 @@ namespace Re4QuadExtremeEditor.src.Forms
             this.linkLabelLicenceQuad64.Size = new System.Drawing.Size(217, 30);
             this.linkLabelLicenceQuad64.TabIndex = 12;
             this.linkLabelLicenceQuad64.TabStop = true;
-            this.linkLabelLicenceQuad64.Text = "License: License (MIT)\r\nCopyright (c) 2017 David Benepe";
+            this.linkLabelLicenceQuad64.Text = Re4QuadExtremeEditor.src.Lang.GetText(Re4QuadExtremeEditor.src.Class.Enums.eLang.Credits_linkLabelLicenceQuad64);
             this.linkLabelLicenceQuad64.LinkClicked += new System.Windows.Forms.LinkLabelLinkClickedEventHandler(this.linkLabelLicenceQuad64_LinkClicked);
             // 
             // linkLabelGuad64Project
@@ -187,7 +187,7 @@ namespace Re4QuadExtremeEditor.src.Forms
             this.linkLabelGuad64Project.Size = new System.Drawing.Size(262, 15);
             this.linkLabelGuad64Project.TabIndex = 11;
             this.linkLabelGuad64Project.TabStop = true;
-            this.linkLabelGuad64Project.Text = "Project: github.com/DavidSM64/Quad64";
+            this.linkLabelGuad64Project.Text = Re4QuadExtremeEditor.src.Lang.GetText(Re4QuadExtremeEditor.src.Class.Enums.eLang.Credits_linkLabelGuad64Project);
             this.linkLabelGuad64Project.LinkClicked += new System.Windows.Forms.LinkLabelLinkClickedEventHandler(this.linkLabelGuad64Project_LinkClicked);
             // 
             // labelDavidSM64
@@ -197,7 +197,7 @@ namespace Re4QuadExtremeEditor.src.Forms
             this.labelDavidSM64.Name = "labelDavidSM64";
             this.labelDavidSM64.Size = new System.Drawing.Size(232, 15);
             this.labelDavidSM64.TabIndex = 10;
-            this.labelDavidSM64.Text = "Author: David Benepe (DavidSM64)";
+            this.labelDavidSM64.Text = Re4QuadExtremeEditor.src.Lang.GetText(Re4QuadExtremeEditor.src.Class.Enums.eLang.Credits_labelDavidSM64);
             // 
             // labelQuad64
             // 
@@ -207,7 +207,7 @@ namespace Re4QuadExtremeEditor.src.Forms
             this.labelQuad64.Name = "labelQuad64";
             this.labelQuad64.Size = new System.Drawing.Size(187, 30);
             this.labelQuad64.TabIndex = 9;
-            this.labelQuad64.Text = "The program is based on \r\nand uses code from Quad64";
+            this.labelQuad64.Text = Re4QuadExtremeEditor.src.Lang.GetText(Re4QuadExtremeEditor.src.Class.Enums.eLang.Credits_labelQuad64);
             // 
             // linkLabelLordVincGitHub
             // 
@@ -218,7 +218,7 @@ namespace Re4QuadExtremeEditor.src.Forms
             this.linkLabelLordVincGitHub.Size = new System.Drawing.Size(188, 15);
             this.linkLabelLordVincGitHub.TabIndex = 8;
             this.linkLabelLordVincGitHub.TabStop = true;
-            this.linkLabelLordVincGitHub.Text = "GitHub: github.com/Lordvinc";
+            this.linkLabelLordVincGitHub.Text = Re4QuadExtremeEditor.src.Lang.GetText(Re4QuadExtremeEditor.src.Class.Enums.eLang.Credits_linkLabelLordVincGitHub);
             this.linkLabelLordVincGitHub.LinkClicked += new System.Windows.Forms.LinkLabelLinkClickedEventHandler(this.linkLabelLordVincGitHub_LinkClicked);
             // 
             // linkLabelLordVincBlog
@@ -230,7 +230,7 @@ namespace Re4QuadExtremeEditor.src.Forms
             this.linkLabelLordVincBlog.Size = new System.Drawing.Size(215, 15);
             this.linkLabelLordVincBlog.TabIndex = 7;
             this.linkLabelLordVincBlog.TabStop = true;
-            this.linkLabelLordVincBlog.Text = "Blog Link: lordvinc.blogspot.com";
+            this.linkLabelLordVincBlog.Text = Re4QuadExtremeEditor.src.Lang.GetText(Re4QuadExtremeEditor.src.Class.Enums.eLang.Credits_linkLabelLordVincBlog);
             this.linkLabelLordVincBlog.LinkClicked += new System.Windows.Forms.LinkLabelLinkClickedEventHandler(this.linkLabelLordVincBlog_LinkClicked);
             // 
             // labelTranslate
@@ -241,7 +241,7 @@ namespace Re4QuadExtremeEditor.src.Forms
             this.labelTranslate.Name = "labelTranslate";
             this.labelTranslate.Size = new System.Drawing.Size(197, 15);
             this.labelTranslate.TabIndex = 6;
-            this.labelTranslate.Text = "Translate to English: Lordvinc";
+            this.labelTranslate.Text = Re4QuadExtremeEditor.src.Lang.GetText(Re4QuadExtremeEditor.src.Class.Enums.eLang.Credits_labelTranslate);
             // 
             // linkLabelJaderLinkGitHub
             // 
@@ -252,7 +252,7 @@ namespace Re4QuadExtremeEditor.src.Forms
             this.linkLabelJaderLinkGitHub.Size = new System.Drawing.Size(209, 15);
             this.linkLabelJaderLinkGitHub.TabIndex = 5;
             this.linkLabelJaderLinkGitHub.TabStop = true;
-            this.linkLabelJaderLinkGitHub.Text = "GitHub: github.com/JADERLINK";
+            this.linkLabelJaderLinkGitHub.Text = Re4QuadExtremeEditor.src.Lang.GetText(Re4QuadExtremeEditor.src.Class.Enums.eLang.Credits_linkLabelJaderLinkGitHub);
             this.linkLabelJaderLinkGitHub.LinkClicked += new System.Windows.Forms.LinkLabelLinkClickedEventHandler(this.linkLabelJaderLinkGitHub_LinkClicked);
             // 
             // labelMainAuthor
@@ -263,7 +263,7 @@ namespace Re4QuadExtremeEditor.src.Forms
             this.labelMainAuthor.Name = "labelMainAuthor";
             this.labelMainAuthor.Size = new System.Drawing.Size(167, 15);
             this.labelMainAuthor.TabIndex = 3;
-            this.labelMainAuthor.Text = "Main Author: JADERLINK";
+            this.labelMainAuthor.Text = Re4QuadExtremeEditor.src.Lang.GetText(Re4QuadExtremeEditor.src.Class.Enums.eLang.Credits_labelMainAuthor);
             // 
             // linkLabelJaderLinkBlog
             // 
@@ -274,7 +274,7 @@ namespace Re4QuadExtremeEditor.src.Forms
             this.linkLabelJaderLinkBlog.Size = new System.Drawing.Size(221, 15);
             this.linkLabelJaderLinkBlog.TabIndex = 2;
             this.linkLabelJaderLinkBlog.TabStop = true;
-            this.linkLabelJaderLinkBlog.Text = "Blog Link: jaderlink.blogspot.com";
+            this.linkLabelJaderLinkBlog.Text = Re4QuadExtremeEditor.src.Lang.GetText(Re4QuadExtremeEditor.src.Class.Enums.eLang.Credits_linkLabelJaderLinkBlog);
             this.linkLabelJaderLinkBlog.LinkClicked += new System.Windows.Forms.LinkLabelLinkClickedEventHandler(this.linkLabelJaderLinkBlog_LinkClicked);
             // 
             // groupBoxAPIs
@@ -300,7 +300,7 @@ namespace Re4QuadExtremeEditor.src.Forms
             this.groupBoxAPIs.Size = new System.Drawing.Size(385, 360);
             this.groupBoxAPIs.TabIndex = 2;
             this.groupBoxAPIs.TabStop = false;
-            this.groupBoxAPIs.Text = "API\'s";
+            this.groupBoxAPIs.Text = Re4QuadExtremeEditor.src.Lang.GetText(Re4QuadExtremeEditor.src.Class.Enums.eLang.Credits_groupBoxAPIs);
             // 
             // linkLabelLicenseJsonNET
             // 
@@ -311,7 +311,7 @@ namespace Re4QuadExtremeEditor.src.Forms
             this.linkLabelLicenseJsonNET.Size = new System.Drawing.Size(347, 30);
             this.linkLabelLicenseJsonNET.TabIndex = 15;
             this.linkLabelLicenseJsonNET.TabStop = true;
-            this.linkLabelLicenseJsonNET.Text = "License : The MIT License (MIT) - Copyright (c) 2007 \r\nJames Newton-King";
+            this.linkLabelLicenseJsonNET.Text = Re4QuadExtremeEditor.src.Lang.GetText(Re4QuadExtremeEditor.src.Class.Enums.eLang.Credits_linkLabelLicenseJsonNET);
             this.linkLabelLicenseJsonNET.LinkClicked += new System.Windows.Forms.LinkLabelLinkClickedEventHandler(this.linkLabelLicenseJsonNET_LinkClicked);
             // 
             // linkLabelSiteJsonNET
@@ -323,7 +323,7 @@ namespace Re4QuadExtremeEditor.src.Forms
             this.linkLabelSiteJsonNET.Size = new System.Drawing.Size(205, 15);
             this.linkLabelSiteJsonNET.TabIndex = 14;
             this.linkLabelSiteJsonNET.TabStop = true;
-            this.linkLabelSiteJsonNET.Text = "Site: www.newtonsoft.com/json";
+            this.linkLabelSiteJsonNET.Text = Re4QuadExtremeEditor.src.Lang.GetText(Re4QuadExtremeEditor.src.Class.Enums.eLang.Credits_linkLabelSiteJsonNET);
             this.linkLabelSiteJsonNET.LinkClicked += new System.Windows.Forms.LinkLabelLinkClickedEventHandler(this.linkLabelSiteJsonNET_LinkClicked);
             // 
             // labelJsonNET
@@ -334,7 +334,7 @@ namespace Re4QuadExtremeEditor.src.Forms
             this.labelJsonNET.Name = "labelJsonNET";
             this.labelJsonNET.Size = new System.Drawing.Size(144, 15);
             this.labelJsonNET.TabIndex = 13;
-            this.labelJsonNET.Text = "Json.NET  (.DLL file):";
+            this.labelJsonNET.Text = Re4QuadExtremeEditor.src.Lang.GetText(Re4QuadExtremeEditor.src.Class.Enums.eLang.Credits_labelJsonNET);
             // 
             // linkLabelLicenseOpenTK
             // 
@@ -345,8 +345,7 @@ namespace Re4QuadExtremeEditor.src.Forms
             this.linkLabelLicenseOpenTK.Size = new System.Drawing.Size(347, 30);
             this.linkLabelLicenseOpenTK.TabIndex = 12;
             this.linkLabelLicenseOpenTK.TabStop = true;
-            this.linkLabelLicenseOpenTK.Text = "License:  MIT License Copyright (c) 2006-2020 \r\nStefanos Apostolopoulos for the O" +
-    "pen Toolkit project.";
+            this.linkLabelLicenseOpenTK.Text = Re4QuadExtremeEditor.src.Lang.GetText(Re4QuadExtremeEditor.src.Class.Enums.eLang.Credits_linkLabelLicenseOpenTK);
             this.linkLabelLicenseOpenTK.LinkClicked += new System.Windows.Forms.LinkLabelLinkClickedEventHandler(this.linkLabelLicenseOpenTK_LinkClicked);
             // 
             // linkLabelNugetGLControl
@@ -358,7 +357,7 @@ namespace Re4QuadExtremeEditor.src.Forms
             this.linkLabelNugetGLControl.Size = new System.Drawing.Size(168, 15);
             this.linkLabelNugetGLControl.TabIndex = 11;
             this.linkLabelNugetGLControl.TabStop = true;
-            this.linkLabelNugetGLControl.Text = "Nuget OpenTK.GLControl";
+            this.linkLabelNugetGLControl.Text = Re4QuadExtremeEditor.src.Lang.GetText(Re4QuadExtremeEditor.src.Class.Enums.eLang.Credits_linkLabelNugetGLControl);
             this.linkLabelNugetGLControl.LinkClicked += new System.Windows.Forms.LinkLabelLinkClickedEventHandler(this.linkLabelNugetGLControl_LinkClicked);
             // 
             // linkLabelNugetOpenTK
@@ -370,7 +369,7 @@ namespace Re4QuadExtremeEditor.src.Forms
             this.linkLabelNugetOpenTK.Size = new System.Drawing.Size(104, 15);
             this.linkLabelNugetOpenTK.TabIndex = 10;
             this.linkLabelNugetOpenTK.TabStop = true;
-            this.linkLabelNugetOpenTK.Text = "Nuget. OpenTK";
+            this.linkLabelNugetOpenTK.Text = Re4QuadExtremeEditor.src.Lang.GetText(Re4QuadExtremeEditor.src.Class.Enums.eLang.Credits_linkLabelNugetOpenTK);
             this.linkLabelNugetOpenTK.LinkClicked += new System.Windows.Forms.LinkLabelLinkClickedEventHandler(this.linkLabelNugetOpenTK_LinkClicked);
             // 
             // linkLabelSiteOpenTK
@@ -382,7 +381,7 @@ namespace Re4QuadExtremeEditor.src.Forms
             this.linkLabelSiteOpenTK.Size = new System.Drawing.Size(107, 15);
             this.linkLabelSiteOpenTK.TabIndex = 9;
             this.linkLabelSiteOpenTK.TabStop = true;
-            this.linkLabelSiteOpenTK.Text = "Site: opentk.net";
+            this.linkLabelSiteOpenTK.Text = Re4QuadExtremeEditor.src.Lang.GetText(Re4QuadExtremeEditor.src.Class.Enums.eLang.Credits_linkLabelSiteOpenTK);
             this.linkLabelSiteOpenTK.LinkClicked += new System.Windows.Forms.LinkLabelLinkClickedEventHandler(this.linkLabelSiteOpenTK_LinkClicked);
             // 
             // labelOpenTK
@@ -393,7 +392,7 @@ namespace Re4QuadExtremeEditor.src.Forms
             this.labelOpenTK.Name = "labelOpenTK";
             this.labelOpenTK.Size = new System.Drawing.Size(134, 15);
             this.labelOpenTK.TabIndex = 8;
-            this.labelOpenTK.Text = "OpenTK  (.DLL file):";
+            this.labelOpenTK.Text = Re4QuadExtremeEditor.src.Lang.GetText(Re4QuadExtremeEditor.src.Class.Enums.eLang.Credits_labelOpenTK);
             // 
             // linkLabelLicenseTGA
             // 
@@ -404,7 +403,7 @@ namespace Re4QuadExtremeEditor.src.Forms
             this.linkLabelLicenseTGA.Size = new System.Drawing.Size(365, 15);
             this.linkLabelLicenseTGA.TabIndex = 7;
             this.linkLabelLicenseTGA.TabStop = true;
-            this.linkLabelLicenseTGA.Text = "License:  MIT License - Copyright (c) 2017 TGASharpLib";
+            this.linkLabelLicenseTGA.Text = Re4QuadExtremeEditor.src.Lang.GetText(Re4QuadExtremeEditor.src.Class.Enums.eLang.Credits_linkLabelLicenseTGA);
             this.linkLabelLicenseTGA.LinkClicked += new System.Windows.Forms.LinkLabelLinkClickedEventHandler(this.linkLabelLicenseTGA_LinkClicked);
             // 
             // linkLabelTgaGitLab
@@ -416,7 +415,7 @@ namespace Re4QuadExtremeEditor.src.Forms
             this.linkLabelTgaGitLab.Size = new System.Drawing.Size(94, 15);
             this.linkLabelTgaGitLab.TabIndex = 6;
             this.linkLabelTgaGitLab.TabStop = true;
-            this.linkLabelTgaGitLab.Text = "Gitlab Project";
+            this.linkLabelTgaGitLab.Text = Re4QuadExtremeEditor.src.Lang.GetText(Re4QuadExtremeEditor.src.Class.Enums.eLang.Credits_linkLabelTgaGitLab);
             this.linkLabelTgaGitLab.LinkClicked += new System.Windows.Forms.LinkLabelLinkClickedEventHandler(this.linkLabelTgaGitLab_LinkClicked);
             // 
             // linkLabelTgaGitHub
@@ -428,7 +427,7 @@ namespace Re4QuadExtremeEditor.src.Forms
             this.linkLabelTgaGitHub.Size = new System.Drawing.Size(98, 15);
             this.linkLabelTgaGitHub.TabIndex = 5;
             this.linkLabelTgaGitHub.TabStop = true;
-            this.linkLabelTgaGitHub.Text = "Github Project";
+            this.linkLabelTgaGitHub.Text = Re4QuadExtremeEditor.src.Lang.GetText(Re4QuadExtremeEditor.src.Class.Enums.eLang.Credits_linkLabelTgaGitHub);
             this.linkLabelTgaGitHub.LinkClicked += new System.Windows.Forms.LinkLabelLinkClickedEventHandler(this.linkLabelTgaGitHub_LinkClicked);
             // 
             // labelZelenskyi
@@ -438,7 +437,7 @@ namespace Re4QuadExtremeEditor.src.Forms
             this.labelZelenskyi.Name = "labelZelenskyi";
             this.labelZelenskyi.Size = new System.Drawing.Size(319, 15);
             this.labelZelenskyi.TabIndex = 4;
-            this.labelZelenskyi.Text = "By: Zelenskyi Alexandr (Зеленський Олександр)";
+            this.labelZelenskyi.Text = Re4QuadExtremeEditor.src.Lang.GetText(Re4QuadExtremeEditor.src.Class.Enums.eLang.Credits_labelZelenskyi);
             // 
             // labelTGASharpLib
             // 
@@ -448,7 +447,7 @@ namespace Re4QuadExtremeEditor.src.Forms
             this.labelTGASharpLib.Name = "labelTGASharpLib";
             this.labelTGASharpLib.Size = new System.Drawing.Size(156, 15);
             this.labelTGASharpLib.TabIndex = 3;
-            this.labelTGASharpLib.Text = "TGASharpLib (In code):";
+            this.labelTGASharpLib.Text = Re4QuadExtremeEditor.src.Lang.GetText(Re4QuadExtremeEditor.src.Class.Enums.eLang.Credits_labelTGASharpLib);
             // 
             // labelmagnum29
             // 
@@ -457,7 +456,7 @@ namespace Re4QuadExtremeEditor.src.Forms
             this.labelmagnum29.Name = "labelmagnum29";
             this.labelmagnum29.Size = new System.Drawing.Size(283, 30);
             this.labelmagnum29.TabIndex = 2;
-            this.labelmagnum29.Text = "based on PMD 2 SMD Converter (magnum)\r\nby magnum29   (Written in perl language)";
+            this.labelmagnum29.Text = Re4QuadExtremeEditor.src.Lang.GetText(Re4QuadExtremeEditor.src.Class.Enums.eLang.Credits_labelmagnum29);
             // 
             // labelPMDbyJADERLINK
             // 
@@ -466,7 +465,7 @@ namespace Re4QuadExtremeEditor.src.Forms
             this.labelPMDbyJADERLINK.Name = "labelPMDbyJADERLINK";
             this.labelPMDbyJADERLINK.Size = new System.Drawing.Size(105, 15);
             this.labelPMDbyJADERLINK.TabIndex = 1;
-            this.labelPMDbyJADERLINK.Text = "By: JADERLINK";
+            this.labelPMDbyJADERLINK.Text = Re4QuadExtremeEditor.src.Lang.GetText(Re4QuadExtremeEditor.src.Class.Enums.eLang.Credits_labelPMDbyJADERLINK);
             // 
             // labelPMD_API
             // 
@@ -476,7 +475,7 @@ namespace Re4QuadExtremeEditor.src.Forms
             this.labelPMD_API.Name = "labelPMD_API";
             this.labelPMD_API.Size = new System.Drawing.Size(132, 15);
             this.labelPMD_API.TabIndex = 0;
-            this.labelPMD_API.Text = "PMD_API (In code):";
+            this.labelPMD_API.Text = Re4QuadExtremeEditor.src.Lang.GetText(Re4QuadExtremeEditor.src.Class.Enums.eLang.Credits_labelPMD_API);
             // 
             // groupBoxCodeproject
             // 
@@ -490,7 +489,7 @@ namespace Re4QuadExtremeEditor.src.Forms
             this.groupBoxCodeproject.Size = new System.Drawing.Size(717, 86);
             this.groupBoxCodeproject.TabIndex = 3;
             this.groupBoxCodeproject.TabStop = false;
-            this.groupBoxCodeproject.Text = "Used codes of www.codeproject.com";
+            this.groupBoxCodeproject.Text = Re4QuadExtremeEditor.src.Lang.GetText(Re4QuadExtremeEditor.src.Class.Enums.eLang.Credits_groupBoxCodeproject);
             // 
             // linkLabelCustomizedDisplay
             // 
@@ -501,7 +500,7 @@ namespace Re4QuadExtremeEditor.src.Forms
             this.linkLabelCustomizedDisplay.Size = new System.Drawing.Size(363, 15);
             this.linkLabelCustomizedDisplay.TabIndex = 4;
             this.linkLabelCustomizedDisplay.TabStop = true;
-            this.linkLabelCustomizedDisplay.Text = "Customized Display of Collection Data in a PropertyGrid";
+            this.linkLabelCustomizedDisplay.Text = Re4QuadExtremeEditor.src.Lang.GetText(Re4QuadExtremeEditor.src.Class.Enums.eLang.Credits_linkLabelCustomizedDisplay);
             this.linkLabelCustomizedDisplay.LinkClicked += new System.Windows.Forms.LinkLabelLinkClickedEventHandler(this.linkLabelCustomizedDisplay_LinkClicked);
             // 
             // linkLabelDynamicProperties
@@ -513,7 +512,7 @@ namespace Re4QuadExtremeEditor.src.Forms
             this.linkLabelDynamicProperties.Size = new System.Drawing.Size(237, 15);
             this.linkLabelDynamicProperties.TabIndex = 3;
             this.linkLabelDynamicProperties.TabStop = true;
-            this.linkLabelDynamicProperties.Text = "Dynamic Properties for PropertyGrid";
+            this.linkLabelDynamicProperties.Text = Re4QuadExtremeEditor.src.Lang.GetText(Re4QuadExtremeEditor.src.Class.Enums.eLang.Credits_linkLabelDynamicProperties);
             this.linkLabelDynamicProperties.LinkClicked += new System.Windows.Forms.LinkLabelLinkClickedEventHandler(this.linkLabelDynamicProperties_LinkClicked);
             // 
             // linkLabelMultiselectTreeView
@@ -525,7 +524,7 @@ namespace Re4QuadExtremeEditor.src.Forms
             this.linkLabelMultiselectTreeView.Size = new System.Drawing.Size(136, 15);
             this.linkLabelMultiselectTreeView.TabIndex = 2;
             this.linkLabelMultiselectTreeView.TabStop = true;
-            this.linkLabelMultiselectTreeView.Text = "MultiselectTreeView";
+            this.linkLabelMultiselectTreeView.Text = Re4QuadExtremeEditor.src.Lang.GetText(Re4QuadExtremeEditor.src.Class.Enums.eLang.Credits_linkLabelMultiselectTreeView);
             this.linkLabelMultiselectTreeView.LinkClicked += new System.Windows.Forms.LinkLabelLinkClickedEventHandler(this.linkLabelMultiselectTreeView_LinkClicked);
             // 
             // linkLabelGridComboBox
@@ -537,7 +536,7 @@ namespace Re4QuadExtremeEditor.src.Forms
             this.linkLabelGridComboBox.Size = new System.Drawing.Size(103, 15);
             this.linkLabelGridComboBox.TabIndex = 1;
             this.linkLabelGridComboBox.TabStop = true;
-            this.linkLabelGridComboBox.Text = "GridComboBox";
+            this.linkLabelGridComboBox.Text = Re4QuadExtremeEditor.src.Lang.GetText(Re4QuadExtremeEditor.src.Class.Enums.eLang.Credits_linkLabelGridComboBox);
             this.linkLabelGridComboBox.LinkClicked += new System.Windows.Forms.LinkLabelLinkClickedEventHandler(this.linkLabelGridComboBox_LinkClicked);
             // 
             // linkLabelLicenseCodeProject
@@ -549,7 +548,7 @@ namespace Re4QuadExtremeEditor.src.Forms
             this.linkLabelLicenseCodeProject.Size = new System.Drawing.Size(349, 15);
             this.linkLabelLicenseCodeProject.TabIndex = 0;
             this.linkLabelLicenseCodeProject.TabStop = true;
-            this.linkLabelLicenseCodeProject.Text = "License: The Code Project Open License (CPOL) 1.02";
+            this.linkLabelLicenseCodeProject.Text = Re4QuadExtremeEditor.src.Lang.GetText(Re4QuadExtremeEditor.src.Class.Enums.eLang.Credits_linkLabelLicenseCodeProject);
             this.linkLabelLicenseCodeProject.LinkClicked += new System.Windows.Forms.LinkLabelLinkClickedEventHandler(this.linkLabelLicenseCodeProject_LinkClicked);
             // 
             // groupBoxDocumentation
@@ -560,7 +559,7 @@ namespace Re4QuadExtremeEditor.src.Forms
             this.groupBoxDocumentation.Size = new System.Drawing.Size(715, 79);
             this.groupBoxDocumentation.TabIndex = 4;
             this.groupBoxDocumentation.TabStop = false;
-            this.groupBoxDocumentation.Text = "Documentation";
+            this.groupBoxDocumentation.Text = Re4QuadExtremeEditor.src.Lang.GetText(Re4QuadExtremeEditor.src.Class.Enums.eLang.Credits_groupBoxDocumentation);
             // 
             // labelDocText
             // 
@@ -569,7 +568,7 @@ namespace Re4QuadExtremeEditor.src.Forms
             this.labelDocText.Name = "labelDocText";
             this.labelDocText.Size = new System.Drawing.Size(636, 45);
             this.labelDocText.TabIndex = 0;
-            this.labelDocText.Text = resources.GetString("labelDocText.Text");
+            this.labelDocText.Text = Re4QuadExtremeEditor.src.Lang.GetText(Re4QuadExtremeEditor.src.Class.Enums.eLang.Credits_labelDocText);
             // 
             // linkLabelSonOfPercia
             // 
@@ -580,7 +579,7 @@ namespace Re4QuadExtremeEditor.src.Forms
             this.linkLabelSonOfPercia.Size = new System.Drawing.Size(223, 15);
             this.linkLabelSonOfPercia.TabIndex = 16;
             this.linkLabelSonOfPercia.TabStop = true;
-            this.linkLabelSonOfPercia.Text = "RE4UHD Toolset by Son of Persia";
+            this.linkLabelSonOfPercia.Text = Re4QuadExtremeEditor.src.Lang.GetText(Re4QuadExtremeEditor.src.Class.Enums.eLang.Credits_linkLabelSonOfPercia);
             this.linkLabelSonOfPercia.LinkClicked += new System.Windows.Forms.LinkLabelLinkClickedEventHandler(this.linkLabelSonOfPercia_LinkClicked);
             // 
             // linkLabelMrCurious
@@ -592,7 +591,7 @@ namespace Re4QuadExtremeEditor.src.Forms
             this.linkLabelMrCurious.Size = new System.Drawing.Size(216, 15);
             this.linkLabelMrCurious.TabIndex = 17;
             this.linkLabelMrCurious.TabStop = true;
-            this.linkLabelMrCurious.Text = "RE4UHD Tutorials by Mr.Curious";
+            this.linkLabelMrCurious.Text = Re4QuadExtremeEditor.src.Lang.GetText(Re4QuadExtremeEditor.src.Class.Enums.eLang.Credits_linkLabelMrCurious);
             this.linkLabelMrCurious.LinkClicked += new System.Windows.Forms.LinkLabelLinkClickedEventHandler(this.linkLabelMrCurious_LinkClicked);
             // 
             // buttonCLOSE
@@ -601,22 +600,21 @@ namespace Re4QuadExtremeEditor.src.Forms
             this.buttonCLOSE.Name = "buttonCLOSE";
             this.buttonCLOSE.Size = new System.Drawing.Size(75, 23);
             this.buttonCLOSE.TabIndex = 18;
-            this.buttonCLOSE.Text = "CLOSE";
-            this.buttonCLOSE.UseVisualStyleBackColor = true;
+            this.buttonCLOSE.Text = Re4QuadExtremeEditor.src.Lang.GetText(Re4QuadExtremeEditor.src.Class.Enums.eLang.Credits_buttonCLOSE);
             this.buttonCLOSE.Click += new System.EventHandler(this.buttonCLOSE_Click);
             // 
             // linkLabelDonate
             // 
             this.linkLabelDonate.ActiveLinkColor = System.Drawing.Color.Black;
             this.linkLabelDonate.AutoSize = true;
-            this.linkLabelDonate.Font = new System.Drawing.Font("Microsoft Sans Serif", 9F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.linkLabelDonate.Font = Re4QuadExtremeEditor.src.AppFonts.Inter(9F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.linkLabelDonate.LinkColor = System.Drawing.Color.Navy;
             this.linkLabelDonate.Location = new System.Drawing.Point(286, 19);
             this.linkLabelDonate.Name = "linkLabelDonate";
             this.linkLabelDonate.Size = new System.Drawing.Size(423, 15);
             this.linkLabelDonate.TabIndex = 2;
             this.linkLabelDonate.TabStop = true;
-            this.linkLabelDonate.Text = "To donate to JADERLINK go to: https://jaderlink.github.io/Donate/";
+            this.linkLabelDonate.Text = Re4QuadExtremeEditor.src.Lang.GetText(Re4QuadExtremeEditor.src.Class.Enums.eLang.Credits_linkLabelDonate);
             this.linkLabelDonate.LinkClicked += new System.Windows.Forms.LinkLabelLinkClickedEventHandler(this.linkLabelDonate_LinkClicked);
             // 
             // CreditsForm
@@ -632,14 +630,14 @@ namespace Re4QuadExtremeEditor.src.Forms
             this.Controls.Add(this.groupBoxAPIs);
             this.Controls.Add(this.groupBoxAuthors);
             this.Controls.Add(this.groupBoxProjectLinks);
-            this.Font = new System.Drawing.Font("Microsoft Sans Serif", 9F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.Font = Re4QuadExtremeEditor.src.AppFonts.Inter(9F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.FormBorderStyle = System.Windows.Forms.FormBorderStyle.FixedToolWindow;
             this.Icon = ((System.Drawing.Icon)(resources.GetObject("$this.Icon")));
             this.MaximizeBox = false;
             this.MinimizeBox = false;
             this.Name = "CreditsForm";
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterParent;
-            this.Text = "Credits";
+            this.Text = Re4QuadExtremeEditor.src.Lang.GetText(Re4QuadExtremeEditor.src.Class.Enums.eLang.CreditsForm);
             this.TopMost = true;
             this.KeyDown += new System.Windows.Forms.KeyEventHandler(this.CreditsForm_KeyDown);
             this.groupBoxProjectLinks.ResumeLayout(false);
@@ -659,9 +657,9 @@ namespace Re4QuadExtremeEditor.src.Forms
 
         #endregion
 
-        private System.Windows.Forms.GroupBox groupBoxProjectLinks;
+        private PowerLib.WinForms.Controls.XGroupBox groupBoxProjectLinks;
         private System.Windows.Forms.LinkLabel linkLabelProjectGitHub;
-        private System.Windows.Forms.GroupBox groupBoxAuthors;
+        private PowerLib.WinForms.Controls.XGroupBox groupBoxAuthors;
         private System.Windows.Forms.LinkLabel linkLabelLicenceQuad64;
         private System.Windows.Forms.LinkLabel linkLabelGuad64Project;
         private System.Windows.Forms.Label labelDavidSM64;
@@ -672,7 +670,7 @@ namespace Re4QuadExtremeEditor.src.Forms
         private System.Windows.Forms.LinkLabel linkLabelJaderLinkGitHub;
         private System.Windows.Forms.Label labelMainAuthor;
         private System.Windows.Forms.LinkLabel linkLabelJaderLinkBlog;
-        private System.Windows.Forms.GroupBox groupBoxAPIs;
+        private PowerLib.WinForms.Controls.XGroupBox groupBoxAPIs;
         private System.Windows.Forms.LinkLabel linkLabelLicenseJsonNET;
         private System.Windows.Forms.LinkLabel linkLabelSiteJsonNET;
         private System.Windows.Forms.Label labelJsonNET;
@@ -689,20 +687,20 @@ namespace Re4QuadExtremeEditor.src.Forms
         private System.Windows.Forms.Label labelmagnum29;
         private System.Windows.Forms.Label labelPMDbyJADERLINK;
         private System.Windows.Forms.Label labelPMD_API;
-        private System.Windows.Forms.GroupBox groupBoxCodeproject;
+        private PowerLib.WinForms.Controls.XGroupBox groupBoxCodeproject;
         private System.Windows.Forms.LinkLabel linkLabelCustomizedDisplay;
         private System.Windows.Forms.LinkLabel linkLabelDynamicProperties;
         private System.Windows.Forms.LinkLabel linkLabelMultiselectTreeView;
         private System.Windows.Forms.LinkLabel linkLabelGridComboBox;
         private System.Windows.Forms.LinkLabel linkLabelLicenseCodeProject;
-        private System.Windows.Forms.GroupBox groupBoxDocumentation;
+        private PowerLib.WinForms.Controls.XGroupBox groupBoxDocumentation;
         private System.Windows.Forms.Label labelDocText;
         private System.Windows.Forms.TextBox textBoxJaderLinkEmail;
         private System.Windows.Forms.LinkLabel linkLabelYoutubeLordvinc;
         private System.Windows.Forms.LinkLabel linkLabelYoutubeJaderLink;
         private System.Windows.Forms.LinkLabel linkLabelSonOfPercia;
         private System.Windows.Forms.LinkLabel linkLabelMrCurious;
-        private System.Windows.Forms.Button buttonCLOSE;
+        private PowerLib.WinForms.Controls.XButton buttonCLOSE;
         private System.Windows.Forms.LinkLabel linkLabelDonate;
     }
 }

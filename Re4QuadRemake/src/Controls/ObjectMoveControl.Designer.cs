@@ -1,4 +1,4 @@
-﻿
+
 namespace Re4QuadExtremeEditor.src.Controls
 {
     partial class ObjectMoveControl
@@ -36,14 +36,14 @@ namespace Re4QuadExtremeEditor.src.Controls
             this.moveObjHorizontal3 = new System.Windows.Forms.PictureBox();
             this.moveObjHorizontal2 = new System.Windows.Forms.PictureBox();
             this.moveObjHorizontal1 = new System.Windows.Forms.PictureBox();
-            this.labelObjSpeed = new System.Windows.Forms.Label();
+            this.labelObjSpeed = new Re4QuadExtremeEditor.src.Controls.AlwaysVisibleLabel();
             this.trackBarMoveSpeed = new System.Windows.Forms.TrackBar();
             this.comboBoxMoveMode = new System.Windows.Forms.ComboBox();
-            this.buttonDropToGround = new System.Windows.Forms.Button();
-            this.checkBoxMoveRelativeCam = new System.Windows.Forms.CheckBox();
-            this.checkBoxLockMoveSquareHorizontal = new System.Windows.Forms.CheckBox();
-            this.checkBoxLockMoveSquareVertical = new System.Windows.Forms.CheckBox();
-            this.checkBoxKeepOnGround = new System.Windows.Forms.CheckBox();
+            this.buttonDropToGround = new PowerLib.WinForms.Controls.XButton();
+            this.checkBoxMoveRelativeCam = new ReaLTaiizor.Controls.HopeCheckBox();
+            this.checkBoxLockMoveSquareHorizontal = new ReaLTaiizor.Controls.HopeCheckBox();
+            this.checkBoxLockMoveSquareVertical = new ReaLTaiizor.Controls.HopeCheckBox();
+            this.checkBoxKeepOnGround = new ReaLTaiizor.Controls.HopeCheckBox();
             this.panelMoveObject.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.moveObjSquare)).BeginInit();
             ((System.ComponentModel.ISupportInitialize)(this.moveObjVertical)).BeginInit();
@@ -151,21 +151,23 @@ namespace Re4QuadExtremeEditor.src.Controls
             // 
             // labelObjSpeed
             // 
-            this.labelObjSpeed.Font = new System.Drawing.Font("Courier New", 8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.labelObjSpeed.Location = new System.Drawing.Point(239, 27);
+            this.labelObjSpeed.Font = Re4QuadExtremeEditor.src.AppFonts.JetBrainsMono(8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.labelObjSpeed.AutoSize = false;
+            this.labelObjSpeed.Location = new System.Drawing.Point(233, 0);
             this.labelObjSpeed.Name = "labelObjSpeed";
-            this.labelObjSpeed.Size = new System.Drawing.Size(155, 14);
+            this.labelObjSpeed.Size = new System.Drawing.Size(165, 18);
             this.labelObjSpeed.TabIndex = 3;
-            this.labelObjSpeed.Text = "Move speed: 100%";
+            this.labelObjSpeed.Text = Re4QuadExtremeEditor.src.Lang.GetTextOr(Re4QuadExtremeEditor.src.Class.Enums.eLang.labelObjSpeed, "Move speed:") + " 100%";
             this.labelObjSpeed.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
             // 
             // trackBarMoveSpeed
             // 
+            this.trackBarMoveSpeed.AutoSize = false;
             this.trackBarMoveSpeed.LargeChange = 10;
-            this.trackBarMoveSpeed.Location = new System.Drawing.Point(233, 1);
+            this.trackBarMoveSpeed.Location = new System.Drawing.Point(233, 18);
             this.trackBarMoveSpeed.Maximum = 100;
             this.trackBarMoveSpeed.Name = "trackBarMoveSpeed";
-            this.trackBarMoveSpeed.Size = new System.Drawing.Size(165, 45);
+            this.trackBarMoveSpeed.Size = new System.Drawing.Size(165, 24);
             this.trackBarMoveSpeed.SmallChange = 5;
             this.trackBarMoveSpeed.TabIndex = 2;
             this.trackBarMoveSpeed.TabStop = false;
@@ -176,7 +178,7 @@ namespace Re4QuadExtremeEditor.src.Controls
             // comboBoxMoveMode
             // 
             this.comboBoxMoveMode.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
-            this.comboBoxMoveMode.Font = new System.Drawing.Font("Corbel", 9F, System.Drawing.FontStyle.Bold);
+            this.comboBoxMoveMode.Font = Re4QuadExtremeEditor.src.AppFonts.Inter(9F, System.Drawing.FontStyle.Bold);
             this.comboBoxMoveMode.FormattingEnabled = true;
             this.comboBoxMoveMode.Location = new System.Drawing.Point(3, 102);
             this.comboBoxMoveMode.Name = "comboBoxMoveMode";
@@ -187,66 +189,55 @@ namespace Re4QuadExtremeEditor.src.Controls
             // 
             // buttonDropToGround
             // 
-            this.buttonDropToGround.Font = new System.Drawing.Font("Corbel", 8.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.buttonDropToGround.Font = Re4QuadExtremeEditor.src.AppFonts.Inter(8.25F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.buttonDropToGround.Location = new System.Drawing.Point(123, 73);
             this.buttonDropToGround.Margin = new System.Windows.Forms.Padding(0);
             this.buttonDropToGround.Name = "buttonDropToGround";
             this.buttonDropToGround.Size = new System.Drawing.Size(108, 24);
             this.buttonDropToGround.TabIndex = 8;
             this.buttonDropToGround.TabStop = false;
-            this.buttonDropToGround.Text = "Drop to ground";
+            this.buttonDropToGround.Text = Re4QuadExtremeEditor.src.Lang.GetText(Re4QuadExtremeEditor.src.Class.Enums.eLang.buttonDropToGround);
             this.buttonDropToGround.Click += new System.EventHandler(this.buttonDropToGround_Click);
             // 
             // checkBoxMoveRelativeCam
-            // 
-            this.checkBoxMoveRelativeCam.AutoSize = true;
-            this.checkBoxMoveRelativeCam.Font = new System.Drawing.Font("Corbel", 8.25F, System.Drawing.FontStyle.Bold);
+            //
+            this.checkBoxMoveRelativeCam.Checked = true;
+            this.checkBoxMoveRelativeCam.Font = Re4QuadExtremeEditor.src.AppFonts.Inter(8.25F, System.Drawing.FontStyle.Bold);
             this.checkBoxMoveRelativeCam.Location = new System.Drawing.Point(235, 71);
             this.checkBoxMoveRelativeCam.Name = "checkBoxMoveRelativeCam";
-            this.checkBoxMoveRelativeCam.Size = new System.Drawing.Size(141, 17);
             this.checkBoxMoveRelativeCam.TabIndex = 6;
             this.checkBoxMoveRelativeCam.TabStop = false;
-            this.checkBoxMoveRelativeCam.Text = "Move relative to camera";
-            this.checkBoxMoveRelativeCam.UseVisualStyleBackColor = true;
+            this.checkBoxMoveRelativeCam.Text = Re4QuadExtremeEditor.src.Lang.GetText(Re4QuadExtremeEditor.src.Class.Enums.eLang.checkBoxMoveRelativeCam);
             this.checkBoxMoveRelativeCam.CheckedChanged += new System.EventHandler(this.checkBoxMoveRelativeCam_CheckedChanged);
             // 
             // checkBoxLockMoveSquareHorizontal
-            // 
-            this.checkBoxLockMoveSquareHorizontal.AutoSize = true;
-            this.checkBoxLockMoveSquareHorizontal.Font = new System.Drawing.Font("Corbel", 8.25F, System.Drawing.FontStyle.Bold);
+            //
+            this.checkBoxLockMoveSquareHorizontal.Font = Re4QuadExtremeEditor.src.AppFonts.Inter(8.25F, System.Drawing.FontStyle.Bold);
             this.checkBoxLockMoveSquareHorizontal.Location = new System.Drawing.Point(235, 43);
             this.checkBoxLockMoveSquareHorizontal.Name = "checkBoxLockMoveSquareHorizontal";
-            this.checkBoxLockMoveSquareHorizontal.Size = new System.Drawing.Size(163, 17);
             this.checkBoxLockMoveSquareHorizontal.TabIndex = 4;
             this.checkBoxLockMoveSquareHorizontal.TabStop = false;
-            this.checkBoxLockMoveSquareHorizontal.Text = "Lock move square horizontal";
-            this.checkBoxLockMoveSquareHorizontal.UseVisualStyleBackColor = true;
+            this.checkBoxLockMoveSquareHorizontal.Text = Re4QuadExtremeEditor.src.Lang.GetText(Re4QuadExtremeEditor.src.Class.Enums.eLang.checkBoxLockMoveSquareHorizontal);
             this.checkBoxLockMoveSquareHorizontal.CheckedChanged += new System.EventHandler(this.checkBoxLockMoveSquareHorizontal_CheckedChanged);
             // 
             // checkBoxLockMoveSquareVertical
-            // 
-            this.checkBoxLockMoveSquareVertical.AutoSize = true;
-            this.checkBoxLockMoveSquareVertical.Font = new System.Drawing.Font("Corbel", 8.25F, System.Drawing.FontStyle.Bold);
+            //
+            this.checkBoxLockMoveSquareVertical.Font = Re4QuadExtremeEditor.src.AppFonts.Inter(8.25F, System.Drawing.FontStyle.Bold);
             this.checkBoxLockMoveSquareVertical.Location = new System.Drawing.Point(235, 57);
             this.checkBoxLockMoveSquareVertical.Name = "checkBoxLockMoveSquareVertical";
-            this.checkBoxLockMoveSquareVertical.Size = new System.Drawing.Size(150, 17);
             this.checkBoxLockMoveSquareVertical.TabIndex = 5;
             this.checkBoxLockMoveSquareVertical.TabStop = false;
-            this.checkBoxLockMoveSquareVertical.Text = "Lock move square vertical";
-            this.checkBoxLockMoveSquareVertical.UseVisualStyleBackColor = true;
+            this.checkBoxLockMoveSquareVertical.Text = Re4QuadExtremeEditor.src.Lang.GetText(Re4QuadExtremeEditor.src.Class.Enums.eLang.checkBoxLockMoveSquareVertical);
             this.checkBoxLockMoveSquareVertical.CheckedChanged += new System.EventHandler(this.checkBoxLockMoveSquareVertical_CheckedChanged);
             // 
             // checkBoxKeepOnGround
-            // 
-            this.checkBoxKeepOnGround.AutoSize = true;
-            this.checkBoxKeepOnGround.Font = new System.Drawing.Font("Corbel", 8.25F, System.Drawing.FontStyle.Bold);
+            //
+            this.checkBoxKeepOnGround.Font = Re4QuadExtremeEditor.src.AppFonts.Inter(8.25F, System.Drawing.FontStyle.Bold);
             this.checkBoxKeepOnGround.Location = new System.Drawing.Point(235, 85);
             this.checkBoxKeepOnGround.Name = "checkBoxKeepOnGround";
-            this.checkBoxKeepOnGround.Size = new System.Drawing.Size(101, 17);
             this.checkBoxKeepOnGround.TabIndex = 7;
             this.checkBoxKeepOnGround.TabStop = false;
-            this.checkBoxKeepOnGround.Text = "Keep on ground";
-            this.checkBoxKeepOnGround.UseVisualStyleBackColor = true;
+            this.checkBoxKeepOnGround.Text = Re4QuadExtremeEditor.src.Lang.GetText(Re4QuadExtremeEditor.src.Class.Enums.eLang.checkBoxKeepOnGround);
             this.checkBoxKeepOnGround.CheckedChanged += new System.EventHandler(this.checkBoxKeepOnGround_CheckedChanged);
             // 
             // ObjectMoveControl
@@ -263,6 +254,7 @@ namespace Re4QuadExtremeEditor.src.Controls
             this.Controls.Add(this.panelHorizontalObject);
             this.Controls.Add(this.panelMoveObject);
             this.Controls.Add(this.trackBarMoveSpeed);
+            this.Font = Re4QuadExtremeEditor.src.AppFonts.Inter(8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.Name = "ObjectMoveControl";
             this.Size = new System.Drawing.Size(430, 126);
             this.Resize += new System.EventHandler(this.ObjectMoveControl_Resize);
@@ -283,7 +275,7 @@ namespace Re4QuadExtremeEditor.src.Controls
 
         private System.Windows.Forms.Panel panelMoveObject;
         private System.Windows.Forms.Panel panelHorizontalObject;
-        private System.Windows.Forms.Label labelObjSpeed;
+        private Re4QuadExtremeEditor.src.Controls.AlwaysVisibleLabel labelObjSpeed;
         private System.Windows.Forms.PictureBox moveObjSquare;
         private System.Windows.Forms.PictureBox moveObjVertical;
         private System.Windows.Forms.PictureBox moveObjHorizontal3;
@@ -291,10 +283,10 @@ namespace Re4QuadExtremeEditor.src.Controls
         private System.Windows.Forms.PictureBox moveObjHorizontal1;
         private System.Windows.Forms.TrackBar trackBarMoveSpeed;
         private System.Windows.Forms.ComboBox comboBoxMoveMode;
-        private System.Windows.Forms.Button buttonDropToGround;
-        private System.Windows.Forms.CheckBox checkBoxMoveRelativeCam;
-        private System.Windows.Forms.CheckBox checkBoxLockMoveSquareHorizontal;
-        private System.Windows.Forms.CheckBox checkBoxLockMoveSquareVertical;
-        private System.Windows.Forms.CheckBox checkBoxKeepOnGround;
+        private PowerLib.WinForms.Controls.XButton buttonDropToGround;
+        private ReaLTaiizor.Controls.HopeCheckBox checkBoxMoveRelativeCam;
+        private ReaLTaiizor.Controls.HopeCheckBox checkBoxLockMoveSquareHorizontal;
+        private ReaLTaiizor.Controls.HopeCheckBox checkBoxLockMoveSquareVertical;
+        private ReaLTaiizor.Controls.HopeCheckBox checkBoxKeepOnGround;
     }
 }

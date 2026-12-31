@@ -1,0 +1,30 @@
+{
+  "RoomJson": {
+    "JsonName": "r410.Json",
+    "RoomFolder": "r410\\",
+    "PmdList": [
+      "r410_000.pmd",
+      "r410_001.pmd",
+      "r410_002.pmd",
+      "r410_003.pmd",
+      "r410_004.pmd",
+      "r410_005.pmd",
+      "r410_006.pmd",
+      "r410_007.pmd",
+      "r410_008.pmd",
+      "r410_009.pmd",
+      "r410_011.pmd",
+      "r410_012.pmd",
+      "r410_013.pmd",
+      "r410_014.pmd",
+      "r410_015.pmd",
+      "r410_016.pmd",
+      "r410_017.pmd",
+      "r410_018.pmd",
+      "r410_019.pmd",
+      "r410_010.pmd"
+    ],
+    "BlackListTextures": [],
+    "FixPmds": []
+  }
+}

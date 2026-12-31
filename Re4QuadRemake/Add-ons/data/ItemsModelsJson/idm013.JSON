@@ -1,0 +1,14 @@
+{
+  "ModelJson": {
+    "Modelkey": "idm013",
+    "EnableBlend": true,
+    "EnableAlphaTest": false,
+    "AlphaValue": 0.0,
+    "PmdList": [
+      {
+        "Key": "obj\\id\\",
+        "Value": "idm013.pmd"
+      }
+    ]
+  }
+}

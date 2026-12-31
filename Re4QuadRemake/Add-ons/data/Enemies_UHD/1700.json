@@ -1,0 +1,27 @@
+{
+  "ObjectModel": {
+    "_comment": "Don Jose 1700",
+    "PathKey": "enemiesmodels",
+    "Type": "UHD",
+    "PackPathKey": "enemiesimagepack",
+    "PackFolder": "",
+    "UhdModelList": [
+      {
+        "UhdBinFile": "em17/em17_444.BIN",
+        "UhdTplFile": "em17/em17_441.TPL"
+      },
+      {
+        "UhdBinFile": "em17/em17_449.BIN",
+        "UhdTplFile": "em17/em17_441.TPL"
+      },
+      {
+        "UhdBinFile": "em17/em17_440.BIN",
+        "UhdTplFile": "em17/em17_441.TPL"
+      },
+      {
+        "UhdBinFile": "em17/em17_442.BIN",
+        "UhdTplFile": "em17/em17_441.TPL"
+      }
+    ]
+  }
+}

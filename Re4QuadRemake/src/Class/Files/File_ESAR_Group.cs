@@ -64,10 +64,10 @@ namespace Re4QuadExtremeEditor.src.Class.Files
             MoveMethods.GetObjAngleY_ToCamera = GetObjAngleY_ToCamera;
             MoveMethods.GetObjPostion_ToMove_General = GetObjPostion_ToMove_General;
             MoveMethods.SetObjPostion_ToMove_General = SetObjPostion_ToMove_General;
-            MoveMethods.GetObjRotationAngles_ToMove = Utils.GetObjRotationAngles_ToMove_Null;
-            MoveMethods.SetObjRotationAngles_ToMove = Utils.SetObjRotationAngles_ToMove_Null;
-            MoveMethods.GetObjScale_ToMove = Utils.GetObjScale_ToMove_Null;
-            MoveMethods.SetObjScale_ToMove = Utils.SetObjScale_ToMove_Null;
+            MoveMethods.GetObjRotationAngles_ToMove = GetTriggerZoneRotation_ToMove;
+            MoveMethods.SetObjRotationAngles_ToMove = SetTriggerZoneRotation_ToMove;
+            MoveMethods.GetObjScale_ToMove = GetTriggerZoneScale_ToMove;
+            MoveMethods.SetObjScale_ToMove = SetTriggerZoneScale_ToMove;
             MoveMethods.GetTriggerZoneCategory = GetSpecialZoneCategory;
 
             ChangeAmountMethods = new NodeChangeAmountMethods();
@@ -128,19 +128,19 @@ namespace Re4QuadExtremeEditor.src.Class.Files
                 {
                     if (GetEsarFileFormat == EsarFileFormat.SAR)
                     {
-                        return "SAR Object Internal Line ID " + ID;
+                        return Lang.T("SAR Object Internal Line ID {0}", ID);
                     }
                     else if (GetEsarFileFormat == EsarFileFormat.EAR)
                     {
-                        return "EAR Object Internal Line ID " + ID;
+                        return Lang.T("EAR Object Internal Line ID {0}", ID);
                     }
 
-                    return "ESAR Object Internal Line ID " + ID;
+                    return Lang.T("ESAR Object Internal Line ID {0}", ID);
                 }
 
             }
 
-            return "ESAR Error Internal Line ID " + ID;
+            return Lang.T("ESAR Error Internal Line ID {0}", ID);
         }
 
         public Color GetNodeColor(ushort ID)
@@ -153,7 +153,7 @@ namespace Re4QuadExtremeEditor.src.Class.Files
             {
                 return Globals.NodeColorHided;
             }
-            return Globals.NodeColorEntry;
+            return GetEsarFileFormat == EsarFileFormat.EAR ? Globals.NodeColorEAR : Globals.NodeColorSAR;
         }
 
         private ushort AddNewLineID(byte initType)
@@ -185,6 +185,10 @@ namespace Re4QuadExtremeEditor.src.Class.Files
             if (GetEsarFileFormat == EsarFileFormat.SAR)
             {
                 content = new byte[216];
+                content[0x02] = 0xFF; // player, enemies and partner: no light chosen yet
+                content[0x03] = 0xFF;
+                content[0x39] = 0xFF;
+                content[0x38] = 100; // light power %
             }
             else if (GetEsarFileFormat == EsarFileFormat.EAR) 
             {
@@ -281,7 +285,9 @@ namespace Re4QuadExtremeEditor.src.Class.Files
 
         private void SetLine(ushort ID, byte[] value)
         {
+            byte OldIndex = ReturnFirstIndex(ID);
             value.CopyTo(Lines[ID], 0);
+            UpdateFirstIndexList(ID, OldIndex, ReturnFirstIndex(ID));
         }
 
         private byte ReturnFirstIndex(ushort ID)

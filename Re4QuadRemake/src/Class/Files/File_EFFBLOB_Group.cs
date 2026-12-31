@@ -6,6 +6,7 @@ using System.Threading.Tasks;
 using SimpleEndianBinaryIO;
 using Re4QuadExtremeEditor.src.Class.Enums;
 using Re4QuadExtremeEditor.src.Class.ObjMethods;
+using Re4QuadExtremeEditor.src.Class.TreeNodeObj;
 using System.Drawing;
 using OpenTK;
 
@@ -74,6 +75,18 @@ namespace Re4QuadExtremeEditor.src.Class.Files
 
         public Dictionary<EffectEntryTableID, EffTableEffectGroup> _TableEffectGroups { get; private set; }
 
+        /// <summary>
+        /// Table 5 of the .EFF: the Effect TPL files (index = order of Table 0 / Table 6). They are not edited, they are kept as read
+        /// and written back when the .EFF is saved.
+        /// </summary>
+        public byte[][] Table5Tpl = new byte[0][];
+
+        /// <summary>Table 10 of the .EFF: the BIN of every effect model (index = order of Table 4), kept as read.</summary>
+        public byte[][] Table10Bin = new byte[0][];
+
+        /// <summary>Table 10 of the .EFF: the TPL of every effect model (same index as <see cref="Table10Bin"/>), kept as read.</summary>
+        public byte[][] Table10Tpl = new byte[0][];
+
         public File_EFFBLOB_Group(Endianness Endian)
         {
             this.Endian = Endian;
@@ -93,6 +106,69 @@ namespace Re4QuadExtremeEditor.src.Class.Files
                 { EffectEntryTableID.Table7, _Table7_Effect0_Group },
                 { EffectEntryTableID.Table8, _Table8_Effect1_Group }
             };
+        }
+
+        public bool TryGetEffectGroup(Object3D node, out EffectEntryTableID table, out ushort order)
+        {
+            table = EffectEntryTableID.Table7;
+            order = 0;
+            if (node == null) return false;
+            if (node.Group == GroupType.EFF_EffectEntry && _TableEffectEntry.EffectEntry.TryGetValue(node.ObjLineRef, out var entry))
+            {
+                table = entry.TableID;
+                order = entry.GroupOrderID;
+                return _TableEffectGroups.ContainsKey(table);
+            }
+            if (node.Group == GroupType.EFF_Table8_Effect_1) table = EffectEntryTableID.Table8;
+            else if (node.Group != GroupType.EFF_Table7_Effect_0) return false;
+
+            if (!_TableEffectGroups[table].Table_Effect_Group.TryGetValue(node.ObjLineRef, out var group)) return false;
+            order = group.OrderID;
+            return true;
+        }
+
+        public (ushort GroupId, ushort[] EntryIds, ushort? EarId)? CreateEffectGroup(
+            EffectEntryTableID table, ushort? sourceId = null, ushort? earLink = null)
+        {
+            var groups = _TableEffectGroups[table];
+            var entries = _TableEffectEntry.EffectEntry;
+            int order = groups.Table_Effect_Group.Values.Select(group => (int)group.OrderID)
+                .Concat(entries.Values.Where(entry => entry.TableID == table).Select(entry => (int)entry.GroupOrderID))
+                .DefaultIfEmpty(-1).Max() + 1;
+            if (table == EffectEntryTableID.Table8)
+                order = Math.Max(order, _Table2.TableLines.Values.Select(row => (int)row.OrderID).DefaultIfEmpty(-1).Max() + 1);
+            if (order >= Consts.AmountLimitEFF_Table7and8) return null;
+
+            byte[] header = null;
+            byte[] earRow = null;
+            byte[][] sourceEntries = Array.Empty<byte[]>();
+            if (sourceId.HasValue)
+            {
+                if (!groups.Table_Effect_Group.TryGetValue(sourceId.Value, out var source)) return null;
+                header = source.Line;
+                sourceEntries = entries.Values.Where(entry => entry.TableID == table && entry.GroupOrderID == source.OrderID)
+                    .OrderBy(entry => entry.EntryOrderID).Select(entry => entry.Line).ToArray();
+                if (entries.Count + sourceEntries.Length > Consts.AmountLimitEFF_EffectEntry) return null;
+
+                if (table == EffectEntryTableID.Table8 && _Table2.FindEarRow(source.OrderID) is ushort rowId)
+                {
+                    earRow = _Table2.TableLines[rowId].Line;
+                    if (!earLink.HasValue) earLink = _Table2.Methods2.ReturnEarLinkID(rowId);
+                }
+            }
+
+            ushort groupId = groups.ChangeAmountMethods.AddNewLineID();
+            groups.Methods.SetEntryOrderID(groupId, (ushort)order);
+            if (header != null) groups.Methods.SetLine(groupId, header);
+
+            var copies = new ushort[sourceEntries.Length];
+            for (ushort i = 0; i < copies.Length; i++)
+                copies[i] = _TableEffectEntry.AddEffectEntry(table, (ushort)order, sourceEntries[i], i);
+
+            ushort? earId = table == EffectEntryTableID.Table8
+                ? (ushort?)_Table2.SetEarRow((ushort)order, earLink ?? ushort.MaxValue, earRow)
+                : null;
+            return (groupId, copies, earId);
         }
 
         public abstract class EffTableBase : BaseGroup 
@@ -241,7 +317,7 @@ namespace Re4QuadExtremeEditor.src.Class.Files
                     }
                 }
 
-                return "Error Internal Line ID " + ID;
+                return Lang.T("Error Internal Line ID {0}", ID);
             }
 
             protected override Color GetNodeColor(ushort ID)
@@ -250,7 +326,7 @@ namespace Re4QuadExtremeEditor.src.Class.Files
                 {
                     return Globals.NodeColorHided;
                 }
-                return Globals.NodeColorEntry;
+                return Globals.NodeColorEFF_Table0;
             }
 
             protected override void RemoveLineID(ushort ID)
@@ -326,7 +402,7 @@ namespace Re4QuadExtremeEditor.src.Class.Files
                     }
                 }
 
-                return "Error Internal Line ID " + ID;
+                return Lang.T("Error Internal Line ID {0}", ID);
             }
 
             protected override Color GetNodeColor(ushort ID)
@@ -335,7 +411,7 @@ namespace Re4QuadExtremeEditor.src.Class.Files
                 {
                     return Globals.NodeColorHided;
                 }
-                return Globals.NodeColorEntry;
+                return Globals.NodeColorEFF_Table1;
             }
 
             protected override void RemoveLineID(ushort ID)
@@ -387,6 +463,28 @@ namespace Re4QuadExtremeEditor.src.Class.Files
 
             public NewAge_EFF_Table2Entry_Methods Methods2 { get; }
 
+            public ushort? FindEarRow(ushort groupOrder)
+            {
+                foreach (var row in TableLines)
+                    if (row.Value.OrderID == groupOrder) return row.Key;
+                return null;
+            }
+
+            public ushort SetEarRow(ushort groupOrder, ushort earLink, byte[] template = null)
+            {
+                ushort? existing = FindEarRow(groupOrder);
+                ushort id = existing ?? AddNewLineID(0);
+                if (!existing.HasValue)
+                {
+                    SetEntryOrderID(id, groupOrder);
+                    if (template != null) SetLine(id, template);
+                    SetEffectGroupID(id, groupOrder);
+                }
+                SetEarLinkID(id, earLink);
+                return id;
+            }
+
+
             private ushort ReturnEffectGroupID(ushort ID)
             {
                 return EndianBitConverter.ToUInt16(TableLines[ID].Line, 0x00, Endian);
@@ -425,7 +523,7 @@ namespace Re4QuadExtremeEditor.src.Class.Files
                     }
                 }
 
-                return "Error Internal Line ID " + ID;
+                return Lang.T("Error Internal Line ID {0}", ID);
             }
 
             protected override Color GetNodeColor(ushort ID)
@@ -434,7 +532,7 @@ namespace Re4QuadExtremeEditor.src.Class.Files
                 {
                     return Globals.NodeColorHided;
                 }
-                return Globals.NodeColorEntry;
+                return Globals.NodeColorEFF_Table2;
             }
 
             protected override void RemoveLineID(ushort ID)
@@ -510,7 +608,7 @@ namespace Re4QuadExtremeEditor.src.Class.Files
                     }
                 }
 
-                return "Error Internal Line ID " + ID;
+                return Lang.T("Error Internal Line ID {0}", ID);
             }
 
             protected override Color GetNodeColor(ushort ID)
@@ -519,7 +617,7 @@ namespace Re4QuadExtremeEditor.src.Class.Files
                 {
                     return Globals.NodeColorHided;
                 }
-                return Globals.NodeColorEntry;
+                return Globals.NodeColorEFF_Table3;
             }
 
             protected override void RemoveLineID(ushort ID)
@@ -595,7 +693,7 @@ namespace Re4QuadExtremeEditor.src.Class.Files
                     }
                 }
 
-                return "Error Internal Line ID " + ID;
+                return Lang.T("Error Internal Line ID {0}", ID);
             }
 
             protected override Color GetNodeColor(ushort ID)
@@ -604,7 +702,7 @@ namespace Re4QuadExtremeEditor.src.Class.Files
                 {
                     return Globals.NodeColorHided;
                 }
-                return Globals.NodeColorEntry;
+                return Globals.NodeColorEFF_Table4;
             }
 
             protected override void RemoveLineID(ushort ID)
@@ -751,7 +849,7 @@ namespace Re4QuadExtremeEditor.src.Class.Files
                     }
                 }
 
-                return "Error Internal Line ID " + ID;
+                return Lang.T("Error Internal Line ID {0}", ID);
             }
 
             protected override Color GetNodeColor(ushort ID)
@@ -760,7 +858,7 @@ namespace Re4QuadExtremeEditor.src.Class.Files
                 {
                     return Globals.NodeColorHided;
                 }
-                return Globals.NodeColorEntry;
+                return Globals.NodeColorEFF_Table6;
             }
 
             protected override void RemoveLineID(ushort ID)
@@ -967,7 +1065,7 @@ namespace Re4QuadExtremeEditor.src.Class.Files
                     }
                 }
 
-                return "Error Internal Line ID " + ID;
+                return Lang.T("Error Internal Line ID {0}", ID);
             }
 
             private Color GetNodeColor(ushort ID)
@@ -984,7 +1082,7 @@ namespace Re4QuadExtremeEditor.src.Class.Files
                 {
                     return Globals.NodeColorHided;
                 }
-                return Globals.NodeColorEntry;
+                return Globals.NodeColorEFF_Table9;
             }
 
             private void RemoveLineID(ushort ID)
@@ -1333,7 +1431,7 @@ namespace Re4QuadExtremeEditor.src.Class.Files
                     }
                 }
 
-                return "Error Internal Line ID " + ID;
+                return Lang.T("Error Internal Line ID {0}", ID);
             }
 
             private Color GetNodeColor(ushort ID)
@@ -1354,7 +1452,7 @@ namespace Re4QuadExtremeEditor.src.Class.Files
                 {
                     return Globals.NodeColorHided;
                 }
-                return Globals.NodeColorEntry;
+                return EffectEntryTableID == EffectEntryTableID.Table7 ? Globals.NodeColorEFF_Table7 : Globals.NodeColorEFF_Table8;
             }
 
             private void RemoveLineID(ushort ID)
@@ -2122,13 +2220,13 @@ namespace Re4QuadExtremeEditor.src.Class.Files
 
                         if (!GetExistGroupID(ID))
                         {
-                            r += "  This group does not exist!";
+                            r += "  " + Lang.T("This group does not exist!");
                         }
                         return r;
                     }
                 }
 
-                return "Error Internal Line ID " + ID;
+                return Lang.T("Error Internal Line ID {0}", ID);
             }
 
             private Color GetNodeColor(ushort ID)
@@ -2149,7 +2247,7 @@ namespace Re4QuadExtremeEditor.src.Class.Files
                 {
                     return Globals.NodeColorHided;
                 }
-                return Globals.NodeColorEntry;
+                return Globals.NodeColorEFF_EffectEntry;
             }
 
             private void RemoveLineID(ushort ID)
@@ -2158,6 +2256,11 @@ namespace Re4QuadExtremeEditor.src.Class.Files
             }
 
             private ushort AddNewLineID(byte initType)
+            {
+                return AddEffectEntry((EffectEntryTableID)initType, 0);
+            }
+
+            internal ushort AddEffectEntry(EffectEntryTableID table, ushort group, byte[] source = null, ushort? order = null)
             {
                 ushort newID = IdForNewLine;
                 if (IdForNewLine == ushort.MaxValue)
@@ -2172,11 +2275,9 @@ namespace Re4QuadExtremeEditor.src.Class.Files
                     IdForNewLine++;
                 }
 
-                ushort newEntryOrderID = GetNewValidEntryOrderID(0, (EffectEntryTableID)initType);
-
-                byte[] content = new byte[300];
-
-                EffectEntry.Add(newID, (content, newEntryOrderID, 0, (EffectEntryTableID)initType));
+                ushort newEntryOrderID = order ?? GetNewValidEntryOrderID(group, table);
+                byte[] content = source == null ? new byte[300] : (byte[])source.Clone();
+                EffectEntry.Add(newID, (content, newEntryOrderID, group, table));
                 return newID;
             }
 

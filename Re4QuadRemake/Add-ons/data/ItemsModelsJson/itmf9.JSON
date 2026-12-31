@@ -1,0 +1,14 @@
+{
+  "ModelJson": {
+    "Modelkey": "itmf9",
+    "EnableBlend": false,
+    "EnableAlphaTest": false,
+    "AlphaValue": 0.0,
+    "PmdList": [
+      {
+        "Key": "obj\\item\\",
+        "Value": "itmf9.pmd"
+      }
+    ]
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "ObjectModel": {
+    "_comment": "Gallina Oscura {Dark Chicken} 2801",
+    "PathKey": "enemiesmodels",
+    "Type": "UHD",
+    "PackPathKey": "enemiesimagepack",
+    "PackFolder": "",
+    "UhdModelList": [
+      {
+        "UhdBinFile": "em28/em28_000.BIN",
+        "UhdTplFile": "em28/em28_002.TPL"
+      }
+    ]
+  }
+}

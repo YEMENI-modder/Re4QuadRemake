@@ -1,0 +1,39 @@
+{
+  "ObjectModel": {
+    "_comment": "Ashley PL01",
+    "PathKey": "enemiesmodels",
+    "Type": "UHD",
+    "PackPathKey": "enemiesimagepack",
+    "PackFolder": "",
+    "UhdModelList": [
+      {
+        "UhdBinFile": "pl01/pl01_003.BIN",
+        "UhdTplFile": "pl01/pl01_005.TPL"
+      },
+      {
+        "UhdBinFile": "pl01/pl01_002.BIN",
+        "UhdTplFile": "pl01/pl01_005.TPL"
+      },
+      {
+        "UhdBinFile": "pl01/pl01_000.BIN",
+        "UhdTplFile": "pl01/pl01_001.TPL"
+      },
+      {
+        "UhdBinFile": "pl01/pl01_004.BIN",
+        "UhdTplFile": "pl01/pl01_001.TPL"
+      },
+      {
+        "UhdBinFile": "pl01/pl01_016.BIN",
+        "UhdTplFile": "pl01/pl01_001.TPL"
+      },
+      {
+        "UhdBinFile": "pl01/pl01_013.BIN",
+        "UhdTplFile": "pl01/pl01_001.TPL"
+      },
+      {
+        "UhdBinFile": "pl01/pl01_006.BIN",
+        "UhdTplFile": "pl01/pl01_001.TPL"
+      }
+    ]
+  }
+}

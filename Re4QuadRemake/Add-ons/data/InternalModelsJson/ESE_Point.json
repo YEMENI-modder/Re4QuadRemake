@@ -1,0 +1,14 @@
+{
+  "ModelJson": {
+    "Modelkey": "ESE_Point",
+    "EnableBlend": false,
+    "EnableAlphaTest": false,
+    "AlphaValue": 0.0,
+    "PmdList": [
+      {
+        "Key": "data\\InternalModelsJson\\",
+        "Value": "ESE_Point.pmd"
+      }
+    ]
+  }
+}

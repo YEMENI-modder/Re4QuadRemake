@@ -1,0 +1,27 @@
+{
+  "ObjectModel": {
+    "_comment": "Maria 170C",
+    "PathKey": "enemiesmodels",
+    "Type": "UHD",
+    "PackPathKey": "enemiesimagepack",
+    "PackFolder": "",
+    "UhdModelList": [
+      {
+        "UhdBinFile": "em17/em17_444.BIN",
+        "UhdTplFile": "em17/em17_458.TPL"
+      },
+      {
+        "UhdBinFile": "em17/em17_449.BIN",
+        "UhdTplFile": "em17/em17_458.TPL"
+      },
+      {
+        "UhdBinFile": "em17/em17_459.BIN",
+        "UhdTplFile": "em17/em17_458.TPL"
+      },
+      {
+        "UhdBinFile": "em17/em17_457.BIN",
+        "UhdTplFile": "em17/em17_458.TPL"
+      }
+    ]
+  }
+}

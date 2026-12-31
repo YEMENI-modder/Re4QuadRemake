@@ -1,0 +1,27 @@
+{
+  "RoomJson": {
+    "JsonName": "r30c",
+    "RoomFolder": "r30c\\",
+    "PmdList": [
+      "r30c_000.pmd",
+      "r30c_001.pmd",
+      "r30c_002.pmd",
+      "r30c_003.pmd",
+      "r30c_004.pmd",
+      "r30c_005.pmd",
+      "r30c_006.pmd",
+      "r30c_007.pmd",
+      "r30c_008.pmd",
+      "r30c_009.pmd",
+      "r30c_010.pmd",
+      "r30c_011.pmd",
+      "r30c_012.pmd",
+      "r30c_013.pmd",
+      "r30c_014.pmd",
+      "r30c_015.pmd",
+      "r30c_016.pmd"
+    ],
+    "BlackListTextures": [],
+    "FixPmds": []
+  }
+}

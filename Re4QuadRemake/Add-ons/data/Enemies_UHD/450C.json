@@ -1,0 +1,27 @@
+{
+  "ObjectModel": {
+    "_comment": "Maria 450C",
+    "PathKey": "enemiesmodels",
+    "Type": "UHD",
+    "PackPathKey": "enemiesimagepack",
+    "PackFolder": "",
+    "UhdModelList": [
+      {
+        "UhdBinFile": "em45/em45_444.BIN",
+        "UhdTplFile": "em45/em45_458.TPL"
+      },
+      {
+        "UhdBinFile": "em45/em45_449.BIN",
+        "UhdTplFile": "em45/em45_458.TPL"
+      },
+      {
+        "UhdBinFile": "em45/em45_459.BIN",
+        "UhdTplFile": "em45/em45_458.TPL"
+      },
+      {
+        "UhdBinFile": "em45/em45_457.BIN",
+        "UhdTplFile": "em45/em45_458.TPL"
+      }
+    ]
+  }
+}

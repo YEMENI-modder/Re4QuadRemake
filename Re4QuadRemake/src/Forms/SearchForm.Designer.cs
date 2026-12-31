@@ -31,8 +31,8 @@ namespace Re4QuadExtremeEditor.src.Forms
         {
             System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(SearchForm));
             this.listBoxCont = new System.Windows.Forms.ListBox();
-            this.textBoxSearch = new System.Windows.Forms.TextBox();
-            this.checkBoxFilterMode = new System.Windows.Forms.CheckBox();
+            this.textBoxSearch = new ReaLTaiizor.Controls.HopeTextBox();
+            this.checkBoxFilterMode = new ReaLTaiizor.Controls.HopeCheckBox();
             this.SuspendLayout();
             // 
             // listBoxCont
@@ -42,7 +42,7 @@ namespace Re4QuadExtremeEditor.src.Forms
             | System.Windows.Forms.AnchorStyles.Right)));
             this.listBoxCont.BackColor = System.Drawing.SystemColors.Control;
             this.listBoxCont.BorderStyle = System.Windows.Forms.BorderStyle.None;
-            this.listBoxCont.Font = new System.Drawing.Font("Courier New", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.listBoxCont.Font = Re4QuadExtremeEditor.src.AppFonts.JetBrainsMono(9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.listBoxCont.FormattingEnabled = true;
             this.listBoxCont.ItemHeight = 15;
             this.listBoxCont.Location = new System.Drawing.Point(2, 30);
@@ -59,26 +59,21 @@ namespace Re4QuadExtremeEditor.src.Forms
             this.textBoxSearch.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
             | System.Windows.Forms.AnchorStyles.Right)));
             this.textBoxSearch.BackColor = System.Drawing.SystemColors.Window;
-            this.textBoxSearch.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
-            this.textBoxSearch.Font = new System.Drawing.Font("Courier New", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.textBoxSearch.Font = Re4QuadExtremeEditor.src.AppFonts.JetBrainsMono(9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.textBoxSearch.Location = new System.Drawing.Point(2, 3);
             this.textBoxSearch.Name = "textBoxSearch";
             this.textBoxSearch.Size = new System.Drawing.Size(664, 21);
             this.textBoxSearch.TabIndex = 0;
-            this.textBoxSearch.WordWrap = false;
             this.textBoxSearch.TextChanged += new System.EventHandler(this.textBoxSearch_TextChanged);
             this.textBoxSearch.KeyDown += new System.Windows.Forms.KeyEventHandler(this.Control_KeyDown);
             // 
             // checkBoxFilterMode
             // 
-            this.checkBoxFilterMode.AutoSize = true;
-            this.checkBoxFilterMode.Font = new System.Drawing.Font("Microsoft Sans Serif", 9F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.checkBoxFilterMode.Font = Re4QuadExtremeEditor.src.AppFonts.Inter(9F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.checkBoxFilterMode.Location = new System.Drawing.Point(670, 5);
             this.checkBoxFilterMode.Name = "checkBoxFilterMode";
-            this.checkBoxFilterMode.Size = new System.Drawing.Size(99, 19);
             this.checkBoxFilterMode.TabIndex = 2;
-            this.checkBoxFilterMode.Text = "Filter Mode";
-            this.checkBoxFilterMode.UseVisualStyleBackColor = true;
+            this.checkBoxFilterMode.Text = Re4QuadExtremeEditor.src.Lang.GetText(Re4QuadExtremeEditor.src.Class.Enums.eLang.checkBoxFilterMode);
             this.checkBoxFilterMode.CheckedChanged += new System.EventHandler(this.checkBoxFilterMode_CheckedChanged);
             // 
             // SearchForm
@@ -94,9 +89,10 @@ namespace Re4QuadExtremeEditor.src.Forms
             this.MaximizeBox = false;
             this.MinimizeBox = false;
             this.MinimumSize = new System.Drawing.Size(400, 274);
+            this.Font = Re4QuadExtremeEditor.src.AppFonts.Inter(8.25F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.Name = "SearchForm";
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterParent;
-            this.Text = "Search";
+            this.Text = Re4QuadExtremeEditor.src.Lang.GetText(Re4QuadExtremeEditor.src.Class.Enums.eLang.SearchForm);
             this.TopMost = true;
             this.KeyDown += new System.Windows.Forms.KeyEventHandler(this.SearchForm_KeyDown);
             this.ResumeLayout(false);
@@ -107,7 +103,7 @@ namespace Re4QuadExtremeEditor.src.Forms
         #endregion
 
         private System.Windows.Forms.ListBox listBoxCont;
-        private System.Windows.Forms.TextBox textBoxSearch;
-        private System.Windows.Forms.CheckBox checkBoxFilterMode;
+        private ReaLTaiizor.Controls.HopeTextBox textBoxSearch;
+        private ReaLTaiizor.Controls.HopeCheckBox checkBoxFilterMode;
     }
 }

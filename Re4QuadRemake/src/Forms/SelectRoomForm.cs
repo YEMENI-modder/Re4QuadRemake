@@ -4,9 +4,11 @@ using System.ComponentModel;
 using System.Data;
 using System.Drawing;
 using System.Linq;
+using System.IO;
 using System.Text;
 using System.Threading.Tasks;
 using System.Windows.Forms;
+using Re4QuadExtremeEditor.src;
 using Re4QuadExtremeEditor.src.JSON;
 using Re4QuadExtremeEditor.src.Class;
 using Re4QuadExtremeEditor.src.Class.Enums;
@@ -19,32 +21,27 @@ namespace Re4QuadExtremeEditor.src.Forms
         /// evendo que acontece depois de clicar em load;
         /// </summary>
         public event EventHandler onLoadButtonClick;
+        internal Func<bool> AllowRoomLoad { get; set; }
+        internal bool RoomLoaded { get; private set; }
 
-        /// <summary>
-        /// DLL/patch layout selected for auto-loading the room's NewAge files.
-        /// </summary>
-        public LoadRoomDllVersion SelectedDllVersion
+        private static readonly LoadRoomDllVersion[] FileSources =
         {
-            get
-            {
-                if (comboBoxSelectVersion.SelectedIndex < 0) { return LoadRoomDllVersion.Qingsheng; }
-                return (LoadRoomDllVersion)comboBoxSelectVersion.SelectedIndex;
-            }
-        }
+            LoadRoomDllVersion.WithoutAnyDLL, LoadRoomDllVersion.SideLoadPlayer7z,
+            LoadRoomDllVersion.Qingsheng, LoadRoomDllVersion.Raz0r
+        };
 
-        /// <summary>
-        /// Which source/format the room's 3D model should be loaded from (Xcar, Smd, Smd (Data), ImagePackHD).
-        /// Index 0 in the combo box is "None"; the enum values start at index 1, hence the -1 offset.
-        /// </summary>
-        public RoomModelLoadSource SelectedModelSource
+        private static readonly RoomModelLoadSource[] ModelSources =
         {
-            get
-            {
-                if (comboBoxModelSource.SelectedIndex < 0) { return RoomModelLoadSource.Xcar; }
-                if (comboBoxModelSource.SelectedIndex == 0) { return RoomModelLoadSource.None; }
-                return (RoomModelLoadSource)(comboBoxModelSource.SelectedIndex - 1);
-            }
-        }
+            RoomModelLoadSource.None, RoomModelLoadSource.Xcar, RoomModelLoadSource.Smd,
+            RoomModelLoadSource.Smd0000, RoomModelLoadSource.SmdSideLoadPlayer7z,
+            RoomModelLoadSource.SmdData, RoomModelLoadSource.SmdStageRaz0r
+        };
+
+        public LoadRoomDllVersion SelectedDllVersion => comboBoxSelectVersion.SelectedIndex < 0
+            ? LoadRoomDllVersion.Qingsheng : FileSources[comboBoxSelectVersion.SelectedIndex];
+
+        public RoomModelLoadSource SelectedModelSource => comboBoxModelSource.SelectedIndex < 0
+            ? RoomModelLoadSource.Xcar : ModelSources[comboBoxModelSource.SelectedIndex];
 
         /// <summary>
         /// The list of file extensions (no dot, e.g. "AEV", "ITA") the user checked in "Load Files".
@@ -56,6 +53,15 @@ namespace Re4QuadExtremeEditor.src.Forms
             InitializeComponent();
 
             KeyPreview = true;
+            textBoxGamePath.Text = Globals.DirectoryUHDRE4;
+            if (Globals.BackupConfigs?.ShowGamePathInSelectRoom != true)
+            {
+                int row = textBoxGamePath.Top - buttonLoad.Top;
+                labelGamePath.Visible = textBoxGamePath.Visible = buttonGamePath.Visible = false;
+                MinimumSize = new Size(MinimumSize.Width, MinimumSize.Height - row);
+                MaximumSize = new Size(MaximumSize.Width, MaximumSize.Height - row);
+                Height -= row;
+            }
             comboBoxRoomList.Items.Add(Lang.GetText(eLang.NoneRoom));
             comboBoxRoomList.SelectedIndex = 0;
             comboBoxRoomList.Items.AddRange(DataBase.RoomList.ToArray());
@@ -68,31 +74,123 @@ namespace Re4QuadExtremeEditor.src.Forms
             }
 
             comboBoxSelectVersion.Items.Clear();
-            comboBoxSelectVersion.Items.Add("Qingsheng DLL (Take from Data)");
-            comboBoxSelectVersion.Items.Add("Raz0r DLL (Take from STAGE\\RXXX)");
-            comboBoxSelectVersion.Items.Add("Without Any DLL (Take from STX)");
-            comboBoxSelectVersion.SelectedIndex = (int)Globals.LastSelectedDllVersion;
+            comboBoxSelectVersion.Items.AddRange(new[]
+            {
+                Lang.T(@"Load from BIO4\STX"),
+                Lang.T(@"Load from BIO4\SideLoad\Room\rXXX\ - Player7z"),
+                Lang.T(@"Load from BIO4\Data\rXXX\ - Qingsheng"),
+                Lang.T(@"Load from FILES\STAGE\rXXX\ - Raz0r")
+            });
+            comboBoxSelectVersion.SelectedIndex = Array.IndexOf(FileSources, Globals.LastSelectedDllVersion);
 
             comboBoxModelSource.Items.Clear();
-            comboBoxModelSource.Items.Add("None [Don't load any model]");
-            comboBoxModelSource.Items.Add("Load from Xscar [Normal if you don't edit Smd]");
-            comboBoxModelSource.Items.Add("Load from Smd [UHD]");
-            comboBoxModelSource.Items.Add("Load from SMD (data) [UHD]");
-            comboBoxModelSource.Items.Add("Load from SMD (0000) [UHD]");
-            comboBoxModelSource.Items.Add("Load from Smd (Stage) (Raz0r) [UHD]");
-            // combo index 0 is "None" (enum value 5); Xcar/Smd/SmdData/Smd0000/SmdStageRaz0r
-            // (enum 0-4) sit at combo index 1-5.
-            comboBoxModelSource.SelectedIndex = Globals.LastSelectedModelSource == RoomModelLoadSource.None
-                ? 0
-                : (int)Globals.LastSelectedModelSource + 1;
+            comboBoxModelSource.Items.AddRange(new[]
+            {
+                Lang.T("None [Don't load any model]"),
+                Lang.T("Load from Xscar [Normal if you don't edit Smd]"),
+                Lang.T(@"Load from BIO4\STX - rXXX_XX.SMD"),
+                Lang.T(@"Load from BIO4\STX - 0000.SMD"),
+                Lang.T(@"Load from BIO4\SideLoad\Room\rXXX\ - Player7z"),
+                Lang.T(@"Load from BIO4\Data\rXXX\ - Qingsheng"),
+                Lang.T(@"Load from FILES\STAGE\rXXX\ - Raz0r")
+            });
+            comboBoxModelSource.SelectedIndex = Array.IndexOf(ModelSources, Globals.LastSelectedModelSource);
 
             comboBoxRoomList.KeyPress += comboBoxRoomList_KeyPress;
+
+            {
+                ToolStripMenuItem osd = new ToolStripMenuItem
+                {
+                    CheckOnClick = true,
+                    Name = "toolStripMenuItemLoadOSD",
+                    Tag = "OSD",
+                    Text = string.Format(Lang.GetText(eLang.SelectRoomFileTypeFormat), "OSD")
+                };
+                osd.Click += toolStripMenuItemLoadFileType_Click;
+                int atOsd = contextMenuStripLoadFiles.Items.IndexOf(toolStripMenuItemLoadBLK);
+                contextMenuStripLoadFiles.Items.Insert(atOsd >= 0 ? atOsd + 1 : contextMenuStripLoadFiles.Items.Count, osd);
+            }
+
+            foreach (string colExt in new string[] { "SAT", "EAT", "ANM", "MDT" })
+            {
+                if (SldPreview.IsHiddenType(colExt)) continue;
+                ToolStripMenuItem col = new ToolStripMenuItem
+                {
+                    CheckOnClick = true,
+                    Name = "toolStripMenuItemLoad" + colExt,
+                    Tag = colExt,
+                    Text = string.Format(Lang.GetText(eLang.SelectRoomFileTypeFormat), colExt)
+                };
+                col.Click += toolStripMenuItemLoadFileType_Click;
+                int atCol = contextMenuStripLoadFiles.Items.IndexOf(toolStripMenuItemLoadBLK);
+                contextMenuStripLoadFiles.Items.Insert(atCol >= 0 ? atCol + 1 : contextMenuStripLoadFiles.Items.Count, col);
+            }
+
+            if (SldPreview.Unlocked)
+            {
+                // hidden feature: "Sliding System" files in the Load Files list (right after BLK)
+                ToolStripMenuItem sld = new ToolStripMenuItem
+                {
+                    CheckOnClick = true,
+                    Name = "toolStripMenuItemLoadSLD",
+                    Tag = "SLD",
+                    Text = string.Format(Lang.GetText(eLang.SelectRoomFileTypeFormat), "SLD")
+                };
+                sld.Click += toolStripMenuItemLoadFileType_Click;
+                int at = contextMenuStripLoadFiles.Items.IndexOf(toolStripMenuItemLoadBLK);
+                contextMenuStripLoadFiles.Items.Insert(at >= 0 ? at + 1 : contextMenuStripLoadFiles.Items.Count, sld);
+            }
+
+            if (Globals.BackupConfigs?.RememberLoadFiles == true && Globals.BackupConfigs.RoomFileTypesToLoad is List<string> rememberedFileTypes)
+            {
+                var checkedTypes = new HashSet<string>(rememberedFileTypes, StringComparer.OrdinalIgnoreCase);
+                foreach (var item in contextMenuStripLoadFiles.Items.OfType<ToolStripMenuItem>())
+                    item.Checked = checkedTypes.Contains((string)item.Tag);
+            }
 
             UpdateLoadFilesButtonText();
 
             if (Lang.LoadedTranslation)
             {
                 StartUpdateTranslation();
+            }
+
+            if (Globals.DarkMode)
+            {
+                DarkMode.Apply(this);
+            }
+            else
+            {
+                DarkMode.ApplyLight(this);
+            }
+
+            // contextMenuStripLoadFiles (the "Load files" dropdown) is shown manually via
+            // .Show(...) and is never part of this Form's Controls collection, so the
+            // Apply/ApplyLight walk above never reaches it - color it explicitly here.
+            DarkMode.ApplyToContextMenuStrip(contextMenuStripLoadFiles, Globals.DarkMode);
+        }
+
+        protected override void OnShown(EventArgs e)
+        {
+            base.OnShown(e);
+            EnsureRoomComboOpensDownward();
+        }
+
+        /// <summary>
+        /// A ComboBox's drop-down opens upward whenever the list would not fit between the
+        /// combo and the bottom of the screen. This dialog is centered over the main window, so on
+        /// small/scaled screens (Winlator) the room list didn't fit below and flipped upward.
+        /// If it would not fit, move the dialog up just enough so the list opens downward.
+        /// </summary>
+        private void EnsureRoomComboOpensDownward()
+        {
+            Rectangle area = Screen.FromControl(this).WorkingArea;
+            int listHeight = comboBoxRoomList.DropDownHeight + 8;
+            Point comboBottom = comboBoxRoomList.PointToScreen(new Point(0, comboBoxRoomList.Height));
+            int overflow = comboBottom.Y + listHeight - area.Bottom;
+            if (overflow > 0)
+            {
+                Top = Math.Max(area.Top, Top - overflow);
             }
         }
 
@@ -124,7 +222,7 @@ namespace Re4QuadExtremeEditor.src.Forms
         private void UpdateLoadFilesButtonText()
         {
             int count = contextMenuStripLoadFiles.Items.OfType<ToolStripMenuItem>().Count(i => i.Checked);
-            buttonLoadFiles.Text = "Load Files (" + count + " selected)";
+            buttonLoadFiles.Text = string.Format(Lang.GetText(eLang.buttonLoadFilesText), count);
         }
 
         // accumulates keystrokes typed in quick succession for type-ahead search in comboBoxRoomList (e.g. typing "R108")
@@ -144,21 +242,74 @@ namespace Re4QuadExtremeEditor.src.Forms
             _roomListSearchLastKeyTime = now;
             _roomListSearchBuffer += e.KeyChar;
 
+            // First pass: match from the start of the room name (e.g. typing "R1" matches
+            // "R103"). Second pass (fallback): match anywhere in the name, so typing just "103"
+            // still finds "R103" even without the "R" prefix, picking the first/topmost match.
+            int matchIndex = -1;
             for (int i = 0; i < comboBoxRoomList.Items.Count; i++)
             {
                 string itemText = comboBoxRoomList.Items[i].ToString();
                 if (itemText.StartsWith(_roomListSearchBuffer, StringComparison.OrdinalIgnoreCase))
                 {
-                    comboBoxRoomList.SelectedIndex = i;
+                    matchIndex = i;
                     break;
                 }
+            }
+
+            if (matchIndex == -1)
+            {
+                for (int i = 0; i < comboBoxRoomList.Items.Count; i++)
+                {
+                    string itemText = comboBoxRoomList.Items[i].ToString();
+                    if (itemText.IndexOf(_roomListSearchBuffer, StringComparison.OrdinalIgnoreCase) >= 0)
+                    {
+                        matchIndex = i;
+                        break;
+                    }
+                }
+            }
+
+            if (matchIndex != -1)
+            {
+                comboBoxRoomList.SelectedIndex = matchIndex;
             }
 
             e.Handled = true;
         }
 
+        private void buttonGamePath_Click(object sender, EventArgs e)
+        {
+            using (var dialog = new FolderBrowserDialog
+            {
+                Description = Lang.T("Select the RE4 UHD game folder"),
+                SelectedPath = textBoxGamePath.Text.Trim(),
+                ShowNewFolderButton = false
+            })
+                if (dialog.ShowDialog(this) == DialogResult.OK) textBoxGamePath.Text = dialog.SelectedPath;
+        }
+
+        private string ResolveGamePath()
+        {
+            string path = textBoxGamePath.Text.Trim().Trim('"');
+            if (string.IsNullOrEmpty(path)) return "";
+            if (!Directory.Exists(path)) return null;
+            return Path.GetFullPath(path).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar)
+                + Path.DirectorySeparatorChar;
+        }
+
         private void buttonLoad_Click(object sender, EventArgs e)
         {
+            string gamePath = ResolveGamePath();
+            if (gamePath == null)
+            {
+                MessageBox.Show(Lang.T("The game folder does not exist."), Lang.T("Game path"), MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                textBoxGamePath.Focus();
+                return;
+            }
+
+            if (AllowRoomLoad?.Invoke() == false) return;
+            bool pathChanged = !string.Equals(gamePath.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar), (Globals.DirectoryUHDRE4 ?? "").TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar), StringComparison.OrdinalIgnoreCase);
+            Globals.DirectoryUHDRE4 = gamePath;
             buttonLoad.Enabled = false;
             buttonCancel.Enabled = false;
 
@@ -167,22 +318,65 @@ namespace Re4QuadExtremeEditor.src.Forms
 
             SelectedFileTypesToLoad = contextMenuStripLoadFiles.Items.OfType<ToolStripMenuItem>()
                 .Where(i => i.Checked)
-                .Select(i => i.Tag as string ?? i.Text.Replace(" FILE", "").Trim())
+                .Select(i => (string)i.Tag) // never the text: it is translated
                 .ToList();
 
-            // remove a antiga
-            if (DataBase.SelectedRoom != null)
+            // Both ClearGL() below and the new Room(...) constructor (which loads its
+            // models) touch OpenGL state, so this stays on this UI/GL thread rather than
+            // a background one. LoadingForm itself runs on its own separate thread (see
+            // LoadingForm's remarks), so nothing here needs to pump/yield.
+            LoadingForm.RunWithLoading(Lang.GetText(eLang.buttonLoad), setStatus =>
             {
-                DataBase.SelectedRoom.ClearGL();
-                DataBase.SelectedRoom = null;
+                // remove a antiga: instead of always destroying its GL buffers, hand it
+                // to RoomCache so switching back to it later can skip the full re-parse/
+                // re-upload - RoomCache.Put only actually calls ClearGL() once the
+                // cache's LRU limit is exceeded (see RoomCache's class remarks).
+                if (pathChanged)
+                {
+                    RoomCache.ClearAll();
+                    DataBase.SelectedRoom?.ClearGL();
+                    DataBase.SelectedRoom = null;
+                }
+                if (DataBase.SelectedRoom != null)
+                {
+                    setStatus(Lang.T("Caching current room..."));
+                    RoomCache.Put(DataBase.SelectedRoom.GetRoomInfo.RoomKey, DataBase.SelectedRoom.ModelSource, DataBase.SelectedRoom);
+                    DataBase.SelectedRoom = null;
+                }
+
+                // cria uma nova (ou reusa do cache, se a mesma room+fonte já foi carregada
+                // nesta sessão)
+                if (comboBoxRoomList.SelectedItem is RoomInfo selectedRoomInfo)
+                {
+                    Room cached = RoomCache.TryGet(selectedRoomInfo.RoomKey, SelectedModelSource);
+                    if (cached != null && cached.SourceFilesChanged())
+                    {
+                        RoomCache.Invalidate(selectedRoomInfo.RoomKey, SelectedModelSource);
+                        cached = null;
+                    }
+
+                    if (cached != null)
+                    {
+                        setStatus(Lang.T("Loading room (cached)..."));
+                        DataBase.SelectedRoom = cached;
+                    }
+                    else
+                    {
+                        setStatus(Lang.T("Loading room..."));
+                        DataBase.SelectedRoom = new Room(selectedRoomInfo, SelectedModelSource);
+                    }
+                }
                 GC.Collect();
-            }
-            // cria uma nova
-            if (comboBoxRoomList.SelectedItem is RoomInfo)
+            });
+
+            if (Globals.BackupConfigs != null)
             {
-                DataBase.SelectedRoom = new Room((RoomInfo)comboBoxRoomList.SelectedItem, SelectedModelSource);
-                GC.Collect();
+                Globals.BackupConfigs.DirectoryUHDRE4 = gamePath;
+                Globals.BackupConfigs.RoomFileTypesToLoad = SelectedFileTypesToLoad;
+                ConfigsFile.writeConfigsFile(Consts.ConfigsFileDiretory, Globals.BackupConfigs);
             }
+
+            RoomLoaded = true;
             onLoadButtonClick?.Invoke(comboBoxRoomList.SelectedItem, new EventArgs());
             Close();
         }

@@ -18,6 +18,9 @@ namespace Re4QuadExtremeEditor.src.Class.Enums
         ExtraSpecialAshley = 32,
         NewAgeTriggerZone = 64,
         NewAgePositionOnly = 128,
+        NewAgeRTP = 256,
+        LeonSpawn = 512,
+        NewAgeCollision = 1024,
 
         ComboEnemyEtcmodel = Enemy | Etcmodel,
         ComboEnemyItem = Enemy | Item,

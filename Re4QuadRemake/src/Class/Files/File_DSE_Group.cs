@@ -97,16 +97,16 @@ namespace Re4QuadExtremeEditor.src.Class.Files
                 }
                 else
                 {
-                    string r = "Room Door r" + ReturnRoomDoor(ID).ToString("X3") + " Sound ID 0x" + ReturnSoundID(ID).ToString("X4");
+                    string r = Lang.T("Room Door") + " r" + ReturnRoomDoor(ID).ToString("X3") + " " + Lang.T("Sound ID") + " 0x" + ReturnSoundID(ID).ToString("X4");
                     return r;
                 }
             }
-            return "DSE Error Internal Line ID " + ID;
+            return Lang.T("DSE Error Internal Line ID {0}", ID);
         }
 
         public Color GetNodeColor(ushort ID)
         {
-            return Globals.NodeColorEntry;
+            return Globals.NodeColorDSE;
         }
 
         private ushort AddNewLineID(byte initType)

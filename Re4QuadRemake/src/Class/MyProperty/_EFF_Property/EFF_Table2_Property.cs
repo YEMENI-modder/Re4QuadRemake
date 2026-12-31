@@ -139,6 +139,7 @@ namespace Re4QuadExtremeEditor.src.Class.MyProperty._EFF_Property
 
         [CustomCategory(aLang.EFF_Table2_Category)]
         [CustomDisplayName(aLang.EFF_Table2_EffectGroupID_DisplayName)]
+        [CustomDescription(aLang.EFF_Table2_EffectGroupID_Description)]
         [TypeConverter(typeof(HexNumberTypeConverter))]
         [HexNumber()]
         [DefaultValue(null)]
@@ -157,6 +158,7 @@ namespace Re4QuadExtremeEditor.src.Class.MyProperty._EFF_Property
 
         [CustomCategory(aLang.EFF_Table2_Category)]
         [CustomDisplayName(aLang.EFF_Table2_EarLinkID_DisplayName)]
+        [CustomDescription(aLang.EFF_Table2_EarLinkID_Description)]
         [TypeConverter(typeof(HexNumberTypeConverter))]
         [HexNumber()]
         [DefaultValue(null)]
@@ -172,6 +174,15 @@ namespace Re4QuadExtremeEditor.src.Class.MyProperty._EFF_Property
                 updateMethods.UpdateGL();
             }
         }
+
+        [CustomCategory(aLang.EFF_Table2_Category)]
+        [CustomDisplayName(aLang.EFF_Table2_EarAreas_DisplayName)]
+        [CustomDescription(aLang.EFF_Table2_EarAreas_Description)]
+        [DefaultValue(null)]
+        [ReadOnly(true)]
+        [Browsable(true)]
+        [DynamicTypeDescriptor.Id(7, CategoryID_EFF_Table2)]
+        public string PROP_EarAreas { get => EarLinks.AreasOf(PROP_EarLinkID); }
 
         [CustomCategory(aLang.EFF_Entry_Order_Category)]
         [CustomDisplayName(aLang.EFF_Entry_EntryOrderID_Ushort_DisplayName)]

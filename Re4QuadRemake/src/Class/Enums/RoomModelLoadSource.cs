@@ -21,6 +21,10 @@ namespace Re4QuadExtremeEditor.src.Class.Enums
         /// <summary>
         /// Load no model at all (no meshes, no textures). Used by the "None" option in Select Room.
         /// </summary>
-        None = 5
+        None = 5,
+        /// <summary>
+        /// Load the .SMD from BIO4\SideLoad\Room\rXXX\0000.SMD (Player7z side load).
+        /// </summary>
+        SmdSideLoadPlayer7z = 6
     }
 }

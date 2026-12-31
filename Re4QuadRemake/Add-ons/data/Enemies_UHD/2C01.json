@@ -1,0 +1,15 @@
+{
+  "ObjectModel": {
+    "_comment": "Random Verdugo Attacks 2C01",
+    "PathKey": "enemiesmodels",
+    "Type": "UHD",
+    "PackPathKey": "enemiesimagepack",
+    "PackFolder": "",
+    "UhdModelList": [
+      {
+        "UhdBinFile": "em2c/em2c_130.BIN",
+        "UhdTplFile": "em2c/em2c_002.TPL"
+      }
+    ]
+  }
+}

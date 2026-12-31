@@ -1,0 +1,14 @@
+{
+  "ModelJson": {
+    "Modelkey": "RANDOM1002",
+    "EnableBlend": false,
+    "EnableAlphaTest": false,
+    "AlphaValue": 0.0,
+    "PmdList": [
+      {
+        "Key": "data\\InternalModelsJson\\",
+        "Value": "RANDOM1002.pmd"
+      }
+    ]
+  }
+}

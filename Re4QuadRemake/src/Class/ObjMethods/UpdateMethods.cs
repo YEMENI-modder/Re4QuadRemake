@@ -12,6 +12,7 @@ namespace Re4QuadExtremeEditor.src.Class.ObjMethods
     /// </summary>
     public class UpdateMethods
     {
+        public System.Action<ushort, int> SelectCamKeyframe;
         public ActivateMethod UpdateGL; // atualiza a exibição do GL
         public ActivateMethod UpdatePropertyGrid; // atualiza a exibição do propertyGrid
         public ActivateMethod UpdateTreeViewObjs; // atualiza a exibição do TreeViewObjs

@@ -10,6 +10,7 @@ using System.Windows.Forms;
 using PMD_API;
 using OpenTK;
 using OpenTK.Graphics.OpenGL;
+using Re4QuadExtremeEditor.src.Class.Re4Lit;
 
 namespace Re4QuadExtremeEditor.src.Class
 {
@@ -42,14 +43,56 @@ namespace Re4QuadExtremeEditor.src.Class
             // RenderOnlyFrontFace is off - see Room.Render() for how this is actually applied).
             public SmxFaceCulling faceCulling = SmxFaceCulling.FrontAndBack;
 
+            // "Show In game" lighting (Re4Lit). Defaults describe a mesh with no placement info (Xcar/PMD rooms):
+            // it is then treated as its own game object, with the origin at the centre of its bounding box.
+            public int smxId = -1;                             // SMX_ID of the placement this mesh belongs to, -1 = none
+            public int litObjectId = -1;                       // SMD placement index, -1 = unknown
+            public bool litHasObjectPos = false;
+            public Vector3 litObjectPos;                        // placement origin in game units
+            public uint litSelectMask = 0xFFFFFFFFu;            // SMX LightSwitch
+            public uint litSmxFlags = 0;                        // SMX Flags (IgnorePointLights / IgnoreFlashLight)
+            public Vector3 litMaterial = Vector3.One;           // SMX colour
+
+            // SMX motion (View > SMX Options > Enable Swing And rot And Tex movement). Filled by CopySmxMotion.
+            public Vector3 litObjectAngle;                      // initial rotation of the placement (radians), the motion starts from it
+            public byte smxMode;                                // 0 = none, 1 = rotate, 2 = swing
+            public float smxTexU, smxTexV;                      // texture scroll speed
+            public Vector3 smxRotSpeed;                         // mode 1
+            public float[] smxSwing;                            // mode 2 (13 floats) or null
+
+            /// <summary>True when the SMX record of this mesh moves something (rotation, swing or texture scroll).</summary>
+            public bool HasSmxMotion
+            {
+                get
+                {
+                    if (smxTexU != 0f || smxTexV != 0f) { return true; }
+                    if (!litHasObjectPos) { return false; }   // rotation and swing turn around the object origin
+                    if (smxMode == 1 && (smxRotSpeed.X != 0f || smxRotSpeed.Y != 0f || smxRotSpeed.Z != 0f)) { return true; }
+                    return smxMode == 2 && smxSwing != null;
+                }
+            }
+
             // etapa 2;
             public int vertexBufferObject; // vertices  VBO
             public int elementBufferObject; // indices  EBO
             public int vertexArrayObject; // VAO
         }
 
+        /// <summary>Copies the motion data of an SMX record into a mesh (used when the room loads and when SMX records are edited).</summary>
+        public static void CopySmxMotion(MeshData m, SmxEntry e)
+        {
+            m.smxMode = e.Mode;
+            m.smxTexU = e.TexMoveU;
+            m.smxTexV = e.TexMoveV;
+            m.smxRotSpeed = e.RotationSpeed;
+            m.smxSwing = e.Swing;
+        }
+
         // todas as meshs
         private List<MeshData> meshes;
+
+        /// <summary>SMD object poses of this room (key = SmxID / WorkNo), used by LIT lights with Parent 02. Null when no SMD is loaded.</summary>
+        public Dictionary<int, SmdObjectPose> SmdObjectPoses;
         //todas as imagens
         // nome da imagem, conteudo
         private Dictionary<string, Bitmap> textures;
@@ -107,7 +150,8 @@ namespace Re4QuadExtremeEditor.src.Class
             else if (modelSource == Enums.RoomModelLoadSource.Smd
                 || modelSource == Enums.RoomModelLoadSource.SmdData
                 || modelSource == Enums.RoomModelLoadSource.Smd0000
-                || modelSource == Enums.RoomModelLoadSource.SmdStageRaz0r)
+                || modelSource == Enums.RoomModelLoadSource.SmdStageRaz0r
+                || modelSource == Enums.RoomModelLoadSource.SmdSideLoadPlayer7z)
             {
                 LoadFromSmd(roomInfo, modelSource);
             }
@@ -123,8 +167,51 @@ namespace Re4QuadExtremeEditor.src.Class
         /// Loads meshes/textures from a .SMD file ("Load from SMD" / "Load from Smd (Data)" /
         /// "Load from SMD (0000)"), automatically pulling matching ImagePackHD textures.
         /// </summary>
+        // size and date of the SMD/SMX/PACK files this room was built from (null = not an SMD source)
+        private string sourceFingerprint;
+
+        /// <summary>True when the files on disk differ from the ones this room was loaded from.</summary>
+        public bool SourceFilesChanged()
+        {
+            return sourceFingerprint != null && sourceFingerprint != ComputeFingerprint(GetRoomInfo, ModelSource);
+        }
+
+        private static string ComputeFingerprint(RoomInfo roomInfo, Enums.RoomModelLoadSource modelSource)
+        {
+            string dir = Globals.DirectoryUHDRE4;
+            string key = roomInfo.RoomKey;
+            string smdPath =
+                modelSource == Enums.RoomModelLoadSource.SmdData ? RoomModelPaths.ResolveSmdDataPath(dir, key) :
+                modelSource == Enums.RoomModelLoadSource.Smd0000 ? RoomModelPaths.ResolveSmd0000Path(dir, key) :
+                modelSource == Enums.RoomModelLoadSource.SmdStageRaz0r ? RoomModelPaths.ResolveSmdStageRaz0rPath(dir, key) :
+                modelSource == Enums.RoomModelLoadSource.SmdSideLoadPlayer7z ? RoomModelPaths.ResolveSmdSideLoadPlayer7zPath(dir, key) :
+                RoomModelPaths.ResolveSmdPath(dir, key);
+
+            var result = new System.Text.StringBuilder();
+            string[] paths = { smdPath, RoomModelPaths.ResolveSmxPath(dir, key, modelSource), RoomModelPaths.ResolveImagePackHDPath(dir, key) };
+            foreach (string path in paths)
+            {
+                result.Append(path).Append('|');
+                try
+                {
+                    if (!string.IsNullOrEmpty(path) && System.IO.File.Exists(path)) result.Append(GameFile.Stamp(path));
+                }
+                catch (Exception)
+                {
+                    // unreadable file: use a unique value so the room is reloaded
+                    result.Append(Guid.NewGuid());
+                }
+                result.Append(';');
+            }
+            return result.ToString();
+        }
+
         private void LoadFromSmd(RoomInfo roomInfo, Enums.RoomModelLoadSource modelSource)
         {
+            // taken before reading, so a file changed during the load is detected next time
+            PackFiles.SetRoom(roomInfo.RoomKey);
+            sourceFingerprint = ComputeFingerprint(roomInfo, modelSource);
+
             string smdPath;
             if (modelSource == Enums.RoomModelLoadSource.SmdData)
             {
@@ -138,6 +225,10 @@ namespace Re4QuadExtremeEditor.src.Class
             {
                 smdPath = RoomModelPaths.ResolveSmdStageRaz0rPath(Globals.DirectoryUHDRE4, roomInfo.RoomKey);
             }
+            else if (modelSource == Enums.RoomModelLoadSource.SmdSideLoadPlayer7z)
+            {
+                smdPath = RoomModelPaths.ResolveSmdSideLoadPlayer7zPath(Globals.DirectoryUHDRE4, roomInfo.RoomKey);
+            }
             else
             {
                 smdPath = RoomModelPaths.ResolveSmdPath(Globals.DirectoryUHDRE4, roomInfo.RoomKey);
@@ -145,6 +236,7 @@ namespace Re4QuadExtremeEditor.src.Class
 
             string packPath = RoomModelPaths.ResolveImagePackHDPath(Globals.DirectoryUHDRE4, roomInfo.RoomKey);
             string smxPath = RoomModelPaths.ResolveSmxPath(Globals.DirectoryUHDRE4, roomInfo.RoomKey, modelSource);
+            LoadedSmxPath = smxPath;
 
             if (string.IsNullOrEmpty(smdPath))
             {
@@ -165,6 +257,7 @@ namespace Re4QuadExtremeEditor.src.Class
                 // smxPath may be null/missing — RoomSmdLoader.Load treats that as "no SMX" and
                 // falls back to neutral per-mesh defaults (see its class-level comment).
                 RoomSmdLoader.Load(smdPath, packPath, smxPath, out smdMeshes, out smdTextures);
+                SmdObjectPoses = RoomSmdLoader.LastObjectPoses;
             }
             catch (Exception)
             {
@@ -362,8 +455,10 @@ namespace Re4QuadExtremeEditor.src.Class
             var textureNames = textures.Keys.ToArray();
             for (int i = 0; i < textureNames.Length; i++)
             {
-                texturesGL.Add(textureNames[i], Texture.GetTextureIdGL(textures[textureNames[i]]));
+                texturesGL.Add(textureNames[i], Texture.GetTextureIdGLSmooth(textures[textureNames[i]]));
+                textures[textureNames[i]].Dispose(); // the GPU has its own copy
             }
+            textures.Clear();
 
             DataBase.ShaderRoom.Use();
             int vertexLocation = DataBase.ShaderRoom.GetAttribLocation("aPosition");
@@ -414,23 +509,22 @@ namespace Re4QuadExtremeEditor.src.Class
                 }
             }
 
-           //int finish = 0;
+            if (!Globals.UseOldGL) GL.BindVertexArray(0);
+            GL.BindBuffer(BufferTarget.ArrayBuffer, 0);
 
         }
 
         public void ClearGL()
         {
+            if (Map.OpenMaps.IsWaiting(this)) return;
             
             for (int i = 0; i < meshes.Count; i++)
             {
                 if (!Globals.UseOldGL)
                 {
-                    GL.BindVertexArray(meshes[i].vertexArrayObject);
-                    GL.DeleteBuffer(meshes[i].vertexArrayObject);
+                    GL.DeleteVertexArray(meshes[i].vertexArrayObject);
                 }
 
-                GL.BindBuffer(BufferTarget.ArrayBuffer, 0);
-                GL.BindBuffer(BufferTarget.ElementArrayBuffer, 0);
                 GL.DeleteBuffer(meshes[i].vertexBufferObject);
                 GL.DeleteBuffer(meshes[i].elementBufferObject);
 
@@ -438,17 +532,417 @@ namespace Re4QuadExtremeEditor.src.Class
 
             foreach (var item in texturesGL)
             {
-                GL.DeleteBuffer(item.Value);
+                GL.DeleteTexture(item.Value);
             }
             
+            litApplied = false;
+            litSignature = 0;
+            litFogType = 0;
+            InGameFogActive = false;
             meshes.Clear();
             textures.Clear();
             texturesGL.Clear();
         }
 
 
+        #region SMX (live edit from the SMX editor)
+
+        /// <summary>Path of the .SMX file this room was loaded with (null = none found).</summary>
+        public string LoadedSmxPath { get; private set; }
+
+        private int smxStamp = 0;            // bumped every time SMX records are applied
+        private int litSmxStampBaked = -1;   // value of smxStamp used by the last lighting bake
+
+        /// <summary>
+        /// Applies edited SMX records to the meshes that are already loaded: face culling, LIT light select mask (LightSwitch) and
+        /// material colour. The lighting of "Show In game" is baked again on the next frame. Draw order (OpacityHierarchy /
+        /// AlphaHierarchy) is decided when the room loads, so it needs the room to be opened again.
+        /// </summary>
+        public void ApplySmxEntries(Dictionary<int, SmxEntry> entries)
+        {
+            for (int i = 0; i < meshes.Count; i++)
+            {
+                MeshData m = meshes[i];
+                if (m.smxId < 0) { continue; }
+                SmxEntry e;
+                if (!entries.TryGetValue(m.smxId, out e) || e == null) { e = new SmxEntry(); }
+                m.faceCulling = e.FaceCulling;
+                m.litSelectMask = e.LightSwitch;
+                m.litSmxFlags = e.Flags;
+                m.litMaterial = new Vector3(e.SmxColor.X, e.SmxColor.Y, e.SmxColor.Z);
+                CopySmxMotion(m, e);
+            }
+            smxStamp++;
+        }
+
+        /// <summary>Number of room objects (SMD placements) that use the given SMX_ID.</summary>
+        public int CountObjectsUsingSmx(int smxId)
+        {
+            HashSet<int> objects = new HashSet<int>();
+            for (int i = 0; i < meshes.Count; i++)
+            {
+                if (meshes[i].smxId == smxId) { objects.Add(meshes[i].litObjectId); }
+            }
+            return objects.Count;
+        }
+
+        /// <summary>
+        /// Position (GL units) of the first room object (lowest SMD placement index) that uses the given SMX_ID.
+        /// Used by the camera (Orbit / Auto Move) when an SMX record is selected in the Tree.
+        /// </summary>
+        public bool TryGetSmxPosition(int smxId, out Vector3 position)
+        {
+            position = Vector3.Zero;
+            int best = int.MaxValue;
+            for (int i = 0; i < meshes.Count; i++)
+            {
+                if (meshes[i].smxId != smxId || !meshes[i].litHasObjectPos) { continue; }
+                if (meshes[i].litObjectId < best)
+                {
+                    best = meshes[i].litObjectId;
+                    position = new Vector3(meshes[i].litObjectPos.X / 100f, meshes[i].litObjectPos.Y / 100f, meshes[i].litObjectPos.Z / 100f);
+                }
+            }
+            return best != int.MaxValue;
+        }
+
+        /// <summary>
+        /// Adds to outVerts (x,y,z per point, GL units, two points per line) the 12 edges of the bounding box of every room
+        /// object (SMD placement) that uses the given SMX_ID. Uses the meshes as loaded (initial pose; the SMX motion preview
+        /// is not followed). Returns the number of boxes.
+        /// </summary>
+        public int AppendSmxBoundsLines(int smxId, List<float> outVerts)
+        {
+            Dictionary<int, float[]> boxes = new Dictionary<int, float[]>();
+            Dictionary<int, MeshData> owners = new Dictionary<int, MeshData>();
+            for (int i = 0; i < meshes.Count; i++)
+            {
+                MeshData m = meshes[i];
+                if (m.smxId != smxId || m.vertices == null) { continue; }
+                float[] b;
+                if (!boxes.TryGetValue(m.litObjectId, out b))
+                {
+                    b = new float[] { float.MaxValue, float.MaxValue, float.MaxValue, float.MinValue, float.MinValue, float.MinValue };
+                    boxes[m.litObjectId] = b;
+                    owners[m.litObjectId] = m;
+                }
+                float[] v = m.vertices;
+                for (int k = 0; k + 2 < v.Length; k += 12)   // 12 floats per vertex, position first
+                {
+                    if (v[k] < b[0]) b[0] = v[k];         if (v[k] > b[3]) b[3] = v[k];
+                    if (v[k + 1] < b[1]) b[1] = v[k + 1]; if (v[k + 1] > b[4]) b[4] = v[k + 1];
+                    if (v[k + 2] < b[2]) b[2] = v[k + 2]; if (v[k + 2] > b[5]) b[5] = v[k + 2];
+                }
+            }
+            int count = 0;
+            foreach (KeyValuePair<int, float[]> box in boxes)
+            {
+                float[] b = box.Value;
+                if (b[0] > b[3]) { continue; }   // no vertex
+                int first = outVerts.Count;
+                float[] x = { b[0], b[3] }, y = { b[1], b[4] }, z = { b[2], b[5] };
+                for (int a = 0; a < 2; a++)
+                {
+                    for (int c = 0; c < 2; c++)
+                    {
+                        outVerts.AddRange(new float[] { x[0], y[a], z[c], x[1], y[a], z[c] });   // edges along X
+                        outVerts.AddRange(new float[] { x[a], y[0], z[c], x[a], y[1], z[c] });   // edges along Y
+                        outVerts.AddRange(new float[] { x[a], y[c], z[0], x[a], y[c], z[1] });   // edges along Z
+                    }
+                }
+
+                // the box turns and moves with the object (SMX motion, ANM)
+                Matrix4 rotation; Vector3 offset;
+                if (MotionOf(owners[box.Key], out rotation, out offset))
+                {
+                    for (int k = first; k < outVerts.Count; k += 3)
+                    {
+                        Vector3 p = Vector3.TransformVector(new Vector3(outVerts[k], outVerts[k + 1], outVerts[k + 2]), rotation) + offset;
+                        outVerts[k] = p.X; outVerts[k + 1] = p.Y; outVerts[k + 2] = p.Z;
+                    }
+                }
+                count++;
+            }
+            return count;
+        }
+
+        #endregion
+
+        #region Show In Game lighting (Re4Lit)
+
+        // State of the "View > Light Options > Show In game" bake of this room.
+        private bool litApplied = false;     // the GL vertex buffers currently hold lit colours
+        private ulong litSignature = 0;      // signature of the LIT group that was baked
+        private bool litHadNoData = false;   // option is on but there was no LIT data to bake
+        private bool litAnimatedBaked = false; // the last bake used animated lights (Flicker / Wave / ... preview)
+        // fog of the baked LIT group, sent to the room shader every frame while the lighting is applied
+        private int litFogType = 0;
+        private float litFogStart = 0f, litFogEnd = 0f;
+        private Vector3 litFogColor = Vector3.Zero;
+        /// <summary>True while the in-game fog is active: the viewport background is then cleared with the fog colour, as the game does.</summary>
+        public static bool InGameFogActive = false;
+        public static System.Drawing.Color InGameFogClearColor = System.Drawing.Color.Black;
+
+        /// <summary>True while the room is drawn with the in-game LIT lighting (forces vertex colours on in the shader).</summary>
+        public bool InGameLightingActive { get { return litApplied; } }
+
+        /// <summary>
+        /// Keeps the room's vertex colours in sync with Globals.LightShowInGame. Called at the start of Render().
+        /// The lighting is computed per vertex on the CPU (the same way the GameCube/GX hardware does it) and
+        /// written into the colour attribute of every mesh, so the original room shader is not touched.
+        /// </summary>
+        private void UpdateInGameLighting()
+        {
+            if (Globals.UseOldGL) { return; }
+
+            if (!Globals.LightShowInGame)
+            {
+                if (litApplied) { RestoreOriginalVertexColors(); }
+                litHadNoData = false;
+                return;
+            }
+
+            ulong signature;
+            int groupOrderId;
+            LitCut cut = LitSceneBuilder.BuildCurrentCut(out signature, out groupOrderId);
+
+            if (cut == null)
+            {
+                // no usable LIT file loaded: show the normal room
+                if (litApplied) { RestoreOriginalVertexColors(); }
+                litHadNoData = true;
+                return;
+            }
+
+            // Light attributes (Flicker, Wave, Spot Rotate, Fade, Shine): played at 30 ticks per second on copies of the lights.
+            bool animated = Globals.LightAnimate && Re4Lit.LitAnimator.HasAnimated(cut);
+            bool stepped = false;
+            if (animated) { cut = Re4Lit.LitAnimator.Step(cut, signature, out stepped); }
+            else if (litAnimatedBaked) { Re4Lit.LitAnimator.Reset(); }
+
+            if (litApplied && !litHadNoData && signature == litSignature && litSmxStampBaked == smxStamp
+                && !stepped && litAnimatedBaked == animated) { return; } // already up to date
+
+            List<LitMeshInput> inputs = new List<LitMeshInput>(meshes.Count);
+            List<int> inputMesh = new List<int>(meshes.Count);
+            for (int i = 0; i < meshes.Count; i++)
+            {
+                if (meshes[i].vertices == null || meshes[i].vertices.Length == 0) { continue; }
+                LitMeshInput input = new LitMeshInput();
+                input.Vertices = meshes[i].vertices;
+                input.ObjectId = meshes[i].litObjectId;
+                input.HasObjectPos = meshes[i].litHasObjectPos;
+                input.PX = meshes[i].litObjectPos.X; input.PY = meshes[i].litObjectPos.Y; input.PZ = meshes[i].litObjectPos.Z;
+                input.SelectMask = meshes[i].litSelectMask;
+                input.SmxFlags = meshes[i].litSmxFlags;
+                input.MatR = meshes[i].litMaterial.X; input.MatG = meshes[i].litMaterial.Y; input.MatB = meshes[i].litMaterial.Z;
+                inputs.Add(input);
+                inputMesh.Add(i);
+            }
+
+            // pure animation step (same LIT group, same SMX state): meshes whose lighting did not change are skipped
+            bool animationStepOnly = litApplied && !litHadNoData && signature == litSignature && litSmxStampBaked == smxStamp && litAnimatedBaked == animated;
+            float[][] lit = LitRoomBaker.Bake(cut, inputs, !animationStepOnly);
+            for (int k = 0; k < inputs.Count; k++)
+            {
+                if (lit[k] == null) { continue; }
+                UploadVertices(meshes[inputMesh[k]], lit[k]);
+            }
+            if (!animated) { DevLog.Replace(DevLog.Lit, LitRoomBaker.LastLog); }
+            GL.BindBuffer(BufferTarget.ArrayBuffer, 0);
+
+            litApplied = true;
+            litAnimatedBaked = animated;
+            litSignature = signature;
+            litSmxStampBaked = smxStamp;
+            litHadNoData = false;
+            litFogType = cut.Env.FogType;
+            litFogStart = cut.Env.FogStart;
+            litFogEnd = cut.Env.FogEnd;
+            litFogColor = new Vector3(cut.Env.FogR / 255f, cut.Env.FogG / 255f, cut.Env.FogB / 255f);
+            InGameFogActive = litFogType != 0;
+            InGameFogClearColor = System.Drawing.Color.FromArgb(cut.Env.FogR, cut.Env.FogG, cut.Env.FogB);
+        }
+
+        private void RestoreOriginalVertexColors()
+        {
+            for (int i = 0; i < meshes.Count; i++)
+            {
+                if (meshes[i].vertices == null || meshes[i].vertices.Length == 0) { continue; }
+                UploadVertices(meshes[i], meshes[i].vertices);
+            }
+            GL.BindBuffer(BufferTarget.ArrayBuffer, 0);
+            litApplied = false;
+            litSignature = 0;
+            litFogType = 0;
+            InGameFogActive = false;
+        }
+
+        // meshes[i].vertices (the CPU copy used by DropToGround etc.) is never modified: only the GL buffer changes.
+        private static void UploadVertices(MeshData mesh, float[] data)
+        {
+            GL.BindBuffer(BufferTarget.ArrayBuffer, mesh.vertexBufferObject);
+            int bytes = data.Length * sizeof(float);
+            int size;
+            GL.GetBufferParameter(BufferTarget.ArrayBuffer, BufferParameterName.BufferSize, out size);
+            if (size == bytes) { GL.BufferSubData(BufferTarget.ArrayBuffer, IntPtr.Zero, (IntPtr)bytes, data); }   // no reallocation
+            else { GL.BufferData(BufferTarget.ArrayBuffer, bytes, data, BufferUsageHint.StaticDraw); }
+        }
+
+        #endregion
+
+        private static readonly System.Diagnostics.Stopwatch smxClock = System.Diagnostics.Stopwatch.StartNew();
+        private const double SmxMotionFps = 30.0;
+
+        // the room reads its SMX for the light and transparency even when it is not opened, but nothing moves until it is
+        private static bool SmxMotionOn { get { return Globals.SmxEnableMotion && DataBase.FileSMX != null; } }
+        private static double frameFrames;   // SMX time of the picture that is being drawn
+
+        // cObjScr::moveRotate / moveSwingRot and the texture scroll of the model (texanm_info), same formulas as the game
+        private static Matrix4 SmxMotionRotation(MeshData m, double frames)
+        {
+            const double TwoPi = Math.PI * 2.0;
+            Vector3 init = m.litObjectAngle;
+            Vector3 anim = init;
+
+            if (m.smxMode == 1)
+            {
+                // angle += speed * deltaTime every frame
+                anim = new Vector3(
+                    init.X + (float)((m.smxRotSpeed.X * frames) % TwoPi),
+                    init.Y + (float)((m.smxRotSpeed.Y * frames) % TwoPi),
+                    init.Z + (float)((m.smxRotSpeed.Z * frames) % TwoPi));
+            }
+            else if (m.smxMode == 2 && m.smxSwing != null && m.smxSwing.Length >= 13)
+            {
+                // angle = sin(time * speed + start) * range + initial angle, time starts at Swing3
+                float[] s = m.smxSwing;
+                double t = s[3] + frames;
+                anim = new Vector3(
+                    init.X + (float)(Math.Sin(t * s[6] + s[4]) * s[5]),
+                    init.Y + (float)(Math.Sin(t * s[9] + s[7]) * s[8]),
+                    init.Z + (float)(Math.Sin(t * s[2] + s[0]) * s[1]));
+            }
+
+            // vertices are already placed in the world with the initial rotation: undo it, apply the animated one
+            Matrix4 initRot = Matrix4.CreateRotationX(init.X) * Matrix4.CreateRotationY(init.Y) * Matrix4.CreateRotationZ(init.Z);
+            Matrix4 animRot = Matrix4.CreateRotationX(anim.X) * Matrix4.CreateRotationY(anim.Y) * Matrix4.CreateRotationZ(anim.Z);
+            return Matrix4.Transpose(initRot) * animRot;
+        }
+
+        private static Vector3 SmxPivot(MeshData m) { return m.litObjectPos / 100f; }
+
+        /// <summary>AnmPlayer: rotation around the object origin and the way it moved, in editor units.</summary>
+        private static void AnmMotion(MeshData m, out Matrix4 rotation, out Vector3 move)
+        {
+            Vector3 angles = AnmPlayer.HasStart ? AnmPlayer.StartAngles : m.litObjectAngle;
+            Vector3 position = AnmPlayer.HasStart ? AnmPlayer.StartPosition : m.litObjectPos;
+            angles += AnmPlayer.Current.Rotate;
+            Vector3 own = m.litObjectAngle;
+            Matrix4 ownRot = Matrix4.CreateRotationX(own.X) * Matrix4.CreateRotationY(own.Y) * Matrix4.CreateRotationZ(own.Z);
+            rotation = Matrix4.Transpose(ownRot) * Matrix4.CreateRotationX(angles.X) * Matrix4.CreateRotationY(angles.Y) * Matrix4.CreateRotationZ(angles.Z);
+            move = (position + AnmPlayer.Current.Move - m.litObjectPos) / 100f;
+        }
+
+        internal bool TryGetAnmAttachmentPose(out Matrix4 rotation, out Vector3 origin, out Vector3 move)
+        {
+            var owner = meshes.FirstOrDefault(IsAnmModel);
+            if (owner == null)
+            {
+                rotation = Matrix4.Identity;
+                origin = move = Vector3.Zero;
+                return false;
+            }
+            AnmMotion(owner, out rotation, out move);
+            origin = SmxPivot(owner);
+            return true;
+        }
+
+        /// <summary>Play Type 09 / 0D Motions: what the code of this room does to the object. Same results as AnmMotion.</summary>
+        private bool CodeMotion(MeshData m, out Matrix4 rotation, out Vector3 move)
+        {
+            rotation = Matrix4.Identity;
+            move = Vector3.Zero;
+            int room;
+            if (!Globals.PlaySmdMotion || !m.litHasObjectPos || !int.TryParse((GetRoomInfo.RoomKey ?? "").TrimStart('r', 'R'), System.Globalization.NumberStyles.HexNumber, null, out room)) return false;
+            var place = new SmdMotion.Place { Position = m.litObjectPos, Angles = m.litObjectAngle, Scale = Vector3.One, Part = Matrix4.Identity };
+            if (!SmdMotion.TryRoomCode(room, m.smxId, SmdMotion.Now, ref place)) return false;
+            Matrix4 now = SmdMotion.Rotation(place.Angles);
+            rotation = Matrix4.Transpose(SmdMotion.Rotation(m.litObjectAngle)) * place.Part.ClearTranslation() * now;
+            move = (place.Position - m.litObjectPos + Vector3.TransformVector(place.Part.ExtractTranslation(), now)) / 100f;
+            return true;
+        }
+
+        private static bool IsAnmModel(MeshData m) { return m.litHasObjectPos && m.smxId == AnmPlayer.ModelId; }
+
+        /// <summary>Where the mesh is drawn now: point * rotation + offset, in editor units. False when it stays in its place.</summary>
+        private bool MotionOf(MeshData m, out Matrix4 rotation, out Vector3 offset)
+        {
+            rotation = Matrix4.Identity;
+            offset = Vector3.Zero;
+            if (Globals.UseOldGL) { return false; }
+            Vector3 move = Vector3.Zero;
+            if (AnmPlayer.Update() && IsAnmModel(m)) { AnmMotion(m, out rotation, out move); }
+            else if (CodeMotion(m, out rotation, out move)) { }
+            else if (SmxMotionOn && m.HasSmxMotion) { rotation = SmxMotionRotation(m, frameFrames); }
+            else { return false; }
+            Vector3 pivot = SmxPivot(m);
+            offset = pivot - Vector3.TransformVector(pivot, rotation) + move;
+            return true;
+        }
+
+        private void SetSmxMotionUniforms(MeshData m, double frames)
+        {
+            DataBase.ShaderRoom.SetVector3("smxMove", Vector3.Zero);
+            // GX texture scroll: offset = speed * frames, wrapped (the game wraps it at 2)
+            double u = (m.smxTexU * frames) % 2.0;
+            double v = (m.smxTexV * frames) % 2.0;
+
+            DataBase.ShaderRoom.SetInt("smxMotion", 1);
+            DataBase.ShaderRoom.SetMatrix4("smxRot", SmxMotionRotation(m, frames));
+            DataBase.ShaderRoom.SetVector3("smxPivot", SmxPivot(m));
+            DataBase.ShaderRoom.SetVector3("smxUv", new Vector3((float)u, (float)v, 0f));
+        }
+
+        private static void ApplyFaceCulling(MeshData m)
+        {
+            // Matches NewAge's RoomSelectedObj.Render() exactly: face culling is only ever
+            // actually applied when RenderOnlyFrontFace is on; otherwise every mesh draws
+            // with culling disabled regardless of its SMX FaceCulling value.
+            if (RenderOnlyFrontFace)
+            {
+                switch (m.faceCulling)
+                {
+                    case SmxFaceCulling.OnlyFront:
+                        GL.Enable(EnableCap.CullFace);
+                        GL.CullFace(CullFaceMode.Back);
+                        break;
+                    case SmxFaceCulling.OnlyBack:
+                        GL.Enable(EnableCap.CullFace);
+                        GL.CullFace(CullFaceMode.Front);
+                        break;
+                    default: // FrontAndBack == no culling
+                        GL.CullFace(CullFaceMode.FrontAndBack);
+                        GL.Disable(EnableCap.CullFace);
+                        break;
+                }
+            }
+            else
+            {
+                GL.CullFace(CullFaceMode.FrontAndBack);
+                GL.Disable(EnableCap.CullFace);
+            }
+        }
+
+        private static bool CanDrawMesh(MeshData mesh)
+        {
+            return mesh.indices != null && mesh.indices.Length != 0 && mesh.vertexBufferObject != 0 &&
+                mesh.elementBufferObject != 0 && (Globals.UseOldGL || mesh.vertexArrayObject != 0);
+        }
+
         public void Render()
         {
+            UpdateInGameLighting();
 
             GL.Enable(EnableCap.AlphaTest);
             GL.AlphaFunc(AlphaFunction.Gequal, 0.5f);
@@ -464,7 +958,11 @@ namespace Re4QuadExtremeEditor.src.Class
                 // lighting system was added. The lighting code itself is left in place (shader
                 // unchanged) in case it needs revisiting later; this is the on/off switch for it.
                 DataBase.ShaderRoom.SetInt("EnableNormals", 0);
-                DataBase.ShaderRoom.SetInt("EnableVertexColors", RenderVertexColor ? 1 : 0);
+                DataBase.ShaderRoom.SetInt("EnableVertexColors", (RenderVertexColor || litApplied) ? 1 : 0);
+                DataBase.ShaderRoom.SetInt("FogType", litApplied ? litFogType : 0);
+                DataBase.ShaderRoom.SetFloat("FogStart", litFogStart);
+                DataBase.ShaderRoom.SetFloat("FogEnd", litFogEnd);
+                DataBase.ShaderRoom.SetVector3("FogColor", litFogColor);
                 // matColor: confirmed against NewAge's own LoadUhdBinModel/LoadPs2BinModel — every
                 // UHD BIN material's MatColor is hardcoded to Vector4.One (UHD BIN materials carry
                 // no real per-material tint color at all, unlike .PMD materials which do). So
@@ -475,6 +973,22 @@ namespace Re4QuadExtremeEditor.src.Class
 
             GL.ActiveTexture(TextureUnit.Texture0);
 
+            // SMX motion (View > SMX Options): time in game frames (the game runs at 30 fps)
+            bool smxMotionOn = SmxMotionOn && !Globals.UseOldGL;
+            double smxFrames = frameFrames = smxMotionOn ? smxClock.Elapsed.TotalSeconds * SmxMotionFps : 0.0;
+            bool anmOn = !Globals.UseOldGL && AnmPlayer.Update();
+            bool smxMotionUniformOn = false;
+            if (!Globals.UseOldGL)
+            {
+                DataBase.ShaderRoom.SetInt("smxMotion", 0);
+            }
+
+            // Cache the currently bound texture id per unit so BindTexture is only called
+            // when the mesh actually needs a different texture than the previous one drawn
+            // (adjacent meshes very often share the same texture).
+            int currentTexture0 = -1;
+            int currentTexture1 = -1;
+
             if (Globals.UseOldGL)
             {
                 GL.EnableClientState(ArrayCap.VertexArray);
@@ -483,49 +997,62 @@ namespace Re4QuadExtremeEditor.src.Class
 
             for (int i = 0; i < meshes.Count; i++)
             {
+                if (!CanDrawMesh(meshes[i])) continue;
                 if (!Globals.UseOldGL)
                 {
                     GL.BindVertexArray(meshes[i].vertexArrayObject);
+                    GL.BindBuffer(BufferTarget.ElementArrayBuffer, meshes[i].elementBufferObject);
                 }    
 
-                // Matches NewAge's RoomSelectedObj.Render() exactly: face culling is only ever
-                // actually applied when RenderOnlyFrontFace is on; otherwise every mesh draws
-                // with culling disabled regardless of its SMX FaceCulling value.
-                if (RenderOnlyFrontFace)
+                Matrix4 anmRotation = Matrix4.Identity; Vector3 anmMove = Vector3.Zero;
+                bool anmModel = anmOn && IsAnmModel(meshes[i]);
+                if (anmModel || (!Globals.UseOldGL && CodeMotion(meshes[i], out anmRotation, out anmMove)))
                 {
-                    switch (meshes[i].faceCulling)
+                    if (anmModel) { AnmMotion(meshes[i], out anmRotation, out anmMove); }
+                    DataBase.ShaderRoom.SetInt("smxMotion", 1);
+                    DataBase.ShaderRoom.SetMatrix4("smxRot", anmRotation);
+                    DataBase.ShaderRoom.SetVector3("smxPivot", SmxPivot(meshes[i]));
+                    DataBase.ShaderRoom.SetVector3("smxUv", Vector3.Zero);
+                    DataBase.ShaderRoom.SetVector3("smxMove", anmMove);
+                    smxMotionUniformOn = true;
+                }
+                else if (smxMotionOn && meshes[i].HasSmxMotion)
+                {
+                    SetSmxMotionUniforms(meshes[i], smxFrames);
+                    smxMotionUniformOn = true;
+                }
+                else if (smxMotionUniformOn)
+                {
+                    DataBase.ShaderRoom.SetInt("smxMotion", 0);
+                    smxMotionUniformOn = false;
+                }
+
+                ApplyFaceCulling(meshes[i]);
+
+                if (meshes[i].texturename != null && texturesGL.ContainsKey(meshes[i].texturename))
+                {
+                    int texId = texturesGL[meshes[i].texturename];
+                    if (texId != currentTexture0)
                     {
-                        case SmxFaceCulling.OnlyFront:
-                            GL.Enable(EnableCap.CullFace);
-                            GL.CullFace(CullFaceMode.Back);
-                            break;
-                        case SmxFaceCulling.OnlyBack:
-                            GL.Enable(EnableCap.CullFace);
-                            GL.CullFace(CullFaceMode.Front);
-                            break;
-                        default: // FrontAndBack == no culling
-                            GL.CullFace(CullFaceMode.FrontAndBack);
-                            GL.Disable(EnableCap.CullFace);
-                            break;
+                        GL.BindTexture(TextureTarget.Texture2D, texId);
+                        currentTexture0 = texId;
+                    }
+                }
+                else if (meshes[i].texturename == Consts.TransparentTextureName)
+                {
+                    if (DataBase.TransparentTextureIdGL != currentTexture0)
+                    {
+                        GL.BindTexture(TextureTarget.Texture2D, DataBase.TransparentTextureIdGL);
+                        currentTexture0 = DataBase.TransparentTextureIdGL;
                     }
                 }
                 else
                 {
-                    GL.CullFace(CullFaceMode.FrontAndBack);
-                    GL.Disable(EnableCap.CullFace);
-                }
-
-                if (meshes[i].texturename != null && texturesGL.ContainsKey(meshes[i].texturename))
-                {
-                    GL.BindTexture(TextureTarget.Texture2D, texturesGL[meshes[i].texturename]);
-                }
-                else if (meshes[i].texturename == Consts.TransparentTextureName)
-                {
-                    GL.BindTexture(TextureTarget.Texture2D, DataBase.TransparentTextureIdGL);
-                }
-                else
-                {
-                    GL.BindTexture(TextureTarget.Texture2D, DataBase.NoTextureIdGL);
+                    if (DataBase.NoTextureIdGL != currentTexture0)
+                    {
+                        GL.BindTexture(TextureTarget.Texture2D, DataBase.NoTextureIdGL);
+                        currentTexture0 = DataBase.NoTextureIdGL;
+                    }
                 }
 
                 if (!Globals.UseOldGL)
@@ -540,11 +1067,20 @@ namespace Re4QuadExtremeEditor.src.Class
                     bool hasRealAlphaMap = meshes[i].alphaTexturename != null && texturesGL.ContainsKey(meshes[i].alphaTexturename);
                     if (hasRealAlphaMap)
                     {
-                        GL.BindTexture(TextureTarget.Texture2D, texturesGL[meshes[i].alphaTexturename]);
+                        int alphaTexId = texturesGL[meshes[i].alphaTexturename];
+                        if (alphaTexId != currentTexture1)
+                        {
+                            GL.BindTexture(TextureTarget.Texture2D, alphaTexId);
+                            currentTexture1 = alphaTexId;
+                        }
                     }
                     else
                     {
-                        GL.BindTexture(TextureTarget.Texture2D, DataBase.WhiteTextureIdGL);
+                        if (DataBase.WhiteTextureIdGL != currentTexture1)
+                        {
+                            GL.BindTexture(TextureTarget.Texture2D, DataBase.WhiteTextureIdGL);
+                            currentTexture1 = DataBase.WhiteTextureIdGL;
+                        }
                     }
                     GL.ActiveTexture(TextureUnit.Texture0);
 
@@ -576,20 +1112,61 @@ namespace Re4QuadExtremeEditor.src.Class
                 GL.DisableClientState(ArrayCap.TextureCoordArray);
             }
 
+            else GL.BindVertexArray(0);
+            if (smxMotionUniformOn)
+            {
+                DataBase.ShaderRoom.SetInt("smxMotion", 0);
+            }
+
             GL.Disable(EnableCap.CullFace);
             GL.Disable(EnableCap.AlphaTest);
             GL.Disable(EnableCap.Blend);
 
         }
 
+        /// <summary>
+        /// The room for the picking pass, with ShaderBoundingBox: objects with a record in the open SMX in the color of that record,
+        /// the rest black. Same faces and same SMX motion as the picture.
+        /// </summary>
+        public void RenderPick(Dictionary<int, Vector4> smxColors)
+        {
+            bool motion = SmxMotionOn, anmOn = AnmPlayer.Update();
+            double frames = smxClock.Elapsed.TotalSeconds * SmxMotionFps;
+            Vector4 black = new Vector4(0f, 0f, 0f, 1f);
+            Shaders.IShader shader = DataBase.ShaderBoundingBox;
+            shader.SetVector3("mScale", Vector3.One);
+            foreach (MeshData m in meshes)
+            {
+                Matrix4 rotation = motion && m.HasSmxMotion ? SmxMotionRotation(m, frames) : Matrix4.Identity;
+                Vector3 pivot = SmxPivot(m), move = Vector3.Zero;
+                Matrix4 codeRotation; Vector3 codeMove;
+                if (anmOn && IsAnmModel(m)) { AnmMotion(m, out rotation, out move); }
+                else if (CodeMotion(m, out codeRotation, out codeMove)) { rotation = codeRotation; move = codeMove; }
+                shader.SetMatrix4("mRotation", rotation);
+                shader.SetVector3("mPosition", rotation == Matrix4.Identity ? move : pivot - Vector3.TransformVector(pivot, rotation) + move);
+                Vector4 color;
+                shader.SetVector4("mColor", m.smxId >= 0 && smxColors.TryGetValue(m.smxId, out color) ? color : black);
+                ApplyFaceCulling(m);
+                if (!CanDrawMesh(m)) continue;
+                GL.BindVertexArray(m.vertexArrayObject);
+                GL.BindBuffer(BufferTarget.ElementArrayBuffer, m.elementBufferObject);
+                GL.DrawElements(PrimitiveType.Triangles, m.indices.Length, DrawElementsType.UnsignedInt, 0);
+            }
+            GL.BindVertexArray(0);
+            GL.Disable(EnableCap.CullFace);
+        }
+
         public void Render_Solid()
         {
+            if (!Globals.UseOldGL) { DataBase.ShaderRoom.SetInt("FogType", 0); } // picking pass must stay pure black
             GL.ActiveTexture(TextureUnit.Texture0);
             for (int i = 0; i < meshes.Count; i++)
             {
+                if (!CanDrawMesh(meshes[i])) continue;
                 if (!Globals.UseOldGL)
                 {
                     GL.BindVertexArray(meshes[i].vertexArrayObject);
+                    GL.BindBuffer(BufferTarget.ElementArrayBuffer, meshes[i].elementBufferObject);
                 }
                 GL.BindTexture(TextureTarget.Texture2D, DataBase.SolidTextureIdGL);
 
@@ -604,9 +1181,30 @@ namespace Re4QuadExtremeEditor.src.Class
 
                 GL.DrawElements(PrimitiveType.Triangles, meshes[i].indices.Length, DrawElementsType.UnsignedInt, 0);
             }
-
+            if (!Globals.UseOldGL) GL.BindVertexArray(0);
         }
 
+
+        /// <summary>See SceneRay. Faces that are not shown (RenderOnlyFrontFace) do not count.</summary>
+        internal void Raycast(Vector3 origin, Vector3 direction, ref float distance)
+        {
+            foreach (MeshData m in meshes)
+            {
+                float[] v = m.vertices;
+                for (int j = 0; j + 2 < m.indices.Length; j += 3)
+                {
+                    long i1 = 12L * m.indices[j], i2 = 12L * m.indices[j + 1], i3 = 12L * m.indices[j + 2];
+                    if (i1 + 2 >= v.Length || i2 + 2 >= v.Length || i3 + 2 >= v.Length) continue;
+                    Vector3 a = new Vector3(v[i1], v[i1 + 1], v[i1 + 2]), b = new Vector3(v[i2], v[i2 + 1], v[i2 + 2]), c = new Vector3(v[i3], v[i3 + 1], v[i3 + 2]);
+                    if (RenderOnlyFrontFace && m.faceCulling != SmxFaceCulling.FrontAndBack)
+                    {
+                        bool front = Vector3.Dot(Vector3.Cross(b - a, c - a), direction) < 0f;
+                        if (front != (m.faceCulling == SmxFaceCulling.OnlyFront)) continue;
+                    }
+                    SceneRay.Triangle(origin, direction, a, b, c, ref distance);
+                }
+            }
+        }
 
         #region DropToGround
 

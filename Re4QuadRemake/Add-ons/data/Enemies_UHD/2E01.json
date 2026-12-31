@@ -1,0 +1,15 @@
+{
+  "ObjectModel": {
+    "_comment": "Spider 2E01",
+    "PathKey": "enemiesmodels",
+    "Type": "UHD",
+    "PackPathKey": "enemiesimagepack",
+    "PackFolder": "",
+    "UhdModelList": [
+      {
+        "UhdBinFile": "em2e/em2e_000.BIN",
+        "UhdTplFile": "em2e/em2e_002.TPL"
+      }
+    ]
+  }
+}

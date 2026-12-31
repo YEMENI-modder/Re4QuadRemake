@@ -10,7 +10,10 @@ namespace Re4QuadExtremeEditor.src.Class.MyProperty.CustomAttribute
 {
     public class CustomDisplayNameAttribute : DisplayNameAttribute
     {
-        public CustomDisplayNameAttribute(aLang AttributeTextId) : base(Lang.GetAttributeText(AttributeTextId)) {}
+        private readonly aLang id;
+        public CustomDisplayNameAttribute(aLang AttributeTextId) { id = AttributeTextId; }
+        // read every time: the language can change while the program runs
+        public override string DisplayName { get { return Lang.GetAttributeText(id); } }
     }
 
 }
