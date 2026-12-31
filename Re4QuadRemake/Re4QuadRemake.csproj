@@ -462,6 +462,12 @@
     <Compile Include="src\Class\TreeNodeObj\NewAge_MDT_NodeGroup.cs" />
     <Compile Include="src\Class\MyProperty\NewAge_MDT_Property.cs" />
     <Compile Include="src\Class\MyProperty\CustomTypeConverter\MdtMessageConverter.cs" />
+    <Compile Include="src\Class\MyProperty\CustomTypeConverter\CamChoiceConverter.cs" />
+    <Compile Include="src\Class\MenuOrder.cs" />
+    <Compile Include="src\Forms\OptionsForm.UiEditor.cs">
+      <SubType>Form</SubType>
+      <DependentUpon>OptionsForm.cs</DependentUpon>
+    </Compile>
     <Compile Include="src\Class\MyProperty\CustomTypeConverter\SnakeAevConverter.cs" />
     <Compile Include="src\Class\Files\File_ANM_Group.cs" />
     <Compile Include="src\Class\AnmPlayer.cs" />

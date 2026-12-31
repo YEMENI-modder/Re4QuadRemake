@@ -114,11 +114,12 @@ namespace Re4QuadExtremeEditor.src.Class.Map
 
         private static void Unpark(OpenMap map)
         {
+            // the rows first: Windows may draw one while the files change below it
+            foreach (var group in map.Groups) group.Key.Nodes.Clear();
             foreach (var value in map.Values) value.Key.SetValue(null, value.Value);
             foreach (var group in map.Groups)
             {
                 foreach (var value in group.Value) value.Key.SetValue(group.Key, value.Value);
-                group.Key.Nodes.Clear();
                 group.Key.Nodes.AddRange(map.Nodes[group.Key]);
                 if (map.Expanded.Contains(group.Key)) group.Key.Expand();
             }
@@ -145,8 +146,9 @@ namespace Re4QuadExtremeEditor.src.Class.Map
         {
             Park();
             // first out of the way, the methods below would empty the lists of the map that waits
-            foreach (FieldInfo field in StateFields()) field.SetValue(null, null);
+            // The rows go before the files: removing one makes Windows draw the next ones, and their texts read the files (DataBase.Extras)
             foreach (TreeNodeGroup group in StateGroups()) group.Nodes.Clear();
+            foreach (FieldInfo field in StateFields()) field.SetValue(null, null);
             Utils.StartExtraGroup();
             FileManager.ClearSMD(); FileManager.ClearSMX(); FileManager.ClearSAT(); FileManager.ClearEAT();
             FileManager.ClearSLD(); FileManager.ClearRTP(); FileManager.ClearLIT(); FileManager.ClearEFF();

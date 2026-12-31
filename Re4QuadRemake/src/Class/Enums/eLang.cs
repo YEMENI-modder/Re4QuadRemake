@@ -1197,7 +1197,7 @@ namespace Re4QuadExtremeEditor.src.Class.Enums
         P7zF_Camera_Chain_Timing,
         P7zF_Layout_Marker__CAM1_,
         P7zF_Saved_or_Temporary,
-        P7zF_Camera_Hold__No_Message_,
+        P7zF_Camera_Hold,
         P7zF_Reserved__Keep_0_,
         P7zF_Kick_Wear,
         P7zF_Guide_Enable_Link,

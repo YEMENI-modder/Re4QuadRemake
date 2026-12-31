@@ -16,6 +16,7 @@ namespace Re4QuadExtremeEditor.src.Forms
         private readonly TextBox text = new TextBox { Multiline = true, AcceptsReturn = true, ScrollBars = ScrollBars.Vertical, Dock = DockStyle.Fill };
         private readonly ComboBox languages = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Dock = DockStyle.Fill };
         private readonly ComboBox codes = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Dock = DockStyle.Fill, DropDownWidth = 420 };
+        private readonly ReaLTaiizor.Controls.HopeCheckBox sopMode = new ReaLTaiizor.Controls.HopeCheckBox { Text = Lang.T("Sop mode"), Anchor = AnchorStyles.Left, TabStop = false };
         private readonly Label title = new Label { Dock = DockStyle.Fill, TextAlign = ContentAlignment.MiddleLeft };
         private readonly Panel state; // under the text: a hint or the mistake, and the buttons
         private string stateText = "";
@@ -55,10 +56,14 @@ namespace Re4QuadExtremeEditor.src.Forms
             left.Controls.Add(edit);
 
             var right = Rows(new RowStyle(SizeType.Absolute, 30), new RowStyle(SizeType.Percent, 100), new RowStyle(SizeType.Absolute, 78));
-            var top = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 2, Margin = Padding.Empty };
+            var top = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 3, Margin = Padding.Empty };
             top.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 40));
+            top.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 104));
             top.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 60));
+            sopMode.Font = AppFonts.Inter(8.25F);
+            sopMode.Checked = Globals.BackupConfigs != null && Globals.BackupConfigs.MdtSopMode;
             top.Controls.Add(title);
+            top.Controls.Add(sopMode);
             top.Controls.Add(codes);
             right.Controls.Add(top);
             right.Controls.Add(text);
@@ -93,6 +98,7 @@ namespace Re4QuadExtremeEditor.src.Forms
             languages.SelectedIndex = Math.Max(0, Array.IndexOf(choices, File.Shown));
             languages.SelectedIndexChanged += (s, e) => LanguageChosen();
             list.SelectedIndexChanged += (s, e) => { if (!loading) MessageChosen(); };
+            sopMode.CheckedChanged += (s, e) => { if (!loading) SopModeChanged(); };
             text.TextChanged += (s, e) => { if (!loading) Check(); };
             codes.SelectionChangeCommitted += (s, e) => InsertCode();
             KeyDown += (s, e) =>
@@ -125,8 +131,31 @@ namespace Re4QuadExtremeEditor.src.Forms
         private string TextOf(int number)
         {
             byte[] message = File_MDT_Group.Get(Current, number);
-            return message == null ? "" : MdtText.Decode(message);
+            return message == null ? "" : MdtText.Decode(message, SopMode);
         }
+        /// <summary>The codes as their bytes ({0x0300}) and not as names ({NewLine}).</summary>
+        private bool SopMode { get { return rawCodes; } }
+        private bool rawCodes = Globals.BackupConfigs != null && Globals.BackupConfigs.MdtSopMode;
+
+        /// <summary>Only the way the codes are shown changes, the text that was typed is kept first in the old way.</summary>
+        private void SopModeChanged()
+        {
+            if (!KeepOrTell())
+            {
+                loading = true;
+                sopMode.Checked = rawCodes;
+                loading = false;
+                return;
+            }
+            rawCodes = sopMode.Checked;
+            if (Globals.BackupConfigs != null)
+            {
+                Globals.BackupConfigs.MdtSopMode = rawCodes;
+                try { Re4QuadExtremeEditor.src.JSON.ConfigsFile.writeConfigsFile(Consts.ConfigsFileDiretory, Globals.BackupConfigs); } catch (Exception) { }
+            }
+            ShowMessage();
+        }
+
         private string Typed { get { return MdtText.FromLines(text.Text); } }
         private bool IsChanged() { return !File.SameMessages(Original) || shown >= 0 && Typed != TextOf(shown); }
 
@@ -164,7 +193,7 @@ namespace Re4QuadExtremeEditor.src.Forms
         {
             string error = null;
             if (shown >= 0) MdtText.Encode(Typed, out error);
-            ShowState(error ?? "{NewLine}  {NewPage}  {Pause}  {Color:1}  {0x0300}", error != null);
+            ShowState(error ?? (SopMode ? "{0x0300}  {0x0400}  {0x0800}  {0x0600}{0x0100}" : "{NewLine}  {NewPage}  {Pause}  {Color:1}  {0x0300}"), error != null);
             return error == null;
         }
 
@@ -263,7 +292,12 @@ namespace Re4QuadExtremeEditor.src.Forms
         private void InsertCode()
         {
             int index = codes.SelectedIndex - 1;
-            if (index >= 0) text.SelectedText = MdtText.ToLines(MdtText.Names.Where(n => n.Code > 1).ElementAt(index).Example);
+            if (index >= 0)
+            {
+                string code = MdtText.Names.Where(n => n.Code > 1).ElementAt(index).Example, error;
+                if (SopMode) code = MdtText.Decode(MdtText.Encode(code, out error), true);
+                text.SelectedText = MdtText.ToLines(code);
+            }
             BeginInvoke(new Action(() => { codes.SelectedIndex = 0; text.Focus(); }));
         }
 

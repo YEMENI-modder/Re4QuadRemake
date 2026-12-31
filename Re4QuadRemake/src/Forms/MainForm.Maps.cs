@@ -41,6 +41,7 @@ namespace Re4QuadExtremeEditor
             };
             splitContainer2.Panel1.Controls.Add(panelMaps);
             panelMaps.SendToBack(); // docked before the tree, which fills the rest
+            DarkMode.ApplyTo(panelMaps); // the window got its theme before this bar was made
             ShowMaps();
         }
 

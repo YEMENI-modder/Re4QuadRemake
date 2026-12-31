@@ -339,6 +339,8 @@ namespace Re4QuadExtremeEditor.src
 
                 Globals.DarkMode = configs.DarkMode;
                 Globals.PinkTheme = configs.PinkTheme;
+                // older versions could save the sky of another theme
+                Globals.SkyColor = configs.SkyColor = DarkMode.SkyFor(!Globals.DarkMode ? 1 : Globals.PinkTheme ? 2 : 0, configs.SkyColor);
                 // 0 is a valid, meaningful value now (Unlimited) - not a "missing setting"
                 // sentinel, so it's read as-is instead of being coerced to 999 the way it used
                 // to be. Only guard against a genuinely negative/corrupt stored value.

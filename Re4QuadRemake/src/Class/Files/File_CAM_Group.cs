@@ -564,6 +564,27 @@ namespace Re4QuadExtremeEditor.src.Class.Files
             return shoulder ? Math.Min(positions, Math.Max(12, have)) : positions;
         }
 
+        /// <summary>
+        /// A zone without a camera crashes the game: CameraControl::CutCall and areaHitCheck read the camera of every zone they pass without
+        /// asking if there is one. Such a zone is written switched off, with the first camera. One that came like this from the file stays.
+        /// </summary>
+        private bool NeedsCamera(CamZoneRecord z)
+        {
+            bool linked = z.CameraIndex >= 0 && Cameras.ContainsKey((ushort)z.CameraIndex), fromFile = z.Table2Addr != 0 && z.Table3Addr == 0;
+            return !linked && !fromFile && Cameras.Count != 0;
+        }
+
+        /// <summary>
+        /// An animated camera (Type 6) with one keyframe crashes the game: CameraControl::HermiteExport divides the way to the next key by its
+        /// time, 0 / 0 when there is no next key. A second one, the same at tick 30, keeps the picture still.
+        /// </summary>
+        private static bool AddEndKey(CamCameraRecord c)
+        {
+            if (c.CamType != 6 || c.Positions.Count != 1) return false;
+            ResizeKeyframes(c, 2);
+            return true;
+        }
+
         public void WriteTo(Stream stream)
         {
             MemoryStream ms = new MemoryStream();
@@ -571,6 +592,8 @@ namespace Re4QuadExtremeEditor.src.Class.Files
 
             int zoneCount = Zones.Count;
             int camCount = Cameras.Count;
+            // the links between the tables are positions, so they are written by number, never by the order of the dictionary
+            KeyValuePair<ushort, CamZoneRecord>[] zones = Zones.OrderBy(z => z.Key).ToArray();
 
             int ptr = 0x10;
             ptr += zoneCount * T1Size;
@@ -580,20 +603,31 @@ namespace Re4QuadExtremeEditor.src.Class.Files
             ptr += camCount * T3Size;
             ptr += Table4Records.Count * T4Size;
 
+            List<ushort> camOrder = Cameras.Keys.OrderBy(k => k).ToList();
+            // a copy where a key is missing: the tree shows the camera as it is until the file is opened again
+            CamCameraRecord[] cams = camOrder.Select(k => Cameras[k]).ToArray();
+            for (int i = 0; i < cams.Length; i++)
+            {
+                if (cams[i].CamType != 6 || cams[i].Positions.Count != 1) continue;
+                cams[i] = cams[i].Clone();
+                AddEndKey(cams[i]);
+            }
+
             uint[] t2Addrs = new uint[zoneCount];
             uint[] t3Addrs = new uint[zoneCount];
             int zi = 0;
-            foreach (var pair in Zones)
+            foreach (var pair in zones)
             {
                 t2Addrs[zi] = (uint)(t2Base + zi * T2Size);
-                int ci = pair.Value.CameraIndex;
-                t3Addrs[zi] = (ci >= 0 && ci < camCount) ? (uint)(t3Base + ci * T3Size) : 0u;
+                // the place of the record in the table, not its key
+                int ci = pair.Value.CameraIndex < 0 ? -1 : camOrder.IndexOf((ushort)pair.Value.CameraIndex);
+                t3Addrs[zi] = ci >= 0 ? (uint)(t3Base + ci * T3Size) : NeedsCamera(pair.Value) ? (uint)t3Base : 0u;
                 zi++;
             }
 
             uint[] coordAddrs = new uint[zoneCount];
             zi = 0;
-            foreach (var pair in Zones)
+            foreach (var pair in zones)
             {
                 if (pair.Value.Points.Count > 0)
                 {
@@ -611,10 +645,8 @@ namespace Re4QuadExtremeEditor.src.Class.Files
             List<CamVector[]> syncTgt = new List<CamVector[]>();
             List<float[]> syncZoom = new List<float[]>();
             List<float[]> syncFov = new List<float[]>();
-            List<ushort> camOrder = new List<ushort>(Cameras.Keys);
-            foreach (ushort key in camOrder)
+            foreach (CamCameraRecord c in cams)
             {
-                CamCameraRecord c = Cameras[key];
                 int n = c.Positions.Count;
                 CamVector[] pos = new CamVector[n];
                 bool shoulder = c.CamType == 8;
@@ -667,7 +699,7 @@ namespace Re4QuadExtremeEditor.src.Class.Files
             List<int> type6Cams = new List<int>();
             for (int ci = 0; ci < camCount; ci++)
             {
-                CamCameraRecord c = Cameras[camOrder[ci]];
+                CamCameraRecord c = cams[ci];
                 // same rules as the CAM tool: Speed_01 = 0, strictly ascending,
                 // one Speed entry per keyframe
                 SyncAndNormalizeSpeeds(c);
@@ -697,7 +729,7 @@ namespace Re4QuadExtremeEditor.src.Class.Files
             w.Write(HdrUnk006);
 
             zi = 0;
-            foreach (var pair in Zones)
+            foreach (var pair in zones)
             {
                 CamZoneRecord z = pair.Value;
                 w.Write(z.TriggerType);
@@ -711,10 +743,10 @@ namespace Re4QuadExtremeEditor.src.Class.Files
             }
 
             zi = 0;
-            foreach (var pair in Zones)
+            foreach (var pair in zones)
             {
                 CamZoneRecord z = pair.Value;
-                w.Write(z.Unk051);
+                w.Write(NeedsCamera(z) ? (byte)(z.Unk051 & 0xFE) : z.Unk051);
                 w.Write(z.EntryNumber);
                 w.Write(z.CamTypeTz);
                 w.Write(z.Subtype);
@@ -731,7 +763,7 @@ namespace Re4QuadExtremeEditor.src.Class.Files
 
             for (int ci = 0; ci < camCount; ci++)
             {
-                CamCameraRecord c = Cameras[camOrder[ci]];
+                CamCameraRecord c = cams[ci];
                 w.Write(c.Unk021);
                 w.Write(c.CamId);
                 w.Write(c.CamType);
@@ -754,7 +786,7 @@ namespace Re4QuadExtremeEditor.src.Class.Files
             }
 
             zi = 0;
-            foreach (var pair in Zones)
+            foreach (var pair in zones)
             {
                 if (coordAddrs[zi] != 0)
                 {
@@ -790,7 +822,7 @@ namespace Re4QuadExtremeEditor.src.Class.Files
 
             foreach (int ci in type6Cams)
             {
-                CamCameraRecord c = Cameras[camOrder[ci]];
+                CamCameraRecord c = cams[ci];
                 foreach (ushort v in c.TimeFrames)
                 {
                     w.Write(v);
@@ -1516,6 +1548,7 @@ namespace Re4QuadExtremeEditor.src.Class.Files
             if (Zones.Count >= Consts.AmountLimitCAM || (sourceCamera != null && Cameras.Count >= Consts.AmountLimitCAM)) return -1;
 
             CamZoneRecord zone = sourceZone.Clone();
+            zone.Table2Addr = zone.Table3Addr = 0; // a new one, see NeedsCamera
             if (sourceCamera != null)
             {
                 CamCameraRecord camera = sourceCamera.Clone();
@@ -1609,8 +1642,8 @@ namespace Re4QuadExtremeEditor.src.Class.Files
         }
 
         /// <summary>
-        /// Default standalone trigger: NOT bound to any camera until linked,
-        /// so adding a trigger can never silently attach to an existing cam.
+        /// Default standalone trigger. The caller gives it a new camera, so adding
+        /// a trigger can never silently attach to an existing cam.
         /// </summary>
         private CamZoneRecord BuildDefaultZone()
         {
@@ -1629,12 +1662,18 @@ namespace Re4QuadExtremeEditor.src.Class.Files
 
         private ushort AddNewZoneID(byte initType)
         {
-            if (Zones.Count >= Consts.AmountLimitCAM)
+            if (Zones.Count >= Consts.AmountLimitCAM || Cameras.Count >= Consts.AmountLimitCAM)
             {
                 throw new InvalidOperationException("TriggerZone limit reached.");
             }
             ushort newId = FindFreeID(Zones.Keys);
             Zones.Add(newId, BuildDefaultZone());
+            // with a camera of its own from the start, see NeedsCamera; another one can be linked afterwards
+            ushort camera = FindFreeID(Cameras.Keys);
+            Cameras.Add(camera, CreateDefaultCamera());
+            Cameras[camera].CamId = FreeCamId(camera, Cameras[camera]);
+            Zones[newId].CameraIndex = camera;
+            IdForNewCamera = (ushort)Cameras.Count;
             IdForNewZone = (ushort)Zones.Count;
             RebuildCamNodeList();
             SyncTreeNodesToCamNodeList();
@@ -1683,8 +1722,8 @@ namespace Re4QuadExtremeEditor.src.Class.Files
             c.CamId = 1;
             c.CamType = 0;
             c.Distance = 1000f;
-            c.Positions.Add(new CamVector(0f, 1000f, 0f));
-            c.Targets.Add(new CamVector(0f, 0f, 0f));
+            c.Positions.Add(new CamVector(0f, 1700f, -1500f)); // not straight down, the game cannot turn a camera that looks along its up direction
+            c.Targets.Add(new CamVector(0f, 1200f, 0f));
             c.Zoom.Add(0f);
             c.Fov.Add(50f);
             return c;
@@ -2067,6 +2106,7 @@ namespace Re4QuadExtremeEditor.src.Class.Files
                 return;
             }
             ParseCameraHeader(c, value);
+            ShowEndKey(c);
         }
 
         private byte ReturnUnk021Value(ushort ID) { CamCameraRecord c = NodeCam(ID); return c != null ? c.Unk021 : (byte)0; }
@@ -2074,7 +2114,15 @@ namespace Re4QuadExtremeEditor.src.Class.Files
         private byte ReturnCamIdValue(ushort ID) { CamCameraRecord c = NodeCam(ID); return c != null ? c.CamId : (byte)0; }
         private void SetCamIdValue(ushort ID, byte value) { CamCameraRecord c = NodeCam(ID); if (c != null) c.CamId = value; }
         private byte ReturnCamTypeValue(ushort ID) { CamCameraRecord c = NodeCam(ID); return c != null ? c.CamType : (byte)0; }
-        private void SetCamTypeValue(ushort ID, byte value) { CamCameraRecord c = NodeCam(ID); if (c != null) c.CamType = Math.Min(value, (byte)8); }
+        private void SetCamTypeValue(ushort ID, byte value) { CamCameraRecord c = NodeCam(ID); if (c != null) { c.CamType = Math.Min(value, (byte)8); ShowEndKey(c); } }
+
+        /// <summary>The key that a Type 6 camera needs appears in the tree as soon as the type is chosen.</summary>
+        private void ShowEndKey(CamCameraRecord c)
+        {
+            if (!AddEndKey(c)) return;
+            RebuildCamNodeList();
+            SyncTreeNodesToCamNodeList();
+        }
         private byte ReturnFlagsValue(ushort ID) { CamCameraRecord c = NodeCam(ID); return c != null ? c.Flags : (byte)0; }
         private void SetFlagsValue(ushort ID, byte value) { CamCameraRecord c = NodeCam(ID); if (c != null) c.Flags = value; }
         private uint ReturnUnk025Value(ushort ID) { CamCameraRecord c = NodeCam(ID); return c != null ? c.Unk025 : 0u; }

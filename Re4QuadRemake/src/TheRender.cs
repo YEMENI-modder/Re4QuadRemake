@@ -2828,6 +2828,8 @@ namespace Re4QuadExtremeEditor.src
             Class.Re4Eff.EffInGame.RenderPickProxies(false);
             if (Globals.RenderFileLIT_Entrys && Globals.LightShowInGame) RenderLightShapes_ToSelect();
             if (Globals.RenderFileCAM && !cameraView) RenderFileCAM_Cameras_ToSelect(view, projection, false);
+            if (Globals.RenderEventsAEV) RenderItemAreas_ToSelect(DataBase.NodeAEV, DataBase.NodeAEV.MethodsForGL, 4);
+            if (Globals.RenderItemsITA) RenderItemAreas_ToSelect(DataBase.NodeITA, DataBase.NodeITA.MethodsForGL, 3);
 
             // ----- 3
             NextPickLayer(view, projection);
@@ -2910,6 +2912,26 @@ namespace Re4QuadExtremeEditor.src
             {
                 if (DataBase.HiddenNodes.ContainsKey(item.GetHashCode())) continue;
                 RenderSpecial_ToSelect((Object3D)item, methods, zones);
+            }
+        }
+
+        /// <summary>The circle of an item that is shown inside an enemy or ETS: around their box it is the only way to click the item.</summary>
+        private static void RenderItemAreas_ToSelect(TreeNode list, Class.ObjMethods.SpecialMethodsForGL methods, int number)
+        {
+            if (!Globals.RenderItemTriggerRadius) return;
+            foreach (Object3D item in list.Nodes.OfType<Object3D>())
+            {
+                ushort ID = item.ObjLineRef;
+                if (DataBase.HiddenNodes.ContainsKey(item.GetHashCode()) || methods.GetSpecialType(ID) != SpecialType.T03_Items || !methods.GetIsAtOtherObject(ID)) continue;
+                Class.AnmPlayer.TryAttachment(item, out Matrix4 followRotation, out Vector3 followOffset);
+                DataBase.ShaderBoundingBox.Use();
+                DataBase.ShaderBoundingBox.SetVector3("mScale", Vector3.One);
+                DataBase.ShaderBoundingBox.SetMatrix4("mRotation", followRotation);
+                DataBase.ShaderBoundingBox.SetAltRotation(OldRotation.Identity);
+                DataBase.ShaderBoundingBox.SetVector3("mPosition", Vector3.TransformVector(methods.GetItemPosition(ID), followRotation) + followOffset);
+                DataBase.ShaderBoundingBox.SetVector4("mColor", PickColor(ID, number));
+                DataBase.ShaderBoundingBox.Start();
+                BoundingBox.drawCircleTriggerZone_solid(Vector2.Zero, new Vector2(-0.5f, 1f), methods.GetItemTrigggerRadius(ID)); // a little height, or the floor hides it
             }
         }
 
@@ -3420,7 +3442,7 @@ namespace Re4QuadExtremeEditor.src
                     DataBase.ShaderBoundingBox.SetMatrix4("mRotation", followRotation);
                     DataBase.ShaderBoundingBox.SetAltRotation(OldRotation.Identity);
                     DataBase.ShaderBoundingBox.SetVector3("mPosition", followOffset);
-                    DataBase.ShaderBoundingBox.SetVector4("mColor", mColor);
+                    DataBase.ShaderBoundingBox.SetVector4("mColor", PickColor(ID, Group == GroupType.ITA ? SubSelection.PickItemZone : SubSelection.PickEventItemZone));
                     DataBase.ShaderBoundingBox.Start();
                     if (MethodsForGL.GetZoneCategory(ID) == SpecialZoneCategory.Category01)
                     {

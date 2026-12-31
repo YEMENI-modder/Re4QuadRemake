@@ -157,7 +157,7 @@ namespace Re4QuadExtremeEditor
                 anmScrubber.Value = (int)Math.Min(anmScrubber.Maximum, Math.Max(0, AnmPlayer.Position));
                 anmScrubber.Enabled = sequence != null;
                 anmTime.Text = record == null ? "" : Lang.T("{0:0.0} ticks", AnmPlayer.Position) +
-                    (record[A.Target] == 1 ? "  " + Lang.T("First child preview requires a model hierarchy") : "");
+                    (DataBase.SelectedRoom?.HasAnmModel(record[A.Model], record[A.Target] == 1) == true ? "" : "  " + Lang.T("The room on screen does not have this model. Load it from its SMD."));
                 if (AnmPlayer.Moving) glControl.Invalidate();
             }
             finally { syncingAnmPreview = false; }

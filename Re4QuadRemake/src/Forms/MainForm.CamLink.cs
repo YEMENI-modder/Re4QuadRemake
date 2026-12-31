@@ -16,14 +16,15 @@ namespace Re4QuadExtremeEditor
         private ToolStripMenuItem treePlayLinkedCam;
 
         /// <summary>The camera a property asks for. False when the property has no camera, or none is set.</summary>
-        /// <param name="entry">True: the number is a CAM entry. False: the original game, it plays the first camera with the ID number - 1.</param>
+        /// <param name="entry">True: the number is the CAM row itself. False: a CAM ID, the game plays the first camera with it.</param>
         private static bool TryLinkedCam(Object3D node, string property, out int number, out bool entry)
         {
             number = -1;
-            entry = true;
+            entry = false;
             if (node == null) return false;
             if (node.Group == GroupType.CAM_ZONE)
             {
+                entry = true;
                 number = node.ObjLineRef;
                 return property == "ZN_LinkedCamera";
             }
@@ -35,15 +36,27 @@ namespace Re4QuadExtremeEditor
                 return number != 0xFF;
             }
 
+            if (node.Group == GroupType.SLD)
+            {
+                object value = property == "PROP_Camera" ? PropertyValue(node, property) : null;
+                if (!(value is byte)) return false;
+                number = (byte)value;
+                return number != 0xFF;
+            }
+
             FileSpecialGroup file = node.Group == GroupType.AEV ? DataBase.FileAEV : node.Group == GroupType.ITA ? DataBase.FileITA : null;
             byte[] line;
             if (file == null || !file.Lines.TryGetValue(node.ObjLineRef, out line)) return false;
             byte type = line[0x35];
             if (property == "MessageCutSceneID" && type == 0x05)
             {
-                number = line[file.GetRe4Version == Re4Version.UHD ? 0x60 : 0x64];
-                entry = false;
-                return number != 0 && number != 0xFF;
+                number = line[file.GetRe4Version == Re4Version.UHD ? 0x60 : 0x64] - 1; // stored as CAM ID + 1
+                return number >= 0 && number != 0xFE;
+            }
+            if (type == 0x10 && (property == "LadderParameter2" || property == "LadderParameter3")) // sceAtLadder: cameras that play before the climb
+            {
+                number = line[(file.GetRe4Version == Re4Version.UHD ? 0x6F : 0x77) + (property == "LadderParameter3" ? 1 : 0)] - 1;
+                return number >= 0;
             }
             if (file.GetRe4Version != Re4Version.UHD || node.Group != GroupType.AEV) return false;
             string marker = System.Text.Encoding.ASCII.GetString(line, 0x8C, 4);
@@ -54,7 +67,7 @@ namespace Re4QuadExtremeEditor
             return number != 0xFFFF;
         }
 
-        private static readonly string[] CamProperties = { "MessageCutSceneID", "Unknown_HL", "Unknown_HR", "Unknown_RH", "LockCamera", "UnlockCamera" };
+        private static readonly string[] CamProperties = { "MessageCutSceneID", "Unknown_HL", "Unknown_HR", "Unknown_RH", "LockCamera", "UnlockCamera", "LadderParameter2", "LadderParameter3", "PROP_Camera" };
 
         private static object PropertyValue(Object3D node, string name)
         {
@@ -68,7 +81,7 @@ namespace Re4QuadExtremeEditor
             if (DataBase.FileCAM == null) return null;
             var rows = DataBase.NodeCAM.Nodes.OfType<Object3D>().ToArray();
             if (entry) return rows.FirstOrDefault(row => DataBase.FileCAM.EntryOfCamNode(row.ObjLineRef) == number);
-            return rows.FirstOrDefault(row => CameraOf(row)?.CamId == number - 1) ?? rows.FirstOrDefault(row => CameraOf(row)?.CamId == number);
+            return rows.FirstOrDefault(row => CameraOf(row)?.CamId == number);
         }
 
         private void InitCamLink()

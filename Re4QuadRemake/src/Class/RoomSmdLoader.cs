@@ -131,6 +131,7 @@ namespace Re4QuadExtremeEditor.src.Class
             public float[] VertexColor; // r,g,b,a per vertex (0..1), from Vertex_Color_Array (1,1,1,1 if the BIN has no vertex colors)
             public float[] LocalNormals; // nx,ny,nz per vertex (local/BIN space, NOT yet rotated), CPU-normalized. (0,0,0) if the BIN has no normal data.
             public uint[] Indices;
+            public float[] PartWeights; // see FirstPartWeights, null = every vertex hangs on the first bone
             public string TexKey;
 
             // Opacity/alpha map texture key (material_flag & 0x04), or null if the material
@@ -506,6 +507,14 @@ namespace Re4QuadExtremeEditor.src.Class
                     mesh.litMaterial = new Vector3(smxEntry.SmxColor.X, smxEntry.SmxColor.Y, smxEntry.SmxColor.Z);
                     mesh.litObjectAngle = new Vector3(line.angleX, line.angleY, line.angleZ); // initial rotation (radians), the animation starts from it
                     Room.CopySmxMotion(mesh, smxEntry);
+                    Bone[] bones = uhdBinDic[line.BinID].Bones;
+                    if (bones != null && bones.Length != 0)
+                    {
+                        mesh.hasPart = true;
+                        mesh.partPosition = new Vector3(bones[0].PositionX, bones[0].PositionY, bones[0].PositionZ);
+                        mesh.partScale = scale;
+                        mesh.partWeights = baseMesh.PartWeights;
+                    }
 
                     meshes.Add(mesh);
                     placementInfos.Add(new RoomRenderOrder.PlacementInfo
@@ -534,12 +543,54 @@ namespace Re4QuadExtremeEditor.src.Class
         /// NOT a per-material min/max window, which can misalign vertices when index ranges
         /// aren't perfectly contiguous per material.
         /// </summary>
+        /// <summary>
+        /// How much of each vertex hangs on the first bone of the BIN or on a bone below it. The bones are a list and the parents and weights
+        /// name their place in it (cModel::makePartsList / setPartsParent). Null when the whole model does, like the usual one with one bone.
+        /// </summary>
+        private static float[] FirstPartWeights(UhdBIN bin)
+        {
+            Bone[] bones = bin.Bones;
+            if (bones == null || bones.Length < 2 || bin.WeightMaps == null) return null;
+            var inside = new bool[bones.Length];
+            for (int i = 0; i < bones.Length; i++)
+            {
+                int at = i;
+                for (int step = 0; step < bones.Length && at > 0 && at < bones.Length; step++) at = bones[at].boneLine[1];
+                inside[i] = at == 0;
+            }
+            if (inside.All(b => b)) return null;
+
+            var share = new float[bin.WeightMaps.Length];
+            for (int i = 0; i < share.Length; i++)
+            {
+                WeightMap map = bin.WeightMaps[i];
+                int[] ids = { map.boneId1, map.boneId2, map.boneId3 };
+                int[] weights = { map.weight1, map.weight2, map.weight3 };
+                float total = 0f, moved = 0f;
+                for (int k = 0; k < 3 && k < map.count; k++)
+                {
+                    total += weights[k];
+                    if (ids[k] < inside.Length && inside[ids[k]]) moved += weights[k];
+                }
+                share[i] = total > 0f ? moved / total : ids[0] < inside.Length && inside[ids[0]] ? 1f : 0f;
+            }
+
+            var result = new float[bin.Vertex_Position_Array.Length];
+            for (int v = 0; v < result.Length; v++)
+            {
+                int map = bin.WeightIndex != null && v < bin.WeightIndex.Length ? bin.WeightIndex[v] : 0;
+                result[v] = map < share.Length ? share[map] : 1f;
+            }
+            return result;
+        }
+
         private static List<BaseMesh> BuildBaseMeshes(UhdBIN uhdBin, string[] tplTexKeys)
         {
             List<BaseMesh> result = new List<BaseMesh>();
 
             int baseIndex = 0;
             int maxIndex = 0;
+            float[] partWeights = FirstPartWeights(uhdBin);
 
             bool hasUV = uhdBin.Vertex_UV_Array != null;
 
@@ -683,6 +734,7 @@ namespace Re4QuadExtremeEditor.src.Class
                     LocalVertices = vertices,
                     VertexColor = vertexColor,
                     LocalNormals = normals,
+                    PartWeights = partWeights == null ? null : partWeights.Skip(baseIndex).Take(count).ToArray(),
                     Indices = indices,
                     TexKey = texKey,
                     AlphaTexKey = alphaTexKey

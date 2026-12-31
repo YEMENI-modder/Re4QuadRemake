@@ -206,7 +206,7 @@ namespace Re4QuadExtremeEditor.src.Forms
             {
                 comboBoxType.Items.Add(new GroupTypeObjForListBox(GroupType.CAM, Lang.T("Add New Camera CAM Object")));
             }
-            if (DataBase.FileCAM != null && DataBase.FileCAM.Zones.Count < Consts.AmountLimitCAM)
+            if (DataBase.FileCAM != null && DataBase.FileCAM.Zones.Count < Consts.AmountLimitCAM && DataBase.FileCAM.Cameras.Count < Consts.AmountLimitCAM)
             {
                 comboBoxType.Items.Add(new GroupTypeObjForListBox(GroupType.CAM_ZONE, Lang.T("Add New Trigger Camera CAM Object")));
             }
@@ -1280,7 +1280,7 @@ namespace Re4QuadExtremeEditor.src.Forms
                     List<Object3D> nodes = new List<Object3D>();
                     for (ushort i = 0; i < numericUpDownAmount.Value; i++)
                     {
-                        if (DataBase.FileCAM.Zones.Count < Consts.AmountLimitCAM)
+                        if (DataBase.FileCAM.Zones.Count < Consts.AmountLimitCAM && DataBase.FileCAM.Cameras.Count < Consts.AmountLimitCAM)
                         {
                             ushort NewId = DataBase.NodeCAM_Zone.ChangeAmountMethods.AddNewLineID();
                             Object3D o = new Object3D();

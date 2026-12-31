@@ -264,7 +264,6 @@ namespace Re4QuadExtremeEditor
             var settings = Globals.BackupConfigs?.ViewportControls;
             if (settings == null) return;
             settings["Fov"] = (int)Math.Round(fovTarget);
-            settings["GizmoMode"] = (int)currentBlenderTool;
             settings["GizmoOrientation"] = orientationControl.OrientationComboBox.SelectedIndex;
             settings["GizmoAutoSize"] = orientationControl.AutoSizeCheckBox.Checked ? 1 : 0;
             cameraMove.RememberControls(settings);
@@ -282,8 +281,6 @@ namespace Re4QuadExtremeEditor
                 SetFovTarget(fov);
                 cameraMove.SyncFovDisplay(fovTarget);
             }
-            if (settings.TryGetValue("GizmoMode", out int mode) && Enum.IsDefined(typeof(BlenderTool), mode))
-                SetBlenderTool((BlenderTool)mode);
             if (settings.TryGetValue("GizmoOrientation", out int orientation) &&
                 orientation >= 0 && orientation < orientationControl.OrientationComboBox.Items.Count)
                 orientationControl.OrientationComboBox.SelectedIndex = orientation;

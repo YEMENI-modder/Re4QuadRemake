@@ -24,9 +24,9 @@ namespace Re4QuadExtremeEditor.src.Class.MyProperty
             ["07.RJ"] = new[] { "0000 - Manual inventory", "0100 - Automatic inventory", "0200 - Direct unlock", "0300 - Keyless unlock" },
             ["07.RK"] = new[] { "0000 - Consume one item", "0100 - Keep required item" },
             ["07.RL"] = Replay, ["07.RP"] = ReservedSoundSources,
-            ["09Cam1.HM"] = new[] { "0000 - Default (90 ticks)" },
+            ["09Cam1.HM"] = new[] { "0000 - Default (90 ticks)", "FFFF - Follow camera timeline" },
             ["09Cam1.HN"] = Replay,
-            ["09Cam1.HR"] = new[] { "0000 - Persistent completion", "0100 - Temporary (reset on reload)" },
+            ["09Cam1.HR"] = new[] { "0000 - One Time", "0100 - Repeated Prompt" },
             ["09Cam1.RP"] = ReservedSoundSources, ["09Cam1.TL"] = Chain,
             ["09Cam1.TM"] = new[] { "43414D31 - CAM1" },
             ["09Cam1.TN"] = new[] { "00000000 - At camera start", "01000000 - After camera finishes" },
@@ -86,6 +86,8 @@ namespace Re4QuadExtremeEditor.src.Class.MyProperty
             if ((layout == "07" && (field == "HK" || field == "HL")) || ((layout == "09Cam1" || layout == "0F") && field == "HH"))
                 return () => new[] { "FFFF - Disabled" }.Concat(DataBase.FileMDT == null ? new[] { "0000 - Entry 0" } : Messages()).ToArray();
             if (layout == "0DEts" && field == "RK") return Messages;
+            if ((layout == "07" && (field == "HR" || field == "RH")) || ((layout == "09Cam1" || layout == "0F") && field == "HL"))
+                return CamChoices.Raw;
             if ((layout == "07" && "HK HL HM HN HR RH".Split(' ').Contains(field))
                 || ((layout == "09Cam1" || layout == "0F") && "HH HK HL".Split(' ').Contains(field))
                 || (layout == "0F" && field == "HN"))
@@ -94,7 +96,7 @@ namespace Re4QuadExtremeEditor.src.Class.MyProperty
                 return () => new[] { "00000000 - No completion master" };
             if ((layout == "07" || layout == "09Cam1" || layout == "0F" || layout == "0DEts" ||
                 layout == "0C" || layout == "0DLock3") && (name.StartsWith("Reserved") || name.StartsWith("Runtime State")))
-                return () => new[] { (field[0] == 'T' ? "00000000" : "0000") + " - Keep zero" };
+                return () => new[] { field[0] == 'T' ? "00000000" : "0000" };
             return null;
         }
 
@@ -158,6 +160,7 @@ namespace Re4QuadExtremeEditor.src.Class.MyProperty
         {
             [0x81] = "Auto trigger on touch",
             [0x89] = "One-time trigger with prompt",
+            [0x09] = "Repeated trigger with prompt",
             [0x08] = "Prompt with message (default)"
         };
 

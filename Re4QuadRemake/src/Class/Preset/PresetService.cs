@@ -641,9 +641,6 @@ namespace Re4QuadExtremeEditor.src.Class.Preset
             ushort id = obj.ObjLineRef;
             SpecialType type = methods.GetSpecialType(id);
 
-            // the setter above moves only the model of an item: its pickup zone has to follow
-            if (type == SpecialType.T03_Items) ShiftZone(methods, id, delta);
-
             // ladder ends, Ashley hiding places, etc. are in this room and move along; a warp door destination is in another room
             if (type == SpecialType.T01_WarpDoor) return;
             foreach (ushort extraId in DataBase.Extras.GetExtraIDs(id, Utils.GroupTypeToSpecialFileFormat(obj.Group)))
@@ -663,19 +660,6 @@ namespace Re4QuadExtremeEditor.src.Class.Preset
                 result[i] += i == 5 ? new Vector3(0, delta.Y, 0) : delta;
             }
             return result;
-        }
-
-        private static void ShiftZone(SpecialMethods m, ushort id, Vector3 delta)
-        {
-            m.SetTriggerZoneTrueY(id, m.ReturnTriggerZoneTrueY(id) + delta.Y);
-            m.SetTriggerZoneCorner0_X(id, m.ReturnTriggerZoneCorner0_X(id) + delta.X);
-            m.SetTriggerZoneCorner0_Z(id, m.ReturnTriggerZoneCorner0_Z(id) + delta.Z);
-            m.SetTriggerZoneCorner1_X(id, m.ReturnTriggerZoneCorner1_X(id) + delta.X);
-            m.SetTriggerZoneCorner1_Z(id, m.ReturnTriggerZoneCorner1_Z(id) + delta.Z);
-            m.SetTriggerZoneCorner2_X(id, m.ReturnTriggerZoneCorner2_X(id) + delta.X);
-            m.SetTriggerZoneCorner2_Z(id, m.ReturnTriggerZoneCorner2_Z(id) + delta.Z);
-            m.SetTriggerZoneCorner3_X(id, m.ReturnTriggerZoneCorner3_X(id) + delta.X);
-            m.SetTriggerZoneCorner3_Z(id, m.ReturnTriggerZoneCorner3_Z(id) + delta.Z);
         }
 
         #endregion

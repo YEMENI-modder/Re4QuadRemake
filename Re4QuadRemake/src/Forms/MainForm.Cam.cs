@@ -29,12 +29,16 @@ namespace Re4QuadExtremeEditor
 
         private XButton buttonCamView, buttonCamPlay, buttonCamSnap;
         private XButton buttonRtpSnap, buttonRtpLink, buttonRtpUnlink;
-        private bool showingRtpButtons, showingSnap;
+        private XButton buttonAnmStart, buttonAnmTimeline;
+        private bool showingSnap;
+        private enum BarTools { Cam, Rtp, Anm }
+        private BarTools barTools = BarTools.Cam;
+        private int anmButtonState = -1;
         private readonly ToolTip camTips = new ToolTip();
         private int camButtonsState = -1;
         private TreeNode camSnapAnchor;
 
-        /// <summary>At the right end of the Gizmo bar: CAM View and Play CAM, and the tools of selected CAM points or RTP nodes.</summary>
+        /// <summary>At the right end of the Gizmo bar, one set at a time: the tools of the selected RTP nodes or ANM records, else CAM View and Play CAM.</summary>
         private void InitCamButtons()
         {
             buttonCamSnap = AddCamButton(SnapSelectedCamParts);
@@ -42,6 +46,10 @@ namespace Re4QuadExtremeEditor
             buttonRtpSnap = AddCamButton(() => EditSelectedRtpNodes((file, ids) => file.SnapNode(ids[1], ids[0]), exactlyTwo: true));
             buttonRtpLink = AddCamButton(() => EditSelectedRtpNodes((file, ids) => file.LinkNodes(ids[0], ids.Skip(1))));
             buttonRtpUnlink = AddCamButton(() => EditSelectedRtpNodes((file, ids) => file.UnlinkNodes(ids[0], ids.Skip(1))));
+            buttonAnmStart = AddCamButton(StartSelectedAnm);
+            buttonAnmTimeline = orientationControl.AddRightButton((sender, args) => OpenAnmTimeline()); // the new window keeps the focus
+            buttonAnmStart.Visible = buttonAnmTimeline.Visible = false;
+            buttonRtpSnap.Visible = buttonRtpLink.Visible = buttonRtpUnlink.Visible = false;
             buttonCamView = AddCamButton(() => ToggleEnterCamView(true));
             buttonCamPlay = AddCamButton(PlayCamAnimation);
             panelControls.SizeChanged += (sender, args) => LayoutCamButtons();
@@ -63,11 +71,12 @@ namespace Re4QuadExtremeEditor
         /// <summary>In a small window the shortcuts are left out, they are in the tooltips too.</summary>
         private void FitCamButtons()
         {
-            XButton[] all = { buttonCamSnap, buttonRtpSnap, buttonRtpLink, buttonRtpUnlink, buttonCamView, buttonCamPlay };
+            XButton[] all = { buttonCamSnap, buttonRtpSnap, buttonRtpLink, buttonRtpUnlink, buttonAnmStart, buttonAnmTimeline, buttonCamView, buttonCamPlay };
             if (all.Any(b => b?.Tag == null)) return; // no texts yet
             Func<string, int> widthOf = text => TextRenderer.MeasureText(text, buttonCamView.Font).Width + 18;
             Func<XButton, string> full = b => ((string[])b.Tag)[0] + ((string[])b.Tag)[1];
-            bool[] shown = { showingSnap, showingRtpButtons, showingRtpButtons, showingRtpButtons, true, true };
+            bool cam = barTools == BarTools.Cam, rtp = barTools == BarTools.Rtp, anm = barTools == BarTools.Anm;
+            bool[] shown = { showingSnap, rtp, rtp, rtp, anm, anm, cam, cam };
             int need = all.Where((b, i) => shown[i]).Sum(b => widthOf(full(b)) + b.Margin.Horizontal);
             bool keys = need <= orientationControl.RoomForButtons;
             foreach (XButton b in all)
@@ -80,7 +89,9 @@ namespace Re4QuadExtremeEditor
         private void UpdateCamButtons(bool texts = false)
         {
             if (buttonCamView == null) return;
+            ShowBarTools();
             UpdateRtpButtons(texts);
+            UpdateAnmButtons(texts);
             bool canSnap = CanSnapCamPoints();
             if (showingSnap != canSnap)
             {
@@ -102,6 +113,48 @@ namespace Re4QuadExtremeEditor
             PresetUi.StyleButton(buttonCamSnap, canSnap);
         }
 
+        /// <summary>The set of buttons that fits the selection. While a camera is shown its buttons stay: they lead out of it.</summary>
+        private void ShowBarTools()
+        {
+            var rows = treeViewObjs.SelectedNodes.Values;
+            BarTools wanted = rows.Count == 0 || TheRender.CameraViewState.Enabled ? BarTools.Cam : rows.All(IsRtpNode) ? BarTools.Rtp
+                : rows.All(row => row is Object3D node && node.Group == GroupType.ANM) ? BarTools.Anm : BarTools.Cam;
+            if (wanted == barTools) return;
+            barTools = wanted;
+            buttonRtpSnap.Visible = buttonRtpLink.Visible = buttonRtpUnlink.Visible = wanted == BarTools.Rtp;
+            buttonAnmStart.Visible = buttonAnmTimeline.Visible = wanted == BarTools.Anm;
+            buttonCamView.Visible = buttonCamPlay.Visible = wanted == BarTools.Cam;
+            FitCamButtons();
+        }
+
+        private void UpdateAnmButtons(bool texts)
+        {
+            int state = barTools == BarTools.Anm && AnmPlayer.IsShown(SelectedAnmRecord(out _, out _)) ? 1 : 0;
+            if (!texts && state == anmButtonState) return;
+            anmButtonState = state;
+            SetCamButton(buttonAnmStart, Lang.T(state == 1 ? "Stop ANM" : "Start ANM"), Lang.T("Play the selected animation on its model. Again = stop and put the model back."), null);
+            SetCamButton(buttonAnmTimeline, Lang.T("Timeline ANM"), Lang.T("Open the ANM6 timeline."), null);
+            PresetUi.StyleButton(buttonAnmStart, state == 1);
+            PresetUi.StyleButton(buttonAnmTimeline, false);
+            FitCamButtons();
+        }
+
+        /// <summary>From the start. A second press puts the model back in its place. Another record = that one starts.</summary>
+        private void StartSelectedAnm()
+        {
+            byte[] record = SelectedAnmRecord(out bool reverse, out _);
+            bool stop = AnmPlayer.IsShown(record);
+            // the menu's own playback would go on after Stop
+            Globals.PlayAnm = false;
+            if (playAnmMenu != null) playAnmMenu.Checked = false;
+            if (stop) AnmPlayer.Restart();
+            else if (record == null || !AnmPlayer.Start(record, reverse, false)) ShowEditStatus(Lang.T("The animation has an unresolved or circular link."));
+            else if (DataBase.SelectedRoom?.HasAnmModel(record[File_ANM_Group.Model], record[File_ANM_Group.Target] == 1) != true)
+                ShowEditStatus(Lang.T("The room on screen does not have this model. Load it from its SMD."));
+            UpdateCamButtons();
+            glControl.Invalidate();
+        }
+
         private bool IsRtpNode(TreeNode row)
         {
             return DataBase.FileRTP != null && row is Object3D node && node.Group == GroupType.RTP &&
@@ -111,20 +164,13 @@ namespace Re4QuadExtremeEditor
         private void UpdateRtpButtons(bool texts)
         {
             var selection = treeViewObjs.SelectedNodes;
-            bool show = selection.Count > 0 && selection.Values.All(IsRtpNode);
+            bool show = barTools == BarTools.Rtp;
             if (texts)
             {
                 SetCamButton(buttonRtpSnap, Lang.T("Snap RTP"), Lang.T("Move the second selected RTP node to the first node."), null);
                 SetCamButton(buttonRtpLink, Lang.T("Link RTP"), Lang.T("Create two-way links from the first selected RTP node to all other selected RTP nodes."), null);
                 SetCamButton(buttonRtpUnlink, Lang.T("Unlink RTP"), Lang.T("Remove two-way links from the first selected RTP node to all other selected RTP nodes."), null);
             }
-            if (texts || showingRtpButtons != show)
-            {
-                showingRtpButtons = show;
-                buttonRtpSnap.Visible = buttonRtpLink.Visible = buttonRtpUnlink.Visible = show;
-                FitCamButtons();
-            }
-
             bool canSnap = show && selection.Count == 2;
             bool canLink = show && selection.Count >= 2;
             if (texts || buttonRtpSnap.Enabled != canSnap)

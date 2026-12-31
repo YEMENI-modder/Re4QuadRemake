@@ -490,6 +490,9 @@ namespace NsMultiselectTreeView // from https://github.com/DavidSM64/Quad64/blob
                 Color c = obj.AltForeColor;
                 altForeColor = Color.FromArgb(255, c.R, c.G, c.B);
             }
+            // hidden rows stay grey on purpose
+            if (altForeColor.ToArgb() != Re4QuadExtremeEditor.src.Globals.NodeColorHided.ToArgb())
+                altForeColor = Re4QuadExtremeEditor.src.DarkMode.Readable(altForeColor, BackColor);
 
             // Fast nodes have empty native labels. Clear the full text area of a recycled row.
             var textArea = new Rectangle(e.Bounds.X, e.Bounds.Y, Math.Max(0, ClientSize.Width - e.Bounds.X), e.Bounds.Height);

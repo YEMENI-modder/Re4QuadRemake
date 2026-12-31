@@ -143,7 +143,7 @@ namespace Re4QuadExtremeEditor.src.Class.MyProperty
         public ushort LockSound { get => E.LockSnd; set { var e = E; e.LockSnd = value; Save(e); } }
 
         [SldCategory("Lock"), SldName("Lock Camera"), SldDescription("FF = none")]
-        [TypeConverter(typeof(HexNumberTypeConverter))]
+        [TypeConverter(typeof(CamIdConverter))]
         [HexNumber()]
         [DefaultValue(null)]
         [ReadOnly(false)]
@@ -170,7 +170,7 @@ namespace Re4QuadExtremeEditor.src.Class.MyProperty
         public ushort UnlockSound { get => E.UnlockSnd; set { var e = E; e.UnlockSnd = value; Save(e); } }
 
         [SldCategory("Unlock"), SldName("Unlock Camera"), SldDescription("FF = none")]
-        [TypeConverter(typeof(HexNumberTypeConverter))]
+        [TypeConverter(typeof(CamIdConverter))]
         [HexNumber()]
         [DefaultValue(null)]
         [ReadOnly(false)]

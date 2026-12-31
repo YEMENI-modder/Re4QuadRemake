@@ -72,6 +72,13 @@ namespace Re4QuadExtremeEditor.src.Class
                 }
             }
 
+            // ANM motions on FIRST_CHILD: the first bone of the BIN
+            public bool hasPart;                                // the BIN has bones
+            public Vector3 partPosition;                        // of the bone inside the model, BIN units
+            public Vector3 partScale = Vector3.One;             // scale of the placement
+            public float[] partWeights;                         // how much of each vertex hangs on that bone (0..1), null = all of them fully
+            public int partBufferObject;                        // VBO of partWeights, 0 = none
+
             // etapa 2;
             public int vertexBufferObject; // vertices  VBO
             public int elementBufferObject; // indices  EBO
@@ -506,6 +513,16 @@ namespace Re4QuadExtremeEditor.src.Class
                         GL.EnableVertexAttribArray(colorLocation);
                         GL.VertexAttribPointer(colorLocation, 4, VertexAttribPointerType.Float, false, 12 * sizeof(float), 8 * sizeof(float));
                     }
+
+                    if (meshes[i].partWeights != null)
+                    {
+                        meshes[i].partBufferObject = GL.GenBuffer();
+                        GL.BindBuffer(BufferTarget.ArrayBuffer, meshes[i].partBufferObject);
+                        GL.BufferData(BufferTarget.ArrayBuffer, meshes[i].partWeights.Length * sizeof(float), meshes[i].partWeights, BufferUsageHint.StaticDraw);
+                        GL.EnableVertexAttribArray(PartWeightLocation);
+                        GL.VertexAttribPointer(PartWeightLocation, 1, VertexAttribPointerType.Float, false, sizeof(float), 0);
+                        GL.BindBuffer(BufferTarget.ArrayBuffer, meshes[i].vertexBufferObject);
+                    }
                 }
             }
 
@@ -527,6 +544,7 @@ namespace Re4QuadExtremeEditor.src.Class
 
                 GL.DeleteBuffer(meshes[i].vertexBufferObject);
                 GL.DeleteBuffer(meshes[i].elementBufferObject);
+                if (meshes[i].partBufferObject != 0) { GL.DeleteBuffer(meshes[i].partBufferObject); meshes[i].partBufferObject = 0; }
 
             }
 
@@ -832,9 +850,13 @@ namespace Re4QuadExtremeEditor.src.Class
 
         private static Vector3 SmxPivot(MeshData m) { return m.litObjectPos / 100f; }
 
-        /// <summary>AnmPlayer: rotation around the object origin and the way it moved, in editor units.</summary>
-        private static void AnmMotion(MeshData m, out Matrix4 rotation, out Vector3 move)
+        private const int PartWeightLocation = 4; // aPart in RoomShaderVert.vert
+
+        /// <summary>AnmPlayer: rotation around the pivot (the object origin, or its first bone) and the way it moved, in editor units.</summary>
+        private static void AnmMotion(MeshData m, out Matrix4 rotation, out Vector3 pivot, out Vector3 move)
         {
+            if (AnmPlayer.OnFirstChild) { AnmPartMotion(m, out rotation, out pivot, out move); return; }
+            pivot = SmxPivot(m);
             Vector3 angles = AnmPlayer.HasStart ? AnmPlayer.StartAngles : m.litObjectAngle;
             Vector3 position = AnmPlayer.HasStart ? AnmPlayer.StartPosition : m.litObjectPos;
             angles += AnmPlayer.Current.Rotate;
@@ -842,6 +864,33 @@ namespace Re4QuadExtremeEditor.src.Class
             Matrix4 ownRot = Matrix4.CreateRotationX(own.X) * Matrix4.CreateRotationY(own.Y) * Matrix4.CreateRotationZ(own.Z);
             rotation = Matrix4.Transpose(ownRot) * Matrix4.CreateRotationX(angles.X) * Matrix4.CreateRotationY(angles.Y) * Matrix4.CreateRotationZ(angles.Z);
             move = (position + AnmPlayer.Current.Move - m.litObjectPos) / 100f;
+        }
+
+        /// <summary>
+        /// The bone turns inside the model, but the vertices are placed in the room already: the placement (scale, rotation) is undone,
+        /// the bone turned and the placement done again. In the BIN the bone has no angle of its own.
+        /// </summary>
+        private static void AnmPartMotion(MeshData m, out Matrix4 rotation, out Vector3 pivot, out Vector3 move)
+        {
+            Vector3 s = m.partScale;
+            Vector3 angles = AnmPlayer.Current.Rotate, way = AnmPlayer.Current.Move;
+            if (AnmPlayer.HasStart) { angles += AnmPlayer.StartAngles; way += AnmPlayer.StartPosition - m.partPosition; }
+            Matrix4 own = SmdMotion.Rotation(m.litObjectAngle), place = Matrix4.CreateScale(s) * own;
+            rotation = Matrix4.Transpose(own) * Matrix4.CreateScale(1f / s.X, 1f / s.Y, 1f / s.Z) * SmdMotion.Rotation(angles) * place;
+            pivot = (m.litObjectPos + Vector3.TransformVector(m.partPosition, place)) / 100f;
+            move = Vector3.TransformVector(way, place) / 100f;
+        }
+
+        /// <summary>For what can only move as a whole (picking, bounds): most of the mesh hangs on the bone.</summary>
+        private static bool AnmMovesMost(MeshData m)
+        {
+            return IsAnmModel(m) && (!AnmPlayer.OnFirstChild || m.partWeights == null || m.partWeights.Average() >= 0.5f);
+        }
+
+        /// <summary>The room has the model of this ANM record. Only a room that is loaded from its SMD has the numbers.</summary>
+        internal bool HasAnmModel(int modelId, bool firstChild)
+        {
+            return meshes.Any(m => m.litHasObjectPos && m.smxId == modelId && (!firstChild || m.hasPart));
         }
 
         internal bool TryGetAnmAttachmentPose(out Matrix4 rotation, out Vector3 origin, out Vector3 move)
@@ -853,8 +902,7 @@ namespace Re4QuadExtremeEditor.src.Class
                 origin = move = Vector3.Zero;
                 return false;
             }
-            AnmMotion(owner, out rotation, out move);
-            origin = SmxPivot(owner);
+            AnmMotion(owner, out rotation, out origin, out move);
             return true;
         }
 
@@ -873,7 +921,7 @@ namespace Re4QuadExtremeEditor.src.Class
             return true;
         }
 
-        private static bool IsAnmModel(MeshData m) { return m.litHasObjectPos && m.smxId == AnmPlayer.ModelId; }
+        private static bool IsAnmModel(MeshData m) { return m.litHasObjectPos && m.smxId == AnmPlayer.ModelId && (!AnmPlayer.OnFirstChild || m.hasPart); }
 
         /// <summary>Where the mesh is drawn now: point * rotation + offset, in editor units. False when it stays in its place.</summary>
         private bool MotionOf(MeshData m, out Matrix4 rotation, out Vector3 offset)
@@ -881,12 +929,11 @@ namespace Re4QuadExtremeEditor.src.Class
             rotation = Matrix4.Identity;
             offset = Vector3.Zero;
             if (Globals.UseOldGL) { return false; }
-            Vector3 move = Vector3.Zero;
-            if (AnmPlayer.Update() && IsAnmModel(m)) { AnmMotion(m, out rotation, out move); }
+            Vector3 move = Vector3.Zero, pivot = SmxPivot(m);
+            if (AnmPlayer.Update() && AnmMovesMost(m)) { AnmMotion(m, out rotation, out pivot, out move); }
             else if (CodeMotion(m, out rotation, out move)) { }
             else if (SmxMotionOn && m.HasSmxMotion) { rotation = SmxMotionRotation(m, frameFrames); }
             else { return false; }
-            Vector3 pivot = SmxPivot(m);
             offset = pivot - Vector3.TransformVector(pivot, rotation) + move;
             return true;
         }
@@ -899,6 +946,7 @@ namespace Re4QuadExtremeEditor.src.Class
             double v = (m.smxTexV * frames) % 2.0;
 
             DataBase.ShaderRoom.SetInt("smxMotion", 1);
+            DataBase.ShaderRoom.SetInt("smxPartOnly", 0);
             DataBase.ShaderRoom.SetMatrix4("smxRot", SmxMotionRotation(m, frames));
             DataBase.ShaderRoom.SetVector3("smxPivot", SmxPivot(m));
             DataBase.ShaderRoom.SetVector3("smxUv", new Vector3((float)u, (float)v, 0f));
@@ -1004,14 +1052,15 @@ namespace Re4QuadExtremeEditor.src.Class
                     GL.BindBuffer(BufferTarget.ElementArrayBuffer, meshes[i].elementBufferObject);
                 }    
 
-                Matrix4 anmRotation = Matrix4.Identity; Vector3 anmMove = Vector3.Zero;
+                Matrix4 anmRotation = Matrix4.Identity; Vector3 anmMove = Vector3.Zero, anmPivot = SmxPivot(meshes[i]);
                 bool anmModel = anmOn && IsAnmModel(meshes[i]);
                 if (anmModel || (!Globals.UseOldGL && CodeMotion(meshes[i], out anmRotation, out anmMove)))
                 {
-                    if (anmModel) { AnmMotion(meshes[i], out anmRotation, out anmMove); }
+                    if (anmModel) { AnmMotion(meshes[i], out anmRotation, out anmPivot, out anmMove); }
                     DataBase.ShaderRoom.SetInt("smxMotion", 1);
+                    DataBase.ShaderRoom.SetInt("smxPartOnly", anmModel && AnmPlayer.OnFirstChild && meshes[i].partBufferObject != 0 ? 1 : 0);
                     DataBase.ShaderRoom.SetMatrix4("smxRot", anmRotation);
-                    DataBase.ShaderRoom.SetVector3("smxPivot", SmxPivot(meshes[i]));
+                    DataBase.ShaderRoom.SetVector3("smxPivot", anmPivot);
                     DataBase.ShaderRoom.SetVector3("smxUv", Vector3.Zero);
                     DataBase.ShaderRoom.SetVector3("smxMove", anmMove);
                     smxMotionUniformOn = true;
@@ -1140,7 +1189,7 @@ namespace Re4QuadExtremeEditor.src.Class
                 Matrix4 rotation = motion && m.HasSmxMotion ? SmxMotionRotation(m, frames) : Matrix4.Identity;
                 Vector3 pivot = SmxPivot(m), move = Vector3.Zero;
                 Matrix4 codeRotation; Vector3 codeMove;
-                if (anmOn && IsAnmModel(m)) { AnmMotion(m, out rotation, out move); }
+                if (anmOn && AnmMovesMost(m)) { AnmMotion(m, out rotation, out pivot, out move); }
                 else if (CodeMotion(m, out codeRotation, out codeMove)) { rotation = codeRotation; move = codeMove; }
                 shader.SetMatrix4("mRotation", rotation);
                 shader.SetVector3("mPosition", rotation == Matrix4.Identity ? move : pivot - Vector3.TransformVector(pivot, rotation) + move);

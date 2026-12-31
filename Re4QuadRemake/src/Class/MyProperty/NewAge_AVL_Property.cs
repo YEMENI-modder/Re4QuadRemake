@@ -192,7 +192,7 @@ namespace Re4QuadExtremeEditor.src.Class.MyProperty
         [CustomCategory(aLang.NewAge_AVL_Category)]
         [CustomDisplayName(aLang.AVL_LockCamera_DisplayName)]
         [CustomDescription(aLang.AVL_LockCamera_Description)]
-        [TypeConverter(typeof(HexNumberTypeConverter))]
+        [TypeConverter(typeof(CamIdConverter))]
         [HexNumber()]
         [DefaultValue(null)]
         [ReadOnly(false)]

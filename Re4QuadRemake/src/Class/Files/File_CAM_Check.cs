@@ -10,6 +10,9 @@ namespace Re4QuadExtremeEditor.src.Class.Files
     public partial class File_CAM_Group
     {
         public const byte TriggerNormal = 0x01, TriggerBattle = 0x02, TriggerEvent = 0x04, TriggerAhead = 0x20;
+        // Type 6 is put in a buffer of the game (CameraMotionBuffer, 1088 bytes, then CamBSpline that nobody uses meanwhile): 60 + 168 bytes for
+        // each keyframe. From the 12th on it writes over the camera that the game is working with.
+        private const int AnimationKeyframeLimit = 11;
         private const int RailKeyframeLimit = 26; // the spline buffers of the game for Types 2, 3 and 4
 
         /// <summary>The problems of an entry, or null when there are none.</summary>
@@ -45,6 +48,7 @@ namespace Re4QuadExtremeEditor.src.Class.Files
                 if (c.Positions.Count == 0) add(eLang.CamCheck_NoKeyframes, null);
                 if (c.CamType == 8 && c.Positions.Count != 24) add(eLang.CamCheck_ShoulderKeys, c.Positions.Count);
                 if (c.CamType >= 2 && c.CamType <= 4 && c.Positions.Count > RailKeyframeLimit) add(eLang.CamCheck_RailKeys, RailKeyframeLimit);
+                if (c.CamType == 6 && c.Positions.Count > AnimationKeyframeLimit) found.Add(Lang.T("More than {0} keyframes in a Type 6 camera crash the game", AnimationKeyframeLimit));
                 if (c.CamType == 6 && c.Positions.Count > 1 && !SpeedsFit(c)) add(eLang.CamCheck_Speed, null);
                 if (c.CamType != 8)
                 {

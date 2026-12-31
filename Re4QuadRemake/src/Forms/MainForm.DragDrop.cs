@@ -162,16 +162,6 @@ namespace Re4QuadExtremeEditor
             bool opened;
             if (type == "SMD" && !restoringEditorSession && AskOpenMapBeside(path, out opened)) return opened;
 
-            if (!restoringEditorSession && type != "ESL")
-            {
-                OpenMap other = MapThatHas(type, path);
-                if (other != null)
-                {
-                    MessageBox.Show(Lang.T("{0} is already open in {1}.", Path.GetFileName(path), other.Name), Lang.GetText(eLang.MessageBoxWarningTitle), MessageBoxButtons.OK, MessageBoxIcon.Information);
-                    return false;
-                }
-            }
-
             try
             {
                 CrashLog.Write("Open " + type + " " + path);
@@ -202,6 +192,9 @@ namespace Re4QuadExtremeEditor
                     if (type == "SMD") OpenSmxOf(path);
                     OpenMdtBeside(type, path);
                     ShowMaps();
+                    // allowed, each map has its own copy; only a line below, no question
+                    OpenMap other = type == "ESL" ? null : MapThatHas(type, path);
+                    if (other != null) ShowEditStatus(Lang.T("{0} is open in {1} too. The one you save last stays in the file.", Path.GetFileName(path), other.Name));
                 }
             }
             catch (Exception ex)

@@ -150,11 +150,8 @@ namespace Re4QuadExtremeEditor
                     {
                         try
                         {
-                            OpenMap other = MapThatHas(member.Type, member.Path);
-                            if (other != null)
+                            if (member.Type == "ESL" && ShareEsl(member.Path))
                             {
-                                if (member.Type != "ESL") throw new IOException(Lang.T("{0} is already open in {1}.", Path.GetFileName(member.Path), other.Name));
-                                ShareEsl(member.Path);
                                 Globals.FilePathESL = member.Path;
                                 bank.Capture();
                                 continue;

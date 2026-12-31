@@ -479,7 +479,7 @@ namespace Re4QuadExtremeEditor.src.Class.MyProperty
         }
 
         [SldCategory("Extras"), SldName("Camera"), SldDescription("FF = none")]
-        [TypeConverter(typeof(HexNumberTypeConverter))]
+        [TypeConverter(typeof(CamIdConverter))]
         [HexNumber()]
         [DefaultValue(null)]
         [ReadOnly(false)]

@@ -134,7 +134,7 @@ namespace Re4QuadExtremeEditor.src
         public const ushort AmountLimitBLKVolume = 2000;
         public const ushort AmountLimitAVL = 5000;
         public const ushort AmountLimitSMX = 250; // the game rejects ModelNo >= 0xFA
-        public const ushort AmountLimitCAM = 1000;
+        public const ushort AmountLimitCAM = 127; // the game counts the zones with a signed byte: with 128 its loops never end
         public const ushort AmountLimitRTP = 255;
         public const ushort AmountLimitESE = 5000;
         public const ushort AmountLimitLIT_Groups = 500;

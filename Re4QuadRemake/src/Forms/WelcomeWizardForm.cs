@@ -424,6 +424,7 @@ namespace Re4QuadExtremeEditor.src.Forms
                     if (dialog.ShowDialog(this) == DialogResult.OK) panelSkyColor.BackColor = dialog.Color;
                 }
             };
+            comboBoxTheme.SelectedIndexChanged += (s, e) => panelSkyColor.BackColor = Re4QuadExtremeEditor.src.DarkMode.SkyFor(comboBoxTheme.SelectedIndex, panelSkyColor.BackColor);
             numericGizmoSize = AddRow(look, Lang.GetText(eLang.OptionsLabelGizmoSize), Lang.GetText(eLang.OptionsLabelDescGizmoSize), OptionsForm.NewGizmoSizeBox());
             togglePanelRight = AddToggle(look, eLang.WelcomeWizardPanelRight, eLang.WelcomeWizardPanelRightDesc, Globals.PanelSide == PanelSide.Right);
             PlaceCard(panel, look, ref y);

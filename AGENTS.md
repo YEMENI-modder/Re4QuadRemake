@@ -92,6 +92,19 @@ No text that the user sees may be hardcoded. Two ways:
 
 A fork can use the workflow as it is: it runs on a push to `main` or `master`, or by hand.
 
+**AI agent in a Linux sandbox: `Quad-Test-Kit/`** (beside `Re4QuadRemake/`, no Visual Studio, no NuGet). It builds the real source, starts the program on a virtual screen, takes pictures of it and runs tests. Read `Quad-Test-Kit/GUIDE.md` first.
+
+```bash
+cd Quad-Test-Kit
+bash setup.sh                          # once: Mono, a virtual screen, software OpenGL
+python3 build.py ..                    # must say "0 errors"
+python3 build.py .. --test             # the same + run/, the copy for the pictures and tests
+bash shot.sh Arabic Dark               # pictures of the windows in shots/
+bash run_test.sh tests/Example.cs file.AEV
+```
+
+After every change: build, start it, try the change itself. If the interface changed, open the pictures, look at them, and send them to YEMENI (he works on a phone and cannot see it otherwise). If a step fails, show him the error; do not say that the program cannot run here before you tried. The kit uses Mono and stand-ins for PowerLib and ReaLTaiizor: it is not Windows, not Winlator and not the game, so say what was tested where. `run/`, `work/` and `shots/` are not committed, and the kit never goes into the release zip.
+
 **Without internet** (typical for an AI sandbox): compile the files listed in the csproj with Roslyn and `-langversion:7.3`, against Mono's 4.8 reference assemblies and the real NuGet DLLs. Never check with `-langversion:latest`: it accepts code that GitHub refuses. Mono can run many windows under Xvfb, but it is not Windows and not Wine-Mono.
 
 Before you hand in a change:
@@ -126,6 +139,7 @@ README.md .ar .pt-BR, AGENTS.md, CHANGELOG.md, LICENSE, screenshot.jpg
 In Re4QuadRemake/:
 Re4QuadRemake.csproj / .sln   old style project; packages.config, App.config
 Build.bat, build.sh           the build of the workflow on your own computer
+../Quad-Test-Kit/             build, pictures and tests in a Linux sandbox (GUIDE.md), for AI agents
 Add-ons/data/                 lists and models that ship with the program → <exe>\data
 Add-ons/lang/                 LangList.json, English, Arabic, Portuguese → <exe>\lang
 Licenses/                     every license; the Credits window shows all of them

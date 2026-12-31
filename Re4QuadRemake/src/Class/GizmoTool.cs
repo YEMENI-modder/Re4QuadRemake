@@ -76,6 +76,17 @@ namespace Re4QuadExtremeEditor.src.Class
                 return true;
             }
 
+            if (SubSelection.IsItemZone(obj))
+            {
+                bool box = obj.GetTriggerZoneCategory() == TriggerZoneCategory.Category01;
+                if (mode == Gizmo.GizmoMode.Rotate && !box) return false; // a circle
+                Gizmo.Position = SubSelection.GetViewPosition(obj);
+                if (mode == Gizmo.GizmoMode.Rotate) Gizmo.Enabled[0] = Gizmo.Enabled[2] = false;
+                if (mode == Gizmo.GizmoMode.Scale && box) ZoneAxes(obj.GetObjPostion_ToMove_General(), ref Gizmo.Axes[0], ref Gizmo.Axes[2]);
+                Gizmo.SetView(view, projection, width, height);
+                return true;
+            }
+
             Vector3 position;
             // a collision face turns and scales as a whole
             position = Vector3.Zero;
@@ -246,12 +257,14 @@ namespace Re4QuadExtremeEditor.src.Class
             var list = new List<Target>();
             zoneX = Gizmo.Axes[0];
             zoneZ = Gizmo.Axes[2];
-            foreach (Object3D obj in corners != 0 ? new[] { first } : Selected)
+            bool itemZone = SubSelection.IsItemZone(first);
+            foreach (Object3D obj in corners != 0 || itemZone ? new[] { first } : Selected)
             {
                 var t = new Target { Obj = obj, Position = SubSelection.GetMovePosition(obj) };
                 // zones without an object leave [0] empty and are read as raw / 100
                 t.ZoneOnly = IsZone(t.Position) && t.Position[0] == Vector3.Zero && obj.GetTriggerZoneCategory() != TriggerZoneCategory.Disable;
-                if (moving)
+                if (itemZone) t.ZoneOnly = true;
+                else if (moving)
                 {
                     if (!Usable(t.Position)) continue;
                 }

@@ -109,9 +109,16 @@ namespace Re4QuadExtremeEditor.src.Class
         private static bool MoveCorners(Object3D obj, MouseEventArgs e, Point oldMouseXY, Vector3[] savedPos, Camera camera, MoveDirection direction, bool invert)
         {
             int corners = CollisionCorners.IsFace(obj) ? 0 : SubSelection.CornersOf(obj);
-            if (corners == 0 || direction == MoveDirection.Y || savedPos == null || savedPos.Length < 6) return false;
+            bool itemZone = SubSelection.IsItemZone(obj);
+            if (corners == 0 || direction == MoveDirection.Y && !itemZone || savedPos == null || savedPos.Length < 6) return false;
             Vector3 way = MouseWay(e, oldMouseXY, camera, direction, invert);
             Vector3[] now = (Vector3[])savedPos.Clone();
+            if (direction == MoveDirection.Y)
+            {
+                now[5].Y += way.Y; // [5] = radius, floor, height
+                SubSelection.SetMovePosition(obj, now);
+                return true;
+            }
             for (int i = 0; i < 4; i++) if ((corners & 1 << i) != 0) now[i + 1] += way;
             SubSelection.SetMovePosition(obj, now);
             return true;
@@ -774,7 +781,8 @@ namespace Re4QuadExtremeEditor.src.Class
                 // zone corners for X/Z and the TrueY min/max for Y). Use it directly as the
                 // reference instead of reconstructing one from GetObjPostion_ToMove_General's
                 // pos[6], which only computes X/Z and leaves Y at zero.
-                bool isTriggerOnly = currentPos.Length > 6 && currentPos[0] == Vector3.Zero;
+                bool itemZone = SubSelection.IsItemZone(obj);
+                bool isTriggerOnly = currentPos.Length > 6 && (currentPos[0] == Vector3.Zero || itemZone);
 
                 if (isTriggerOnly)
                 {
@@ -810,6 +818,8 @@ namespace Re4QuadExtremeEditor.src.Class
                 Vector3[] newPos = (Vector3[])currentPos.Clone();
                 for (int i = 0; i < newPos.Length; i++)
                 {
+                    // an item and its trigger zone move one without the other
+                    if (itemZone && i == 0 || !isTriggerOnly && currentPos.Length > 6 && i != 0 && item.Parent is SpecialNodeGroup) continue;
                     if (isTriggerOnly && i == 5)
                     {
                         // [5] packs (radius, TrueY, moreHeight) as scalars, not a spatial
@@ -908,7 +918,7 @@ namespace Re4QuadExtremeEditor.src.Class
                     Vector3 toCam = SubSelection.GetViewPosition(obj);
                     if (toMove == null || toMove.Length == 0) continue;
 
-                    bool triggerOnly = toMove.Length > 6 && toMove[0] == Vector3.Zero;
+                    bool triggerOnly = toMove.Length > 6 && (toMove[0] == Vector3.Zero || SubSelection.IsItemZone(obj));
                     Vector3 rel = toCam - camPos;
 
                     cameraFollowItems.Add(new CameraFollowItem
@@ -950,8 +960,11 @@ namespace Re4QuadExtremeEditor.src.Class
                     Vector3[] pos = SubSelection.GetMovePosition(f.Obj);
                     if (pos == null) continue;
                     Vector3[] np = (Vector3[])pos.Clone();
+                    bool itemZone = SubSelection.IsItemZone(f.Obj);
+                    bool ownPlace = !f.TriggerOnly && np.Length > 6 && f.Obj.Parent is SpecialNodeGroup; // an item does not take its zone along
                     for (int i = 0; i < np.Length; i++)
                     {
+                        if (itemZone && i == 0 || ownPlace && i != 0) continue;
                         if (i == 5)
                         {
                             // packed scalars (radius, TrueY, moreHeight): only TrueY follows Y

@@ -58,6 +58,8 @@ namespace Re4QuadExtremeEditor.src.JSON
             entry["ChooseSaveAllFiles"] = config.ChooseSaveAllFiles;
             entry["TreePanelWidth"] = config.TreePanelWidth;
             entry["MdtLanguage"] = config.MdtLanguage;
+            entry["MdtSopMode"] = config.MdtSopMode;
+            if (config.MenuOrder != null) entry["MenuOrder"] = JObject.FromObject(config.MenuOrder);
             if (config.RoomFileTypesToLoad != null) entry["RoomFileTypesToLoad"] = JArray.FromObject(config.RoomFileTypesToLoad);
             if (config.RememberedSession != null) entry["RememberedSession"] = JObject.FromObject(config.RememberedSession);
             entry["CtrlSaveFiles"] = JObject.FromObject(config.CtrlSaveFiles);
@@ -449,6 +451,8 @@ namespace Re4QuadExtremeEditor.src.JSON
                     if (bool.TryParse((string)oConfigs["ChooseSaveAllFiles"], out bool chooseSave)) config.ChooseSaveAllFiles = chooseSave;
                     if (int.TryParse((string)oConfigs["TreePanelWidth"], out int treeWidth)) config.TreePanelWidth = treeWidth;
                     if (int.TryParse((string)oConfigs["MdtLanguage"], out int mdtLanguage) && mdtLanguage >= 0 && mdtLanguage < 8) config.MdtLanguage = mdtLanguage;
+                    if (bool.TryParse((string)oConfigs["MdtSopMode"], out bool sopMode)) config.MdtSopMode = sopMode;
+                    try { config.MenuOrder = oConfigs["MenuOrder"]?.ToObject<Dictionary<string, List<string>>>(); } catch (JsonException) { }
                     try { config.RoomFileTypesToLoad = oConfigs["RoomFileTypesToLoad"]?.ToObject<List<string>>(); } catch (JsonException) { }
                     try { config.RememberedSession = oConfigs["RememberedSession"]?.ToObject<EditorSession>(); } catch (JsonException) { }
                     try { config.CtrlSaveFiles = oConfigs["CtrlSaveFiles"]?.ToObject<Dictionary<string, bool>>() ?? config.CtrlSaveFiles; } catch (JsonException) { }

@@ -926,7 +926,7 @@ namespace Re4QuadExtremeEditor.src.Class.MyProperty
         private static readonly string[] P7z0C = { "Base Merchant ID", "Event ID", "Operation", "Reserved", "Reserved", "Reserved", "Reserved", "Reserved", "Reserved", "Reserved", "Reserved", "Reserved", "Reserved", "Reserved", "Reserved", "Reserved", "Reserved", "Reserved", "Reserved", "Layout Signature (WIM1)", "Reserved", "Reserved", "Runtime State (Keep 0)" };
         private static readonly string[] P7z04 = { "ESL Group Mode (0000 legacy, 4553 marked)" };
         private static readonly string[] P7z07 = { "Item ID", "Locked Message", "Unlocked Message", "Locked Sound Cue", "Unlocked Sound Cue", "Locked CAM Entry", "Unlocked CAM Entry", "Unlock Mode", "Key Policy", "Sound Repeat Policy", "Reserved", "Reserved", "Sound Source", "Reserved", "", "Follower Completion Master", "", "", "Outgoing Toggle Chain", "", "", "", "Runtime State (Keep 0)" };
-        private static readonly string[] P7z09Cam1 = { "Message", "Sound Cue", "Camera Entry", "Camera Hold (No Message)", "Sound Replay Policy", "Saved or Temporary", "Reserved (Keep 0)", "Reserved (Keep 0)", "Reserved (Keep 0)", "Reserved (Keep 0)", "Reserved (Keep 0)", "Reserved (Keep 0)", "Sound Source", "Reserved (Keep 0)", "Reserved (Keep 0)", "Follower Completion Master", "Reserved (Keep 0)", "Reserved (Keep 0)", "Outgoing Toggle Chain", "Layout Marker (CAM1)", "Camera Chain Timing", "Reserved (Keep 0)", "Runtime State (Keep 0)" };
+        private static readonly string[] P7z09Cam1 = { "Message", "Sound Cue", "Camera Entry", "Camera Hold", "Sound Replay Policy", "Saved or Temporary", "Reserved (Keep 0)", "Reserved (Keep 0)", "Reserved (Keep 0)", "Reserved (Keep 0)", "Reserved (Keep 0)", "Reserved (Keep 0)", "Sound Source", "Reserved (Keep 0)", "Reserved (Keep 0)", "Follower Completion Master", "Reserved (Keep 0)", "Reserved (Keep 0)", "Outgoing Toggle Chain", "Layout Marker (CAM1)", "Camera Chain Timing", "Reserved (Keep 0)", "Runtime State (Keep 0)" };
         private static readonly string[] P7z0F = { "Message", "Sound Cue", "Camera Entry", "Min Camera Hold", "ITA Index", "Sound Replay Policy", "Completion / Repeat", "First ANM ID", "Item Reveal/Hide Timing", "Motion Mode", "CLOSE-to-OPEN AEV Index", "Closed Box Item Policy", "Sound Source", "Playback Command", "Playback Target AEV Index", "Follower Completion Master", "Reserved", "Reserved", "Outgoing Toggle Chain", "Layout Marker (ANM6)", "Reserved", "Reserved", "Runtime State" };
         private static readonly string[] P7z0DLock = { "Kind / Chain Weapon Mode", "Target ETS No", "Model ID", "Lock Face / Top Chain HP", "Lock Preset / Middle Chain HP", "Creation Timing", "Command", "Pitch / Rot X", "Yaw / Rot Y", "Roll / Rot Z", "Uniform Scale", "Shared Starting HP", "Kick Wear / Sound Source", "Bottom Chain HP", "Local X Offset", "Local Y Offset", "Local Z Offset", "Landing Sound", "Guide Enable Link", "Layout Signature", "Hit Sound", "Break Sound", "Kick Feedback Sound" };
         private static readonly string[] P7z0DEts = { "Command", "Target ETS No", "Initial State", "Creation Mode", "Repeat Policy", "State Lifetime", "Layout Version", "Expected ETM Type", "MDT Entry (Check)", "MDT Source (Check)", "", "", "", "", "", "", "", "", "", "Layout Signature (ETS1)" };
@@ -3286,7 +3286,10 @@ namespace Re4QuadExtremeEditor.src.Class.MyProperty
                 Unknown_HR.CopyTo(_set, 0);
                 value.Take(2).ToArray().CopyTo(_set, 0);
                 Methods.SetUnknown_HR(InternalID, _set);
-
+                // Player7z Type 09: One Time / Repeated Prompt sets the trigger too
+                if (specialFileFormat == SpecialFileFormat.AEV && version == Re4Version.UHD && Methods.ReturnSpecialType(InternalID) == 0x09
+                    && System.Text.Encoding.ASCII.GetString(Methods.ReturnUnknown_TM(InternalID)) == "CAM1" && _set[1] == 0 && _set[0] <= 1)
+                    Methods.SetUnknown_LI(InternalID, (byte)(_set[0] == 0 ? 0x89 : 0x09));
             }
         }
 
@@ -5109,7 +5112,7 @@ namespace Re4QuadExtremeEditor.src.Class.MyProperty
 
         [CustomCategory(aLang.SpecialType05_Message)]
         [CustomDisplayName(aLang.MessageCutSceneID_Ushort_DisplayName)]
-        [TypeConverter(typeof(HexNumberTypeConverter))]
+        [TypeConverter(typeof(CamEventConverter))]
         [HexNumber()]
         [DefaultValue(null)]
         [ReadOnly(false)]
@@ -5490,7 +5493,7 @@ namespace Re4QuadExtremeEditor.src.Class.MyProperty
 
         [CustomCategory(aLang.SpecialType10_FixedLadderClimbUp)]
         [CustomDisplayName(aLang.LadderParameter2_Byte_DisplayName)]
-        [TypeConverter(typeof(HexNumberTypeConverter))]
+        [TypeConverter(typeof(CamEventConverter))]
         [HexNumber()]
         [DefaultValue(null)]
         [ReadOnly(false)]
@@ -5509,7 +5512,7 @@ namespace Re4QuadExtremeEditor.src.Class.MyProperty
 
         [CustomCategory(aLang.SpecialType10_FixedLadderClimbUp)]
         [CustomDisplayName(aLang.LadderParameter3_Byte_DisplayName)]
-        [TypeConverter(typeof(HexNumberTypeConverter))]
+        [TypeConverter(typeof(CamEventConverter))]
         [HexNumber()]
         [DefaultValue(null)]
         [ReadOnly(false)]

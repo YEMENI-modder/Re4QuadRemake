@@ -565,6 +565,7 @@ namespace Re4QuadExtremeEditor.src.Class.Files
                 return pu[0] | (uint)pu[1] << 8 | (uint)ReturnUnknown_PK(ID) << 16 | (uint)ReturnMessageColor(ID) << 24;
             };
             MethodsForGL.GetIsEnabled = ID => (Lines[ID][0x34] & 1) != 0;
+            MethodsForGL.GetIsAtOtherObject = ID => { Vector3 at; return TryGetAssociatedPosition(ID, out at); };
             MethodsForGL.GetSnakeEnemyRotation = GetSnakeEnemyRotationToRender;
 
             ExtrasMethodsForGL = new ExtrasMethodsForGL();
@@ -1258,8 +1259,8 @@ namespace Re4QuadExtremeEditor.src.Class.Files
                     SetObjPositionZ(ID, value[0].Z);
                 }
 
-                if (GetSpecialType(ID) != SpecialType.T03_Items)
                 {
+                    // the zone of an item too: whoever moves only the item gives the corners back unchanged
                     SpecialZoneCategory category = GetSpecialZoneCategory(ID);
 
                     if (category == SpecialZoneCategory.Category01 || category == SpecialZoneCategory.Category02)
@@ -2151,7 +2152,7 @@ namespace Re4QuadExtremeEditor.src.Class.Files
         private RefInteractionType GetRefInteractionType(ushort ID) 
         {
             byte refInteractionType = Lines[ID][0x46];
-            if (refInteractionType < 3)
+            if (refInteractionType <= (byte)RefInteractionType.TakeIdFromESL)
             {
                 return (RefInteractionType)refInteractionType;
             }
@@ -4561,27 +4562,77 @@ namespace Re4QuadExtremeEditor.src.Class.Files
 
         public float GetItemTriggerRadiusToRender(ushort ID) 
         {
-            return ReturnItemTriggerRadius(ID) / 100f;
+            float radius = ReturnItemTriggerRadius(ID) / 100f;
+            Vector3 at;
+            // the game makes this area where the enemy or object falls (SceAtItemAutoArea), and 0 is 1500 there
+            return radius == 0 && TryGetAssociatedPosition(ID, out at) ? 15f : radius;
+        }
+
+        private const ushort EnemyItem = 0x1000;
+
+        private static Vector3 OwnPosition(FileSpecialGroup file, ushort ID)
+        {
+            return new Vector3(file.ReturnObjPositionX(ID) / 100f, file.ReturnObjPositionY(ID) / 100f, file.ReturnObjPositionZ(ID) / 100f);
+        }
+
+        /// <summary>The enemies that are entries of the ITA or AEV (item 1000), not of the ESL.</summary>
+        private bool TryFindEnemyItem(ushort self, Func<FileSpecialGroup, ushort, bool> fits, out Vector3 position)
+        {
+            foreach (FileSpecialGroup file in new[] { DataBase.FileITA, DataBase.FileAEV })
+            {
+                if (file == null) continue;
+                foreach (ushort id in file.Lines.Keys)
+                {
+                    if ((file == this && id == self) || file.GetSpecialType(id) != SpecialType.T03_Items || file.ReturnItemNumber(id) != EnemyItem || !fits(file, id)) continue;
+                    position = OwnPosition(file, id);
+                    return true;
+                }
+            }
+            position = Vector3.Zero;
+            return false;
+        }
+
+        /// <summary>An unused ESL row, or one of another room, is not the enemy of this item.</summary>
+        private static bool IsEslEnemyHere(ushort ID)
+        {
+            byte[] row;
+            if (DataBase.FileESL == null || !DataBase.FileESL.Lines.TryGetValue(ID, out row) || (row[1] == 0 && row[2] == 0)) return false; // enemy 0000 = no enemy
+            return DataBase.SelectedRoom == null || DataBase.FileESL.Methods.ReturnRoomID(ID) == DataBase.SelectedRoom.GetRoomInfo.RoomId;
+        }
+
+        /// <summary>Place of the enemy or ETS this item belongs to. False = the item is shown at its own position.</summary>
+        private bool TryGetAssociatedPosition(ushort ID, out Vector3 position)
+        {
+            position = Vector3.Zero;
+            if (!Globals.RenderItemPositionAtAssociatedObjectLocation || GetSpecialType(ID) != SpecialType.T03_Items) return false;
+            ushort index = ReturnRefInteractionIndex(ID);
+            switch (GetRefInteractionType(ID))
+            {
+                case RefInteractionType.Enemy:
+                    if (IsEslEnemyHere(index)) { position = DataBase.FileESL.MethodsForGL.GetPosition(index); return true; }
+                    // an ITA / AEV enemy that has this number
+                    if (TryFindEnemyItem(ID, (file, id) => file.GetRefInteractionType(id) == RefInteractionType.TakeIdFromESL && file.ReturnRefInteractionIndex(id) == index, out position)) return true;
+                    break;
+                case RefInteractionType.EtcModel:
+                    List<ushort> ets;
+                    if (DataBase.FileETS != null && DataBase.FileETS.ETS_ID_List.TryGetValue(index, out ets) && ets.Count != 0 && DataBase.FileETS.Lines.ContainsKey(ets[0]))
+                    {
+                        position = DataBase.FileETS.MethodsForGL.GetPosition(ets[0]);
+                        return true;
+                    }
+                    break;
+            }
+            // a hidden item that an ITA / AEV enemy drops: its Special Index is the high byte of the Item Aura of the enemy
+            byte own = ReturnSpecialIndex(ID);
+            return own != 0 && ReturnUnknown_KG(ID) == 2 && ReturnItemNumber(ID) != EnemyItem
+                && TryFindEnemyItem(ID, (file, id) => file.ReturnItemAuraType(id) >> 8 == own, out position);
         }
 
 
         private Vector3 GetItemPosition(ushort ID) 
         {
-            if (Globals.RenderItemPositionAtAssociatedObjectLocation)
-            {
-                RefInteractionType refInteractionType = GetRefInteractionType(ID);
-                ushort refInteractionIndex = ReturnRefInteractionIndex(ID);
-                if (refInteractionType == RefInteractionType.Enemy && DataBase.FileESL != null && DataBase.FileESL.Lines.ContainsKey(refInteractionIndex)) // associado a inimigo
-                {
-                    return DataBase.FileESL.MethodsForGL.GetPosition(refInteractionIndex);
-                }
-                else if (refInteractionType == RefInteractionType.EtcModel && DataBase.FileETS != null && DataBase.FileETS.ETS_ID_List.ContainsKey(refInteractionIndex)
-                    && DataBase.FileETS.ETS_ID_List[refInteractionIndex].Count >= 1 && DataBase.FileETS.Lines.ContainsKey(DataBase.FileETS.ETS_ID_List[refInteractionIndex][0])) // associado a EtcModel
-                {
-                    return DataBase.FileETS.MethodsForGL.GetPosition(DataBase.FileETS.ETS_ID_List[refInteractionIndex][0]);
-                }
-            }
-            return new Vector3(ReturnObjPositionX(ID) / 100f, ReturnObjPositionY(ID) / 100f, ReturnObjPositionZ(ID) / 100f);
+            Vector3 position;
+            return TryGetAssociatedPosition(ID, out position) ? position : OwnPosition(this, ID);
         }
 
         private Matrix4 GetItemRotation(ushort ID)

@@ -141,10 +141,22 @@ namespace Re4QuadExtremeEditor.src.Forms
                 contextMenuStripLoadFiles.Items.Insert(at >= 0 ? at + 1 : contextMenuStripLoadFiles.Items.Count, sld);
             }
 
+            Class.MenuOrder.Register(Class.MenuOrder.Load, contextMenuStripLoadFiles.Items);
+
+            loadAllFiles = new ToolStripMenuItem { Name = "toolStripMenuItemSelectAllFiles", Text = Lang.T("Select all of them") };
+            loadAllFiles.Click += (s, e) =>
+            {
+                bool all = !loadAllFiles.Checked; // a second click clears them
+                foreach (ToolStripMenuItem item in FileTypeItems()) item.Checked = all;
+                UpdateLoadFilesButtonText();
+            };
+            contextMenuStripLoadFiles.Items.Add(new ToolStripSeparator());
+            contextMenuStripLoadFiles.Items.Add(loadAllFiles);
+
             if (Globals.BackupConfigs?.RememberLoadFiles == true && Globals.BackupConfigs.RoomFileTypesToLoad is List<string> rememberedFileTypes)
             {
                 var checkedTypes = new HashSet<string>(rememberedFileTypes, StringComparer.OrdinalIgnoreCase);
-                foreach (var item in contextMenuStripLoadFiles.Items.OfType<ToolStripMenuItem>())
+                foreach (var item in FileTypeItems())
                     item.Checked = checkedTypes.Contains((string)item.Tag);
             }
 
@@ -219,9 +231,15 @@ namespace Re4QuadExtremeEditor.src.Forms
             }
         }
 
+        private ToolStripMenuItem loadAllFiles;
+
+        /// <summary>The file types of the list, without "Select all of them".</summary>
+        private IEnumerable<ToolStripMenuItem> FileTypeItems() { return contextMenuStripLoadFiles.Items.OfType<ToolStripMenuItem>().Where(i => i != loadAllFiles); }
+
         private void UpdateLoadFilesButtonText()
         {
-            int count = contextMenuStripLoadFiles.Items.OfType<ToolStripMenuItem>().Count(i => i.Checked);
+            int count = FileTypeItems().Count(i => i.Checked);
+            loadAllFiles.Checked = FileTypeItems().All(i => i.Checked);
             buttonLoadFiles.Text = string.Format(Lang.GetText(eLang.buttonLoadFilesText), count);
         }
 
@@ -316,7 +334,7 @@ namespace Re4QuadExtremeEditor.src.Forms
             Globals.LastSelectedDllVersion = SelectedDllVersion;
             Globals.LastSelectedModelSource = SelectedModelSource;
 
-            SelectedFileTypesToLoad = contextMenuStripLoadFiles.Items.OfType<ToolStripMenuItem>()
+            SelectedFileTypesToLoad = FileTypeItems()
                 .Where(i => i.Checked)
                 .Select(i => (string)i.Tag) // never the text: it is translated
                 .ToList();

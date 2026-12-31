@@ -30,6 +30,8 @@ namespace Re4QuadExtremeEditor.src.Class
         /// <summary>The motion of this frame. Only valid when Update returned true.</summary>
         public static int ModelId { get; private set; } = -1;
         public static Pose Current { get; private set; }
+        /// <summary>FIRST_CHILD: only the first bone of the BIN and what hangs on it moves, inside the model (cModel::childParts in the game).</summary>
+        public static bool OnFirstChild { get; private set; }
         /// <summary>ClosedPoseOverride: the pose the model starts from instead of its own.</summary>
         public static bool HasStart { get; private set; }
         public static Vector3 StartPosition { get; private set; }
@@ -46,6 +48,8 @@ namespace Re4QuadExtremeEditor.src.Class
         internal static bool IsManual => manual;
         internal static bool Moving => manual && (rate > 0 || rampTime < rampLength);
         internal static byte[] CurrentRecord { get; private set; }
+        /// <summary>This record was started and its model is not back in its place yet, also after the motion ended.</summary>
+        internal static bool IsShown(byte[] record) => manual && record != null && ReferenceEquals(playing, record);
 
         internal static bool Start(byte[] record, bool reverse, bool resume)
         {
@@ -156,11 +160,11 @@ namespace Re4QuadExtremeEditor.src.Class
                 position = clock.Elapsed.TotalSeconds * TicksPerSecond;
             }
             if (record == null || !TryGetPose(file, record, position, reverse, out var pose, manual)) return false;
-            if (record[A.Target] != 0) return false;
             CurrentRecord = record;
             Current = pose;
             ModelId = record[A.Model];
-            HasStart = (A.U32(record, A.Flags) & A.FlagClosedPose) != 0 && record[A.Target] == 0; // the first child is placed inside its parent, which is not known here
+            OnFirstChild = record[A.Target] == 1;
+            HasStart = (A.U32(record, A.Flags) & A.FlagClosedPose) != 0; // for the first child: its place inside the model
             StartPosition = Vec(record, A.Closed);
             StartAngles = Vec(record, A.ClosedRotate);
             return true;
@@ -213,7 +217,7 @@ namespace Re4QuadExtremeEditor.src.Class
             rotation = Matrix4.Identity;
             offset = Vector3.Zero;
             byte[] record = CurrentRecord;
-            if (record == null || record[A.Target] != 0 || Globals.UseOldGL || DataBase.SelectedRoom == null) return false;
+            if (record == null || Globals.UseOldGL || DataBase.SelectedRoom == null) return false;
             bool item = node.Group == GroupType.ITA;
             if (!item && node.Group != GroupType.AEV) return false;
             var group = node.Parent as SpecialNodeGroup;

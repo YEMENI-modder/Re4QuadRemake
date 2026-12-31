@@ -91,7 +91,6 @@ namespace Re4QuadExtremeEditor
             string mdt = FindMdtBeside(path);
             if (mdt == null || string.Equals(mdt, Globals.FilePathMDT, StringComparison.OrdinalIgnoreCase)) return;
             if (DataBase.FileMDT != null && (MdtNeedsSave() || string.Equals(Path.GetDirectoryName(mdt), Path.GetDirectoryName(Globals.FilePathMDT), StringComparison.OrdinalIgnoreCase))) return;
-            if (MapThatHas("MDT", mdt) != null) return;
             try
             {
                 var info = new FileInfo(mdt);

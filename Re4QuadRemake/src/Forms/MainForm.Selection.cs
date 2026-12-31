@@ -128,10 +128,14 @@ namespace Re4QuadExtremeEditor
                 int id = pixels[i] | (pixels[i + 1] << 8);
                 if (!hits.Add(id | (type << 16))) continue;
 
-                TreeNode list = DecodePickList(type, out _, out _, out _);
+                TreeNode list = DecodePickList(type, out _, out _, out SubSelection.CamPart camPart);
                 TreeNode row = list?.Nodes[id.ToString()];
                 if (row is Object3D cameraNode && cameraNode.Group == GroupType.CAM)
-                    AddCamKeyframeRows(rows, cameraNode);
+                {
+                    row = CamTreeRow(cameraNode, camPart); // only what is inside the box; the body is at the position
+                    rows[row.GetHashCode()] = row;
+                    cameraNode.Expand();
+                }
                 else if (row is Object3D node)
                 {
                     if (IsEffectPick(node))
@@ -203,9 +207,13 @@ namespace Re4QuadExtremeEditor
                 camPart = type == SubSelection.PickCamTarget ? SubSelection.CamPart.Target : SubSelection.CamPart.Position;
                 type = 21;
             }
-            else if (badLock)
+            else if (badLock || type == SubSelection.PickEventItemZone)
             {
                 type = 4;
+            }
+            else if (type == SubSelection.PickItemZone)
+            {
+                type = 3;
             }
             else if (type >= SubSelection.PickCorner && type < 255)
             {

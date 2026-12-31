@@ -35,7 +35,7 @@ namespace Re4QuadExtremeEditor.src.Class.ObjMethods
         public Func<ushort, byte> GetSnakeEnemySet;   // as ESL byte 0x03
 
         /// <summary>Bit 0 of byte 0x34 (SCE_AT_DATA.be_flg).</summary>
-        public Func<ushort, bool> GetIsEnabled;
+        public Func<ushort, bool> GetIsEnabled, GetIsAtOtherObject;
 
         /// <summary>
         /// Unconditional item rotation (X * Y * Z), bypassing the identity guards used by

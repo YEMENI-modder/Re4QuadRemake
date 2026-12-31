@@ -98,9 +98,14 @@ namespace Re4QuadExtremeEditor
 
         private void AddEmptyMap()
         {
-            LeaveMap();
-            OpenMaps.Add();
-            EnterMap();
+            treeViewObjs.BeginUpdate();
+            try
+            {
+                LeaveMap();
+                OpenMaps.Add();
+                EnterMap();
+            }
+            finally { treeViewObjs.EndUpdate(); }
         }
 
         /// <summary>"+": Select Room for a map of its own. The new map is closed again when no room was chosen.</summary>

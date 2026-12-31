@@ -534,6 +534,7 @@ namespace Re4QuadExtremeEditor
             ApplyPanelSideLayout();
 
             splitContainer1.MouseUp += (s, e) => RememberTreePanelWidth();
+            splitContainer1.SizeChanged += (s, e) => KeepTreePanelWidth();
             // an enemy file was replaced (a mod was installed) while the program was open
             Activated += (s, e) =>
             {
@@ -646,6 +647,10 @@ namespace Re4QuadExtremeEditor
             // every file type is in the tree only now
             allTreeGroups = treeViewObjs.Nodes.Cast<TreeNode>().ToArray();
             ApplyEditMapModeUI();
+            MenuOrder.Register("Open", toolStripMenuItemOpen.DropDownItems);
+            MenuOrder.Register("Save", toolStripMenuItemSave.DropDownItems);
+            MenuOrder.Register("SaveAs", toolStripMenuItemSaveAs.DropDownItems);
+            MenuOrder.Register("Clear", toolStripMenuItemClear.DropDownItems);
 
             updateMethods = new UpdateMethods();
             updateMethods.UpdateGL = updateGL;
@@ -705,6 +710,7 @@ namespace Re4QuadExtremeEditor
 
                 RestoreShowOptionsState();
                 RestoreViewportControls();
+                SetBlenderTool(BlenderTool.Move); // always the start, the last mode is not remembered
                 CheckModOptionsAtStartup();
                 startupShown = true;
                 QueueSessionRestore();
@@ -1178,6 +1184,7 @@ namespace Re4QuadExtremeEditor
                             treeViewObjs.ToSelectSingleNode(selected);
                             if (corner >= 0) SubSelection.SetCorner((Object3D)selected, corner, false);
                             else if (badLock) SubSelection.SetBadLock((Object3D)selected);
+                            else if (pixel[2] == SubSelection.PickItemZone || pixel[2] == SubSelection.PickEventItemZone) SubSelection.SetItemZone((Object3D)selected);
                         }
                     }
 
@@ -2519,13 +2526,6 @@ namespace Re4QuadExtremeEditor
                     notFound.Add(ext);
                     continue;
                 }
-                Re4QuadExtremeEditor.src.Class.Map.OpenMap other = MapThatHas(ext, path);
-                if (other != null)
-                {
-                    notFound.Add(ext + " (" + Lang.T("{0} is already open in {1}.", Path.GetFileName(path), other.Name) + ")");
-                    continue;
-                }
-
                 try
                 {
                     CrashLog.Write("Load room file " + ext + " " + path);
@@ -6700,6 +6700,20 @@ namespace Re4QuadExtremeEditor
                     Math.Min(splitContainer2.Height - splitContainer2.Panel2MinSize - splitContainer2.SplitterWidth, (int)Math.Round(treePart * splitContainer2.Height)));
 
             appliedLayoutSide = Globals.PanelSide;
+        }
+
+        /// <summary>
+        /// The window gets its real size after the layout was made (maximized, and later on Wine). The splitter grew with it, so the
+        /// saved width became more than half of the screen.
+        /// </summary>
+        private void KeepTreePanelWidth()
+        {
+            int total = splitContainer1.Width - splitContainer1.SplitterWidth;
+            if (appliedLayoutSide == null || WindowState == FormWindowState.Minimized || total < splitContainer1.Panel1MinSize + splitContainer1.Panel2MinSize) return;
+            int width = TreePanelWidth();
+            int distance = appliedLayoutSide == PanelSide.Right ? total - width : width;
+            distance = Math.Max(splitContainer1.Panel1MinSize, Math.Min(total - splitContainer1.Panel2MinSize, distance));
+            if (distance != splitContainer1.SplitterDistance) splitContainer1.SplitterDistance = distance;
         }
 
         /// <summary>Width of the tree and the properties: the one the user dragged, on both sides, or the usual part of the window.</summary>

@@ -32,6 +32,15 @@ namespace Re4QuadExtremeEditor.src
             if (!Globals.PinkTheme) return Color.FromArgb(grey, grey, grey);
             return Color.FromArgb(Math.Min(255, 84 + grey * 3 / 2), Math.Min(255, 18 + grey), Math.Min(255, 48 + grey * 5 / 4));
         }
+        /// <summary>The sky each theme comes with: 0 dark, 1 light, 2 pink (the order of the theme list).</summary>
+        private static readonly Color[] themeSky = { Color.FromArgb(22, 22, 22), Color.FromArgb(205, 210, 216), Color.FromArgb(117, 40, 75) };
+
+        /// <summary>The sky after a change to this theme. A color the user picked stays.</summary>
+        public static Color SkyFor(int theme, Color current)
+        {
+            return theme >= 0 && Array.Exists(themeSky, c => c.ToArgb() == current.ToArgb()) ? themeSky[theme] : current;
+        }
+
         public static Color ButtonBack { get { return Shade(30); } }
         public static readonly Color ButtonFore      = Color.FromArgb(220, 220, 220);
         public static Color TreeViewBack { get { return Globals.PinkTheme ? Color.FromArgb(58, 12, 36) : Shade(12); } }
@@ -353,6 +362,7 @@ namespace Re4QuadExtremeEditor.src
 
             cb.DrawItem += handler;
             box.Handler = handler;
+            cb.Invalidate(); // the closed box keeps the old colors until then
         }
 
         public static void EnableDarkTitleBar(Form form)
@@ -571,6 +581,7 @@ namespace Re4QuadExtremeEditor.src
 
         private static void ApplyLightToControl(Control ctrl)
         {
+            if (ctrl.Name == "panelSkyColor") return; // it shows the chosen color, and OK saves what it shows
             ctrl.BackColor = SystemColors.Control;
             ctrl.ForeColor = SystemColors.ControlText;
             if (ctrl is MenuStrip ms) { ms.BackColor = SystemColors.Control; ms.ForeColor = SystemColors.ControlText; ms.Renderer = new ToolStripProfessionalRenderer(); }
@@ -599,7 +610,7 @@ namespace Re4QuadExtremeEditor.src
             else if (ctrl is TabControl tcLight) { tcLight.BackColor = SystemColors.Control; tcLight.ForeColor = SystemColors.ControlText; }
             else if (ctrl is Panel pnlLight && pnlLight.Name == "panelFooterSeparator") { pnlLight.BackColor = SystemColors.ControlDark; }
             else if (ctrl is Panel pnlPageLight && (pnlPageLight.Name == "panelPages" || pnlPageLight.Name.StartsWith("tabPage"))) { pnlPageLight.BackColor = SystemColors.Control; pnlPageLight.ForeColor = SystemColors.ControlText; }
-            else if (ctrl is ReaLTaiizor.Controls.HopeCheckBox hopeCb) { hopeCb.BackColor = hopeCb.Parent != null ? hopeCb.Parent.BackColor : PanelColor; hopeCb.ForeColor = ForeColor; }
+            else if (ctrl is ReaLTaiizor.Controls.HopeCheckBox hopeCb) { hopeCb.BackColor = hopeCb.Parent != null ? hopeCb.Parent.BackColor : PanelColor; hopeCb.ForeColor = SystemColors.ControlText; }
             else if (ctrl is PowerLib.WinForms.Controls.XGroupBox xgbLight)
             {
                 // XGroupBox paints its border/title from BorderColor (not the inherited
@@ -650,6 +661,7 @@ namespace Re4QuadExtremeEditor.src
 
         private static void ApplyToControl(Control ctrl)
         {
+            if (ctrl.Name == "panelSkyColor") return; // it shows the chosen color, and OK saves what it shows
             ctrl.BackColor = BackColor;
             ctrl.ForeColor = ForeColor;
             if (ctrl is MenuStrip ms) { ms.BackColor = Shade(20); ms.ForeColor = ForeColor; ms.Renderer = new DarkMenuRenderer(); }
@@ -718,6 +730,37 @@ namespace Re4QuadExtremeEditor.src
             else if (ctrl is UserControl ucDark) { ucDark.BackColor = ucDark.Parent is Panel ? PanelColor : BackColor; // the same surface as the panel it is on
                 ucDark.ForeColor = ForeColor; }
             ApplyDarkNativeTheme(ctrl);
+        }
+
+        /// <summary>The theme for a part that was added after the window got its own.</summary>
+        public static void ApplyTo(Control root)
+        {
+            ApplyThemeToControl(root);
+            foreach (Control child in GetAllControls(root)) ApplyThemeToControl(child);
+        }
+
+        /// <summary>
+        /// The colors of the tree are made for the dark themes. On a light background white becomes the normal text color and
+        /// bright colors are darkened until they can be read; they keep their hue.
+        /// </summary>
+        public static Color Readable(Color text, Color back)
+        {
+            double behind = Luminance(back);
+            if (behind < 0.5 || Contrast(text, behind) >= 4.5) return text;
+            if (Math.Max(text.R, Math.Max(text.G, text.B)) - Math.Min(text.R, Math.Min(text.G, text.B)) < 12 && text.R > 200) return SystemColors.ControlText;
+            for (int i = 0; i < 20 && Contrast(text, behind) < 4.5; i++)
+                text = Color.FromArgb(text.R * 9 / 10, text.G * 9 / 10, text.B * 9 / 10);
+            return text;
+        }
+
+        private static double Contrast(Color text, double behind) { return (behind + 0.05) / (Luminance(text) + 0.05); }
+
+        private static double Luminance(Color c) { return 0.2126 * Linear(c.R) + 0.7152 * Linear(c.G) + 0.0722 * Linear(c.B); }
+
+        private static double Linear(byte value)
+        {
+            double v = value / 255.0;
+            return v <= 0.03928 ? v / 12.92 : Math.Pow((v + 0.055) / 1.055, 2.4);
         }
 
         private static System.Collections.Generic.IEnumerable<Control> GetAllControls(Control parent)

@@ -4,6 +4,7 @@ layout(location = 0) in vec3 aPosition;
 layout(location = 1) in vec3 aNormal;
 layout(location = 2) in vec2 aTexCoord;
 layout(location = 3) in vec4 aColor;
+layout(location = 4) in float aPart; // share of the vertex that hangs on the first bone, only read with smxPartOnly
 
 out vec2 texCoord;
 out vec4 color;
@@ -23,6 +24,7 @@ uniform int smxMotion;
 uniform mat4 smxRot;      // rotation applied around the object origin: inverse(initial rotation) * animated rotation
 uniform vec3 smxPivot;    // object origin (editor units)
 uniform vec3 smxMove;     // way of the object from its place (editor units), only used by the ANM preview
+uniform int smxPartOnly;  // ANM preview, FIRST_CHILD: only that share of the vertex moves
 uniform vec3 smxUv;       // texture scroll (u, v, unused)
 
 void main(void)
@@ -36,6 +38,11 @@ void main(void)
     {
         basePos = (vec4(aPosition - smxPivot, 1.0) * smxRot).xyz + smxPivot + smxMove;
         baseNormal = (vec4(aNormal, 0.0) * smxRot).xyz;
+        if (smxPartOnly != 0)
+        {
+            basePos = mix(aPosition, basePos, aPart);
+            baseNormal = mix(aNormal, baseNormal, aPart);
+        }
         texCoord = aTexCoord + smxUv.xy;
     }
 

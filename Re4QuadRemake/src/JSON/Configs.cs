@@ -63,6 +63,8 @@ namespace Re4QuadExtremeEditor.src.JSON
         public bool RememberLoadFiles { get; set; }
         public bool ChooseSaveAllFiles { get; set; } // check boxes of the Save menu
         public int MdtLanguage { get; set; } = 1; // of the message lists, 1 = English (File_MDT_Group.LanguageNames)
+        public bool MdtSopMode { get; set; } // MDT Editor: codes as bytes, {0x0300}
+        public Dictionary<string, List<string>> MenuOrder { get; set; } // Options > UI Editor, see Class/MenuOrder.cs
         public int TreePanelWidth { get; set; } // 0 = never changed by the user
         public EditorSession RememberedSession { get; set; }
         public List<string> RoomFileTypesToLoad { get; set; }

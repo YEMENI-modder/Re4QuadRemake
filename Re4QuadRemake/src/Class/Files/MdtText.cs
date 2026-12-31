@@ -90,7 +90,8 @@ namespace Re4QuadExtremeEditor.src.Class.Files
         }
 
         /// <summary>One line of text. The start and end codes are left out where Encode puts them back.</summary>
-        public static string Decode(byte[] data)
+        /// <param name="raw">Every code as its bytes: {0x0300} for {NewLine}, {0x0600}{0x0100} for {Color:1}.</param>
+        public static string Decode(byte[] data, bool raw = false)
         {
             var text = new StringBuilder();
             int length = data.Length / 2 * 2;
@@ -101,7 +102,7 @@ namespace Re4QuadExtremeEditor.src.Class.Files
                 CodeName name = Names.FirstOrDefault(n => n.Code == code);
                 char c = code >= 0x80 && code - 0x80 < Chars.Length ? Chars[code - 0x80] : '\0';
                 bool value = HasValue(code) && i + 3 < length;
-                if (name != null && (value || !name.HasValue))
+                if (!raw && name != null && (value || !name.HasValue))
                 {
                     text.Append('{').Append(name.Name);
                     if (value) text.Append(':').Append(data[i + 2] | data[i + 3] << 8);
@@ -183,8 +184,9 @@ namespace Re4QuadExtremeEditor.src.Class.Files
             return false;
         }
 
-        /// <summary>For a text box with several lines: a real line break after each {NewLine} and {NewPage}.</summary>
-        public static string ToLines(string text) { return text.Replace("{NewLine}", "{NewLine}\r\n").Replace("{NewPage}", "{NewPage}\r\n"); }
+        /// <summary>For a text box with several lines: a real line break after each {NewLine} and {NewPage}, also in the raw form.</summary>
+        public static string ToLines(string text) { return text.Replace("{NewLine}", "{NewLine}\r\n").Replace("{NewPage}", "{NewPage}\r\n")
+            .Replace("{0x0300}", "{0x0300}\r\n").Replace("{0x0400}", "{0x0400}\r\n"); }
 
         /// <summary>Back to one line. A line break without a code in front of it is a {NewLine}.</summary>
         public static string FromLines(string text)

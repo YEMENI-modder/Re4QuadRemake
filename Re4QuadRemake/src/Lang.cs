@@ -2472,7 +2472,7 @@ namespace Re4QuadExtremeEditor.src
             Text.Add(eLang.P7zF_Camera_Chain_Timing, "Camera Chain Timing");
             Text.Add(eLang.P7zF_Layout_Marker__CAM1_, "Layout Marker (CAM1)");
             Text.Add(eLang.P7zF_Saved_or_Temporary, "Saved or Temporary");
-            Text.Add(eLang.P7zF_Camera_Hold__No_Message_, "Camera Hold (No Message)");
+            Text.Add(eLang.P7zF_Camera_Hold, "Camera Hold");
             Text.Add(eLang.P7zF_Reserved__Keep_0_, "Reserved (Keep 0)");
             Text.Add(eLang.P7zF_Kick_Wear, "Kick Wear");
             Text.Add(eLang.P7zF_Guide_Enable_Link, "Guide Enable Link");
@@ -3074,7 +3074,7 @@ namespace Re4QuadExtremeEditor.src
             Text.Add(eLang.Credits_PageLicenses, "Licenses");
             Text.Add(eLang.Credits_By, "By YEMENI & Player7z");
             Text.Add(eLang.Credits_Tagline, "A 3D room editor for Resident Evil 4 Ultimate HD Edition");
-            Text.Add(eLang.Credits_About, "A remake of Re4QuadExtremeEditor with many more file formats, map editing, effects and lighting like in the game, and a new interface in English and Arabic. Free and open source under the MIT License.");
+            Text.Add(eLang.Credits_About, "A remake of Re4QuadExtremeEditor with many more file formats, map editing, effects and lighting like in the game, and a new interface in English, Arabic and Brazilian Portuguese. Free and open source under the MIT License.");
             Text.Add(eLang.Credits_Accounts, "YEMENI On The Web");
             Text.Add(eLang.Credits_AccountsText, "For news, questions and bug reports.");
             Text.Add(eLang.Credits_AiTitle, "Made With AI");
@@ -3143,7 +3143,7 @@ namespace Re4QuadExtremeEditor.src
             Text.Add(eLang.Designer_MainForm_toolStripMenuItemSaveConverterETS, "Save As EtcModel ETS File, Convert To ...");
             Text.Add(eLang.Designer_MainForm_toolStripMenuItemSaveConverterITA, "Save As Items ITA File, Convert To...");
             Text.Add(eLang.Designer_MainForm_toolStripMenuItemSaveConverterAEV, "Save As Events AEV File, Convert To...");
-            Text.Add(eLang.Designer_MainForm_FormTitle, "RE4 Quad Remake | V2.0.0 | by Yemeni & Player7z | https://github.com/YEMENI-modder");
+            Text.Add(eLang.Designer_MainForm_FormTitle, "RE4 Quad Remake | V2.0.1 | by Yemeni & Player7z | https://github.com/YEMENI-modder");
             Text.Add(eLang.Designer_OptionsForm_radioButtonOnlyAcceptPeriod, "only accept period");
             Text.Add(eLang.Designer_OptionsForm_groupBoxFractionalPart, "Fractional part amount");
             Text.Add(eLang.Designer_SelectRoomForm_buttonLoadFiles, "Load Files (0 selected)");

@@ -15,18 +15,18 @@ namespace Re4QuadExtremeEditor.src.Class
         [Flags]
         public enum CamPart { None = 0, Position = 1, Target = 2, Both = Position | Target }
 
-        private static bool badLock;
+        private static bool badLock, itemZone;
 
         private static Object3D node;
         private static int corners;
         private static readonly Dictionary<Object3D, CamPart> camParts = new Dictionary<Object3D, CamPart>();
 
         // Blue channel of the picking pass (see MainForm.selectObject). Object lists use 1..28.
-        public const int PickCamPosition = 90, PickCamTarget = 91, PickBadLock = 92, PickCorner = 100;
+        public const int PickCamPosition = 90, PickCamTarget = 91, PickBadLock = 92, PickItemZone = 93, PickEventItemZone = 94, PickCorner = 100;
 
         public static int CornerPickId(int listId, int corner) { return PickCorner + listId * 4 + corner; }
 
-        public static void Clear() { node = null; corners = 0; camParts.Clear(); badLock = false; }
+        public static void Clear() { node = null; corners = 0; camParts.Clear(); badLock = itemZone = false; }
 
         /// <summary>add (Ctrl): also keep the other corners, or drop this one when it was already chosen.</summary>
         public static void SetCorner(Object3D obj, int corner, bool add)
@@ -35,8 +35,18 @@ namespace Re4QuadExtremeEditor.src.Class
             corners = add && ReferenceEquals(node, obj) ? corners ^ bit : bit;
             node = corners == 0 ? null : obj;
             camParts.Clear();
-            badLock = false;
+            badLock = itemZone = false;
         }
+
+        /// <summary>The trigger zone of an item (Type 03). The item has its own position, so the zone moves only when it was clicked.</summary>
+        public static void SetItemZone(Object3D obj)
+        {
+            Clear();
+            node = obj;
+            itemZone = true;
+        }
+
+        public static bool IsItemZone(Object3D obj) { return itemZone && Active(obj); }
 
         public static void SetBadLock(Object3D obj)
         {
@@ -51,7 +61,7 @@ namespace Re4QuadExtremeEditor.src.Class
             if (!add) Clear();
             node = null;
             corners = 0;
-            badLock = false;
+            badLock = itemZone = false;
             if (camPart == CamPart.None) camParts.Remove(obj);
             else camParts[obj] = camPart;
         }
@@ -72,7 +82,7 @@ namespace Re4QuadExtremeEditor.src.Class
         }
 
         /// <summary>Bit n = corner n. 0 when the whole object is meant.</summary>
-        public static int CornersOf(Object3D obj) { return (CollisionCorners.IsFace(obj) ? Globals.CollisionShowCorners : Globals.RenderTriggerZonePoints) && Active(obj) ? corners : 0; }
+        public static int CornersOf(Object3D obj) { return IsItemZone(obj) ? 15 : (CollisionCorners.IsFace(obj) ? Globals.CollisionShowCorners : Globals.RenderTriggerZonePoints) && Active(obj) ? corners : 0; }
 
         /// <summary>The object whose corner or lock was clicked, null when there is none.</summary>
         public static Object3D Node { get { return Active(node) ? node : null; } }
@@ -111,6 +121,11 @@ namespace Re4QuadExtremeEditor.src.Class
         /// <summary>The same place in view units.</summary>
         public static Vector3 GetViewPosition(Object3D obj)
         {
+            if (IsItemZone(obj))
+            {
+                Vector3[] zone = obj.GetObjPostion_ToMove_General();
+                return new Vector3(zone[6].X, zone[5].Y, zone[6].Z) / 100f;
+            }
             return CamPartOf(obj) == CamPart.Target ? DataBase.NodeCAM.MethodsForGL.GetCameraTarget(obj.ObjLineRef) : obj.GetObjPosition_ToCamera();
         }
 

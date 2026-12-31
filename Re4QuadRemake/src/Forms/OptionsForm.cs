@@ -70,6 +70,7 @@ namespace Re4QuadExtremeEditor.src.Forms
             comboBoxTheme = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList, Width = 120, Font = comboBoxLoadModelEts.Font };
             comboBoxTheme.Items.AddRange(new object[] { Lang.T("Dark"), Lang.T("Light"), Lang.T("Pink") });
             comboBoxTheme.SelectedIndex = !Globals.DarkMode ? 1 : Globals.PinkTheme ? 2 : 0;
+            comboBoxTheme.SelectedIndexChanged += (s, e) => panelSkyColor.BackColor = DarkMode.SkyFor(comboBoxTheme.SelectedIndex, panelSkyColor.BackColor);
             toggleDarkMode.Visible = false;
             toggleKeepMenusOpen = new Re4QuadExtremeEditor.src.Controls.XToggle { Size = toggleDarkMode.Size, Checked = cfg.KeepMenusOpen };
             labelKeepMenusOpen = OptionTitle("Keep menus open after a click");
@@ -405,6 +406,7 @@ namespace Re4QuadExtremeEditor.src.Forms
             KeyPreview = true;
             Size = MinimumSize;
             InitDeveloperPage();
+            InitUiEditorPage();
 
             // Native scrollbar theme: DarkMode.Apply/ApplyLight (called below) themes
             // tabPageDiretory/tabPageOthers/tabPageNumbers/tabPageLoadModels (AutoScroll
@@ -429,6 +431,7 @@ namespace Re4QuadExtremeEditor.src.Forms
             tabPageLoadModels.SizeChanged += (s, e) => LayoutPages();
             tabPageDeveloper.SizeChanged += (s, e) => LayoutPages();
             Shown += (s, e) => LayoutPages();
+            Shown += (s, e) => DarkMode.RefreshNativeScrollbar(tabPageUiEditor);
 
             listBoxSections.DrawMode = DrawMode.OwnerDrawFixed;
             listBoxSections.DrawItem += ListBoxSections_DrawItem;
@@ -444,6 +447,7 @@ namespace Re4QuadExtremeEditor.src.Forms
             listBoxSections.Items.Add(Lang.GetText(eLang.OptionsListBoxSectionNumbers));
             listBoxSections.Items.Add(Lang.GetText(eLang.OptionsListBoxSectionLoadModels));
             listBoxSections.Items.Add(Lang.GetText(eLang.OptionsListBoxSectionDeveloper));
+            listBoxSections.Items.Add(Lang.T("UI Editor"));
 
             comboBoxLanguage.Items.Add(Lang.GetText(eLang.OptionsUseInternalLanguage));
 
@@ -559,7 +563,7 @@ namespace Re4QuadExtremeEditor.src.Forms
         // order as listBoxSections. Plain Panels stacked with Dock=Fill - only one visible at
         // a time. "Numbers" (item rotations + float/fractional style) was split out of the
         // old combined "Other" page during the redesign so each page stays focused.
-        private Panel[] pages => new Panel[] { tabPageDiretory, tabPageOthers, tabPageNumbers, tabPageLoadModels, tabPageDeveloper };
+        private Panel[] pages => new Panel[] { tabPageDiretory, tabPageOthers, tabPageNumbers, tabPageLoadModels, tabPageDeveloper, tabPageUiEditor };
 
         private void ShowPage(int index)
         {
@@ -825,6 +829,7 @@ namespace Re4QuadExtremeEditor.src.Forms
                 }
 
                 bool developerNameChanged = SaveDeveloperPage();
+                SaveUiEditorPage();
 
                 mainForm?.CollectShowOptionsState();
                 JSON.ConfigsFile.writeConfigsFile(Consts.ConfigsFileDiretory, Globals.BackupConfigs);

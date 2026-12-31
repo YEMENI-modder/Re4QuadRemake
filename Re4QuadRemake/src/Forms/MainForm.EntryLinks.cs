@@ -109,7 +109,7 @@ namespace Re4QuadExtremeEditor
                 }
                 if ((line[0x35] == 9 && MarkerIs(line, "CAM1")) || (line[0x35] == 0x0F && MarkerIs(line, "ANM6")))
                 {
-                    var targets = Objects(DataBase.NodeCAM_Zone).Select(target => (Id: target.ObjLineRef, Caption: target.AltText)).ToList();
+                    var targets = Re4QuadExtremeEditor.src.Class.MyProperty.CustomTypeConverter.CamChoices.Playable().Where(camera => camera.Id < 0xFF).ToList();
                     targets.Insert(0, (ushort.MaxValue, Lang.T("FFFF - No camera")));
                     EditEventLinkWord(node, line, 0x60, Lang.T("Edit AEV camera target"), targets);
                     return;
@@ -341,8 +341,8 @@ namespace Re4QuadExtremeEditor
             var items = Objects(DataBase.NodeITA).ToArray();
             var itemIndices = items.ToLookup(node => DataBase.FileITA.Methods.ReturnSpecialIndex(node.ObjLineRef));
             var eventIndices = events.ToLookup(node => DataBase.FileAEV.Methods.ReturnSpecialIndex(node.ObjLineRef));
-            var cameraEntries = Objects(DataBase.NodeCAM_Zone).ToDictionary(node => node.ObjLineRef);
-            var cameraKeys = Objects(DataBase.NodeCAM).ToLookup(node => DataBase.FileCAM.EntryOfCamNode(node.ObjLineRef));
+            var zonesByCameraId = Objects(DataBase.NodeCAM_Zone).Select(zone => (Zone: zone, Camera: CameraOf(zone)))
+                .Where(item => item.Camera != null).ToLookup(item => (ushort)item.Camera.CamId, item => item.Zone);
             var ets = Objects(DataBase.NodeETS).ToDictionary(node => node.ObjLineRef);
             int aevBank = NumberedRoomBank(Globals.FilePathAEV, false);
             int itaBank = NumberedRoomBank(Globals.FilePathITA, false);
@@ -362,8 +362,8 @@ namespace Re4QuadExtremeEditor
 
             void AttachCamera(Object3D from, ushort id)
             {
-                if (cameraEntries.TryGetValue(id, out var zone)) Connect(from, zone, "CAM", "AEV");
-                else foreach (var key in cameraKeys[id]) Connect(from, key, "CAM", "AEV");
+                Object3D zone = zonesByCameraId[id].FirstOrDefault();
+                if (zone != null) Connect(from, zone, "CAM", "AEV");
             }
 
             void ConnectInteraction(Object3D node, bool item)
@@ -438,6 +438,8 @@ namespace Re4QuadExtremeEditor
 
                 if ((line[0x35] == 9 && marker == "CAM1") || (line[0x35] == 0x0F && marker == "ANM6"))
                     AttachCamera(node, BitConverter.ToUInt16(line, 0x60));
+                if (line[0x35] == 0x05 && line[0x60] != 0 && line[0x60] != 0xFF)
+                    AttachCamera(node, (ushort)(line[0x60] - 1));
                 if (line[0x35] == 0x07)
                 {
                     AttachCamera(node, BitConverter.ToUInt16(line, 0x66));

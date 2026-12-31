@@ -408,19 +408,17 @@ namespace Re4QuadExtremeEditor.src.Controls
 
         private void ObjectMoveControl_Resize(object sender, EventArgs e)
         {
-            // the speed, the switches and the move mode fill what is left beside the pads
+            // the speed and the switches keep one small size beside the pads, however wide the window is
             // the window scales with its font, in Arabic more in height than in width
             float unitX = trackBarMoveSpeed.Left / 233f, unitY = trackBarMoveSpeed.Top / 18f;
             Func<int, int> px = n => (int)Math.Round(n * unitX), py = n => (int)Math.Round(n * unitY);
-            int left = px(235), room = Width - left - px(8);
-            bool wide = room >= px(300);
-            labelObjSpeed.Width = trackBarMoveSpeed.Width = wide ? room : px(165);
-            int second = wide ? left + room / 2 : left;
+            int left = px(235);
+            labelObjSpeed.Width = trackBarMoveSpeed.Width = px(165);
             checkBoxLockMoveSquareHorizontal.Location = new Point(left, py(43));
-            checkBoxLockMoveSquareVertical.Location = new Point(left, py(wide ? 62 : 57));
-            checkBoxMoveRelativeCam.Location = new Point(second, py(wide ? 43 : 71));
-            checkBoxKeepOnGround.Location = new Point(second, py(wide ? 62 : 85));
-            comboBoxMoveMode.SetBounds(wide ? left : px(3), py(wide ? 82 : 102), Math.Max(0, wide ? room : Width - px(7)), comboBoxMoveMode.Height);
+            checkBoxLockMoveSquareVertical.Location = new Point(left, py(57));
+            checkBoxMoveRelativeCam.Location = new Point(left, py(71));
+            checkBoxKeepOnGround.Location = new Point(left, py(85));
+            comboBoxMoveMode.SetBounds(px(3), py(102), Math.Max(0, Width - px(7)), comboBoxMoveMode.Height);
         }
 
 
@@ -482,7 +480,7 @@ namespace Re4QuadExtremeEditor.src.Controls
                     Vector3[] position = SubSelection.GetMovePosition(obj);
                     if (position == null || position.Length == 0) continue;
                     position = (Vector3[])position.Clone();
-                    if (position.Length > 6 && position[0] == Vector3.Zero)
+                    if (position.Length > 6 && (position[0] == Vector3.Zero || SubSelection.IsItemZone(obj)))
                     {
                         Vector3 center = (position[1] + position[2] + position[3] + position[4]) / 4f;
                         position[5].Y = SmdEditor.DropToGround(new Vector3(center.X, position[5].Y, center.Z), obj);
